@@ -11,6 +11,37 @@ namespace RS1_2024_25.API.Data
         public DbSet<Country> Countries { get; set; }
         public DbSet<MyAppUser> MyAppUsers { get; set; }
         public DbSet<MyAuthenticationToken> MyAuthenticationTokens { get; set; }
+        public DbSet<Achievement> Achievements { get; set; }
+        public DbSet<Category> Categories { get; set; }
+        public DbSet<Event> Events { get; set; }
+        public DbSet<EventLocation> EventLocations { get; set; }
+        public DbSet<EventTaskAssignment> EventTaskAssignments { get; set; }
+        public DbSet<Feedback> Feedbacks { get; set; }
+        public DbSet<Notification> Notifications { get; set; }
+        public DbSet<Organizer> Organizers { get; set; }
+        public DbSet<Recommendation> Recommendations { get; set; }
+        public DbSet<MyTask> MyTasks { get; set; }
+        public DbSet<User> Users { get; set; }
+        public DbSet<UserEvent> UserEvents { get; set; }
+        public DbSet<UserRating> UserRatings { get; set; }
+        public DbSet<VerificationRequest> VerificationRequests { get; set; }
+        public DbSet<VolunteerInterest> VolunteerInterests { get; set; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

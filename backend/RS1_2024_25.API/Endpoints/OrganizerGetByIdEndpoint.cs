@@ -25,6 +25,7 @@ public class OrganizerGetByIdEndpoint(ApplicationDbContext db) : MyEndpointBaseA
         {
             OrganizerId = organizer.ID,
             Username = organizer.Username,
+            PasswordHash = organizer.PasswordHash,
             OrganizationName = organizer.OrganizationName,
             Status = organizer.Status,
             FirstName = organizer.FirstName,
@@ -38,6 +39,8 @@ public class OrganizerGetByIdEndpoint(ApplicationDbContext db) : MyEndpointBaseA
     {
         public required int OrganizerId { get; set; }
         public required string Username { get; set; }
+        public required string PasswordHash { get; set; }
+
         public required string OrganizationName { get; set; }
         public required string Status { get; set; }
         public required string FirstName { get; set; }

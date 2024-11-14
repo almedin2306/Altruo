@@ -13,6 +13,8 @@ public class Organizer : IMyBaseEntity
     public string Username { get; set; }
 
     [Required]
+    [MaxLength(50)]
+
     public string PasswordHash { get; set; }
 
     [Required]

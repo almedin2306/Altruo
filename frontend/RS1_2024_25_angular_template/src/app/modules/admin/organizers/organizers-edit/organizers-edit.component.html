@@ -1,0 +1,53 @@
+<p>organizers-edit works!</p>
+
+<h2 *ngIf="organizerId != 0">Edit Organizer</h2>
+<h2 *ngIf="organizerId == 0">Add New Organizer</h2>
+
+<form (ngSubmit)="updateOrganizer()">
+  <div>
+    <label for="username">Username:</label>
+    <input [(ngModel)]="organizer.username" id="username" name="username" required/>
+  </div>
+
+  <div>
+    <label for="passwordHash">Password:</label>
+    <input [(ngModel)]="organizer.passwordHash" id="passwordHash" name="passwordHash" required/>
+  </div>
+
+  <div>
+    <label for="firstName">First Name:</label>
+    <input [(ngModel)]="organizer.firstName" id="firstName" name="firstName" required/>
+  </div>
+
+  <div>
+    <label for="lastName">Last Name:</label>
+    <input [(ngModel)]="organizer.lastName" id="lastName" name="lastName" required/>
+  </div>
+
+  <div>
+    <label for="email">Email:</label>
+    <input [(ngModel)]="organizer.email" id="email" name="email" type="email" required/>
+  </div>
+
+  <div>
+    <label for="phoneNumber">Phone Number:</label>
+    <input [(ngModel)]="organizer.phoneNumber" id="phoneNumber" name="phoneNumber" required/>
+  </div>
+
+  <div>
+    <label for="organizationName">Organization Name:</label>
+    <input [(ngModel)]="organizer.organizationName" id="organizationName" name="organizationName" required/>
+  </div>
+
+  <div>
+    <label for="status">Status:</label>
+    <select [(ngModel)]="organizer.status" id="status" name="status" required>
+      <option value="pending">Pending</option>
+      <option value="approved">Approved</option>
+      <option value="rejected">Rejected</option>
+    </select>
+  </div>
+
+  <button type="submit">Save Changes</button>
+  <button routerLink="/admin/organizers" type="button">Cancel</button>
+</form>

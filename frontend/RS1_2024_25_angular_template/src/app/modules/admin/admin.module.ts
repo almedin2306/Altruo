@@ -12,6 +12,8 @@ import {CitiesEditComponent} from './cities/cities-edit/cities-edit.component';
 import {FormsModule} from '@angular/forms';
 import {SharedModule} from '../shared/shared.module';
 import { OrganizersEditComponent } from './organizers/organizers-edit/organizers-edit.component';
+import { UsersComponent } from './users/users.component';
+import { UserEditComponent } from './users/users-edit/user-edit.component';
 
 
 @NgModule({
@@ -24,6 +26,8 @@ import { OrganizersEditComponent } from './organizers/organizers-edit/organizers
     CitiesComponent,
     CitiesEditComponent,
     OrganizersEditComponent,
+    UsersComponent,
+    UserEditComponent,
   ],
   imports: [
     CommonModule,

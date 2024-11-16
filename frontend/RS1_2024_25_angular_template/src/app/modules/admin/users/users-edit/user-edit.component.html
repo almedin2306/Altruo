@@ -1,0 +1,52 @@
+<p>user-edit works!</p>
+
+
+
+
+<h2 *ngIf="userId != 0">Edit User</h2>
+<h2 *ngIf="userId == 0">Add New User</h2>
+
+<form (ngSubmit)="updateUser()">
+  <div>
+    <label for="username">Username:</label>
+    <input [(ngModel)]="user.username" id="username" name="username" required/>
+  </div>
+
+  <div>
+    <label for="passwordHash">Password:</label>
+    <input [(ngModel)]="user.passwordHash" id="passwordHash" name="passwordHash" required/>
+  </div>
+
+  <div>
+    <label for="firstName">First Name:</label>
+    <input [(ngModel)]="user.firstName" id="firstName" name="firstName" required/>
+  </div>
+
+  <div>
+    <label for="lastName">Last Name:</label>
+    <input [(ngModel)]="user.lastName" id="lastName" name="lastName" required/>
+  </div>
+
+  <div>
+    <label for="email">Email:</label>
+    <input [(ngModel)]="user.email" id="email" name="email" type="email" required/>
+  </div>
+
+  <div>
+    <label for="phoneNumber">Username:</label>
+    <input [(ngModel)]="user.phoneNumber" id="phoneNumber" name="phoneNumber" required/>
+  </div>
+
+  <div>
+    <label for="role">Role:</label>
+    <input [(ngModel)]="user.role" id="role" name="role" required/>
+  </div>
+
+
+
+
+
+
+  <button type="submit">Save Changes</button>
+  <button routerLink="/admin/users" type="button">Cancel</button>
+</form>

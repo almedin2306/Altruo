@@ -46,7 +46,7 @@ namespace RS1_2024_25.API.Endpoints.UserEndpoints
             // Set common properties for both insert and update operations
             user.ID = request.ID;
             user.Username = request.Username;
-            user.PasswordHash = request.Password;
+            user.PasswordHash = request.PasswordHash;
             user.Email = request.Email;
             user.FirstName = request.FirstName;
             user.LastName = request.LastName;
@@ -62,6 +62,7 @@ namespace RS1_2024_25.API.Endpoints.UserEndpoints
                 Username = user.Username,
                 Email = user.Email,
                 FirstName = user.FirstName,
+                PasswordHash=user.PasswordHash,
                 LastName = user.LastName,
                 PhoneNumber = user.PhoneNumber,
                 Role = user.Role
@@ -73,23 +74,26 @@ namespace RS1_2024_25.API.Endpoints.UserEndpoints
         {
             public required int ID { get; set; }
             public required string Username { get; set; }
-            public required string Password { get; set; }
+            public required string PasswordHash { get; set; }
             public required string Email { get; set; }
             public required string FirstName { get; set; }
             public required string LastName { get; set; }
             public required string PhoneNumber { get; set; }
             public required string Role { get; set; }
+           
         }
 
         public class UserUpdateOrInsertResponse
         {
             public required int ID { get; set; }
             public required string Username { get; set; }
+            public required string PasswordHash { get; set; }
             public required string Email { get; set; }
             public required string FirstName { get; set; }
             public required string LastName { get; set; }
             public required string PhoneNumber { get; set; }
             public required string Role { get; set; }
+            
         }
     }
 }
@@ -99,9 +103,4 @@ namespace RS1_2024_25.API.Endpoints.UserEndpoints
 
 
 
-namespace RS1_2024_25.API.Endpoints.UserEndpoints
-{
-    public class U
-    {
-    }
-}
+

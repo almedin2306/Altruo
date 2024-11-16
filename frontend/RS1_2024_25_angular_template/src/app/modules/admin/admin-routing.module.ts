@@ -8,6 +8,9 @@ import { ReservationComponent } from './reservation/reservation.component';
 import { AdminErrorPageComponent } from './admin-error-page/admin-error-page.component';
 import { CitiesComponent } from './cities/cities.component';
 import { CitiesEditComponent } from './cities/cities-edit/cities-edit.component';
+import {UsersComponent} from './users/users.component';
+import {UserEditComponent} from './users/users-edit/user-edit.component';
+
 
 const routes: Routes = [
   {
@@ -23,6 +26,9 @@ const routes: Routes = [
       { path: 'cities/edit/:id', component: CitiesEditComponent },
       { path: 'destination', component: DestinationComponent },
       { path: 'order', component: ReservationComponent },
+      {path: 'users', component: UsersComponent },
+      { path: 'users/new', component: UserEditComponent },
+      { path: 'users/edit/:id', component: UserEditComponent },
       { path: '**', component: AdminErrorPageComponent } // Default route for undefined paths
     ]
   },

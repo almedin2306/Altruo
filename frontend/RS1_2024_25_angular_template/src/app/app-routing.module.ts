@@ -19,6 +19,10 @@ const routes: Routes = [
     path: 'auth',
     loadChildren: () => import('./modules/auth/auth.module').then(m => m.AuthModule)  // Lazy load  modula
   },
+  {
+    path: 'user',
+    loadChildren: () => import('./modules/user/user.module').then(m => m.UserModule)
+  },
   {path: '**', redirectTo: 'public', pathMatch: 'full'}  // Default ruta koja vodi na public
 ];
 

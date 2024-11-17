@@ -1,80 +1,132 @@
-/* Center the form on the page */
-form {
-  max-width: 500px;
-  margin: auto;
-  padding: 25px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1);
-  background-color: #f8f9fa;
-}
-
-/* Style for each form field container */
-.form-group {
-  margin-bottom: 20px; /* Increased spacing */
-}
-
-/* Label styling */
-label {
-  display: block;
-  font-weight: bold;
-  margin-bottom: 8px; /* Increased spacing */
+/* Center the container on the page */
+body {
+  font-family: 'Arial', sans-serif;
+  background-color: #f4f5f7;
+  margin: 0;
+  padding: 20px;
   color: #333;
 }
 
-/* Input field styling */
-input,
-select,
-textarea {
-  width: 100%;
-  padding: 10px 12px; /* Added extra padding */
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font-size: 16px;
-  box-sizing: border-box;
-  margin-bottom: 10px; /* Additional space after each input */
+/* Page header styling */
+h2 {
+  text-align: center;
+  color: #2c3e50;
+  margin-bottom: 20px;
 }
 
-/* Disabled input styling */
-input[disabled],
-textarea[disabled] {
-  background-color: #e9ecef;
-  color: #6c757d;
+/* Align New Organizer button with the table */
+.table-header-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 auto;
+  width: 80%;
+  margin-bottom: 10px;
+}
+
+/* New Organizer button */
+button[routerLink="./new"] {
+  background-color: #28a745; /* Green color */
+  color: white;
+  padding: 12px 20px; /* Wider padding */
+  font-size: 14px;
+  font-weight: bold;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+button[routerLink="./new"]:hover {
+  background-color: #218838;
+}
+
+/* Table container */
+table {
+  width: 80%;
+  margin: 0 auto;
+  border-collapse: collapse;
+  background-color: white;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Table header */
+thead {
+  background-color: #34495e;
+  color: white;
+}
+
+thead th {
+  padding: 12px;
+  font-size: 16px;
+  text-align: left;
+}
+
+/* Center "Actions" header */
+thead th:last-child {
+  text-align: center;
+}
+
+/* Table rows */
+tbody tr:nth-child(even) {
+  background-color: #f2f4f5;
+}
+
+tbody tr:hover {
+  background-color: #e8f6f3;
+}
+
+/* Table cells */
+td {
+  padding: 10px 12px;
+  font-size: 14px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+/* Center actions column */
+td:last-child {
+  text-align: center;
+}
+
+/* Compact paragraph styling */
+p {
+  text-align: center;
+  margin-bottom: 30px;
+  font-style: italic;
+  color: #7f8c8d;
 }
 
 /* Button styling */
 button {
-  padding: 12px 18px; /* Increased padding for larger button area */
-  font-size: 16px;
+  padding: 12px 20px; /* Increased width for buttons */
+  font-size: 14px;
   font-weight: bold;
   border: none;
-  border-radius: 4px;
+  border-radius: 5px;
   cursor: pointer;
-  margin-right: 12px;
-  transition: background-color 0.3s;
+  margin-right: 10px;
+  transition: background-color 0.3s ease;
 }
 
-/* Save button style */
-button[type="submit"] {
-  background-color: #007bff;
+/* Edit button */
+button:first-child {
+  background-color: #3498db;
   color: white;
 }
 
-button[type="submit"]:hover {
-  background-color: #0056b3;
+button:first-child:hover {
+  background-color: #2980b9;
 }
 
-/* Cancel button style */
-button[type="button"] {
-  background-color: #6c757d;
+/* Delete button */
+button:last-child {
+  background-color: #e74c3c;
   color: white;
 }
 
-button[type="button"]:hover {
-  background-color: #5a6268;
-}
-
-/* Textarea styling */
-textarea {
-  resize: vertical;
+button:last-child:hover {
+  background-color: #c0392b;
 }

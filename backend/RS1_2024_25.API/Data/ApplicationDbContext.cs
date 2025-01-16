@@ -18,7 +18,7 @@ namespace RS1_2024_25.API.Data
         public DbSet<EventTaskAssignment> EventTaskAssignments { get; set; }
         public DbSet<Feedback> Feedbacks { get; set; }
         public DbSet<Notification> Notifications { get; set; }
-        public DbSet<Organizer> Organizers { get; set; }
+      
         public DbSet<Recommendation> Recommendations { get; set; }
         public DbSet<MyTask> MyTasks { get; set; }
         public DbSet<User> Users { get; set; }
@@ -26,7 +26,7 @@ namespace RS1_2024_25.API.Data
         public DbSet<UserRating> UserRatings { get; set; }
         public DbSet<VerificationRequest> VerificationRequests { get; set; }
         public DbSet<VolunteerInterest> VolunteerInterests { get; set; }
-
+        public DbSet<AppUser> AppUsers { get; set; }
 
 
 
@@ -46,6 +46,11 @@ namespace RS1_2024_25.API.Data
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<AppUser>()
+            .HasDiscriminator<string>("ClassType")
+            .HasValue<Organizer>("Organizer")
+            .HasValue<Volunteer>("Volunteer");
 
             foreach (var relationship in modelBuilder.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
             {

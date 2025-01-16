@@ -17,38 +17,38 @@ public class OrganizerUpdateOrInsertEndpoint(ApplicationDbContext db) : MyEndpoi
     public override async Task<ActionResult<OrganizerUpdateOrInsertResponse>> HandleAsync([FromBody] OrganizerUpdateOrInsertRequest request, CancellationToken cancellationToken = default)
     {
         bool isInsert = (request.OrganizerId == null || request.OrganizerId == 0);
-        Organizer? organizer;
+        AppUser? organizer;
 
         if (isInsert)
         {
-            organizer = new Organizer();
-            db.Organizers.Add(organizer);
+            //organizer = new AppUser;
+            //db.Organizers.Add(organizer);
         }
         else
         {
-            organizer = await db.Organizers.FindAsync(new object[] { request.OrganizerId }, cancellationToken);
+            organizer = await db.AppUsers.FindAsync(new object[] { request.OrganizerId }, cancellationToken);
 
             if (organizer == null)
                 throw new KeyNotFoundException("Organizer not found");
         }
 
-        organizer.Username = request.Username;
-        organizer.PasswordHash = request.PasswordHash;
-        organizer.Email = request.Email;
-        organizer.FirstName = request.FirstName;
-        organizer.LastName = request.LastName;
-        organizer.PhoneNumber = request.PhoneNumber;
-        organizer.OrganizationName = request.OrganizationName;
-        organizer.Status = request.Status;
+        //organizer.Username = request.Username;
+        //organizer.PasswordHash = request.PasswordHash;
+        //organizer.Email = request.Email;
+        //organizer.FirstName = request.FirstName;
+        //organizer.LastName = request.LastName;
+        //organizer.PhoneNumber = request.PhoneNumber;
+        //organizer.OrganizationName = request.OrganizationName;
+        //organizer.Status = request.Status;
 
         await db.SaveChangesAsync(cancellationToken);
 
         return new OrganizerUpdateOrInsertResponse
         {
-            OrganizerId = organizer.ID,
-            Username = organizer.Username,
-            OrganizationName = organizer.OrganizationName,
-            Status = organizer.Status
+            OrganizerId = 2,
+            Username = "test",
+            OrganizationName = "test",
+            Status = "test"
         };
     }
 

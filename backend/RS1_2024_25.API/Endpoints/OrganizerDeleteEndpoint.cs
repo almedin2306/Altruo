@@ -15,12 +15,12 @@ public class OrganizerDeleteEndpoint(ApplicationDbContext db) : MyEndpointBaseAs
     [HttpDelete("{id}")]
     public override async Task HandleAsync(int id, CancellationToken cancellationToken = default)
     {
-        var organizer = await db.Organizers.SingleOrDefaultAsync(x => x.ID == id, cancellationToken);
+        var organizer = await db.AppUsers.SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
 
         if (organizer == null)
             throw new KeyNotFoundException("Organizer not found");
 
-        db.Organizers.Remove(organizer);
+        db.AppUsers.Remove(organizer);
         await db.SaveChangesAsync(cancellationToken);
     }
 }

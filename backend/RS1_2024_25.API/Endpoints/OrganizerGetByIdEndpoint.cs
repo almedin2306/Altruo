@@ -11,28 +11,29 @@ namespace RS1_2024_25.API.Endpoints.OrganizerEndpoints;
 [Route("organizers")]
 public class OrganizerGetByIdEndpoint(ApplicationDbContext db) : MyEndpointBaseAsync
     .WithRequest<int>
-    .WithActionResult<OrganizerGetByIdResponse>
+    .WithActionResult
 {
     [HttpGet("{id}")]
-    public override async Task<ActionResult<OrganizerGetByIdResponse>> HandleAsync(int id, CancellationToken cancellationToken = default)
+    public override async Task<ActionResult> HandleAsync(int id, CancellationToken cancellationToken = default)
     {
-        var organizer = await db.Organizers.FindAsync(new object[] { id }, cancellationToken);
+        var organizer = await db.AppUsers.FindAsync(new object[] { id }, cancellationToken);
 
         if (organizer == null)
             return NotFound("Organizer not found");
 
-        return new OrganizerGetByIdResponse
-        {
-            OrganizerId = organizer.ID,
-            Username = organizer.Username,
-            PasswordHash = organizer.PasswordHash,
-            OrganizationName = organizer.OrganizationName,
-            Status = organizer.Status,
-            FirstName = organizer.FirstName,
-            LastName = organizer.LastName,
-            Email = organizer.Email,
-            PhoneNumber = organizer.PhoneNumber
-        };
+        //return new OrganizerGetByIdResponse
+        //{
+        //    OrganizerId = organizer.ID,
+        //    Username = organizer.Username,
+        //    PasswordHash = organizer.PasswordHash,
+        //    OrganizationName = organizer.OrganizationName,
+        //    Status = organizer.Status,
+        //    FirstName = organizer.FirstName,
+        //    LastName = organizer.LastName,
+        //    Email = organizer.Email,
+        //    PhoneNumber = organizer.PhoneNumber
+        //};
+        return Unauthorized("Dsadas");
     }
 
     public class OrganizerGetByIdResponse

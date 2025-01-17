@@ -16,13 +16,14 @@ public class OrganizerGetAllEndpoint(ApplicationDbContext db) : MyEndpointBaseAs
     [HttpGet("all")]
     public override async Task<OrganizerGetAllResponse[]> HandleAsync(CancellationToken cancellationToken = default)
     {
-        var result = await db.Organizers
+        var result = await db.AppUsers
                         .Select(o => new OrganizerGetAllResponse
                         {
-                            OrganizerId = o.ID,
-                            Username = o.Username,
-                            OrganizationName = o.OrganizationName,
-                            Status = o.Status
+                            OrganizerId = 2,
+                            Username = "test",
+                            OrganizationName = "test",
+                            Status="test"
+                           
                         })
                         .ToArrayAsync(cancellationToken);
 

@@ -1,0 +1,28 @@
+
+<nav class="navbar">
+    <div class="logo">ALTRUO</div>
+    <button class="btn" routerLink="/landingpage/login">Log In</button>
+</nav>
+
+<div class="hero">
+    <h1 class="hero-title">ALTRUO</h1>
+    <p class="hero-description">The ultimate app for organizing events and efficiently managing volunteers.</p>
+</div>
+
+<div class="cards">
+    <div class="card volunteer">
+        <h2>Volunteers</h2>
+        <p>Discover events, track your tasks, and contribute with ease.</p>
+        <button class="btn" routerLink="/landingpage/volunteer-registration">Sign Up</button>
+    </div>
+
+    <div class="card organization">
+        <h2>Organizations</h2>
+        <p>Streamline your processes and boost volunteer engagement effectively.</p>
+        <button class="btn" routerLink="/landingpage/organization-registration">Register Now</button>
+    </div>
+</div>
+
+<div style="border: 1px solid red">
+  <router-outlet></router-outlet>
+</div>

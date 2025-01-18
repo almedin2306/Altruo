@@ -1,0 +1,26 @@
+﻿{
+  "email": "Email",
+  "username": "Username",
+  "password": "Password",
+  "confirmPassword": "Confirm Password",
+  "firstName": "First Name",
+  "lastName": "Last Name",
+  "phoneNumber": "Phone Number",
+  "city": "City",
+  "gender": "Gender",
+  "male": "Male",
+  "female": "Female",
+  "interests": "Interests",
+  "organizationName": "Organization Name",
+  "dragAndDrop": "Drag and drop a profile picture here",
+  "or": "or",
+  "browse": "Browse",
+  "back": "Back",
+  "next": "Next",
+  "submit": "Submit",
+  "uploadProfilePicture": "Upload Profile Picture",
+  "accountDetails": "Account Details",
+  "personalInformation": "Personal Information",
+  "organizationRegistrationWorks": "Organization Registration Works!"
+
+}

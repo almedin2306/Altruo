@@ -52,7 +52,12 @@ namespace RS1_2024_25.API.Controllers
                 PhoneNumber = registerVolunteerDto.PhoneNumber,
                 RoleId=registerVolunteerDto.RoleId,
                 FirstName=registerVolunteerDto.FirstName,
-                LastName=registerVolunteerDto.LastName
+                LastName=registerVolunteerDto.LastName,
+                DateOfRegistration = DateTime.UtcNow,
+                City=registerVolunteerDto.City,
+                Country=registerVolunteerDto.Country,
+                DateOfBirth=registerVolunteerDto.DateOfBirth,
+                Gender=registerVolunteerDto.Gender
                 
                 
             };

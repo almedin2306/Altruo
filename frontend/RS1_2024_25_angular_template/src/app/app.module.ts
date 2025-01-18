@@ -7,6 +7,12 @@ import {HTTP_INTERCEPTORS, HttpClientModule} from '@angular/common/http';
 import {MyAuthInterceptor} from './services/auth-services/my-auth-interceptor.service';
 import {MyAuthService} from './services/auth-services/my-auth.service';
 import {SharedModule} from './modules/shared/shared.module';
+import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
+
+import {HttpClient} from '@angular/common/http';
+import {TranslateLoader, TranslateModule} from '@ngx-translate/core';
+import {CustomTranslateLoader} from './translate-loader';
+
 
 @NgModule({
   declarations: [
@@ -16,7 +22,16 @@ import {SharedModule} from './modules/shared/shared.module';
     BrowserModule,
     AppRoutingModule,
     HttpClientModule,
-    SharedModule // Omogućava korištenje UnauthorizedComponent u AppRoutingModule
+    SharedModule, // Omogućava korištenje UnauthorizedComponent u AppRoutingModule
+    TranslateModule.forRoot({
+      loader: {
+        provide: TranslateLoader,
+        useFactory: (http: HttpClient) => new CustomTranslateLoader(http),
+        deps: [HttpClient]
+      },
+      defaultLanguage: 'en' // Podrazumijevani jezik
+    })
+
   ],
   providers: [
     {
@@ -24,7 +39,8 @@ import {SharedModule} from './modules/shared/shared.module';
       useClass: MyAuthInterceptor,
       multi: true // Ensures multiple interceptors can be used if needed
     },
-    MyAuthService // Ensure MyAuthService is available for the interceptor
+    MyAuthService,
+    provideAnimationsAsync() // Ensure MyAuthService is available for the interceptor
   ],
   bootstrap: [AppComponent]
 })

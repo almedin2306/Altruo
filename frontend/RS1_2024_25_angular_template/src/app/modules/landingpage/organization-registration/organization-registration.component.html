@@ -1,0 +1,137 @@
+<nav class="navbar">
+  <div class="logo">ALTRUO</div>
+  <button class="btn" routerLink="/landingpage/login">{{ 'login' | translate }}</button>
+</nav>
+<div class="language-selector">
+  <label for="language-select"></label>
+  <select id="language-select" (change)="changeLanguage($event)">
+    <option value="en">English</option>
+    <option value="es">Español</option>
+  </select>
+</div>
+
+<p>{{ 'organizationRegistrationWorks' | translate }}</p>
+
+<div class="stepper-container">
+  <mat-horizontal-stepper [linear]="true" #stepper>
+    <!-- Step 1 -->
+    <mat-step [stepControl]="firstFormGroup">
+      <form [formGroup]="firstFormGroup">
+        <ng-template matStepLabel>{{ 'accountDetails' | translate }}</ng-template>
+        <mat-form-field>
+          <mat-label>{{ 'email' | translate }}</mat-label>
+          <input matInput formControlName="email" type="email" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'username' | translate }}</mat-label>
+          <input matInput formControlName="username" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'password' | translate }}</mat-label>
+          <input matInput formControlName="password" type="password" (input)="checkPasswordStrength()" />
+        </mat-form-field>
+
+        <div class="password-strength-meter">
+          <div
+            class="strength-bar"
+            [ngClass]="{
+      weak: passwordStrength === 'Weak',
+      medium: passwordStrength === 'Medium',
+      strong: passwordStrength === 'Strong'
+    }"
+          ></div>
+          <p class="strength-text">{{ passwordStrength }}</p>
+        </div>
+        <mat-form-field>
+          <mat-label>{{ 'confirmPassword' | translate }}</mat-label>
+          <input matInput formControlName="confirmPassword" type="password" />
+        </mat-form-field>
+        <div>
+          <button mat-button matStepperNext>{{ 'next' | translate }}</button>
+        </div>
+      </form>
+    </mat-step>
+
+    <!-- Step 2 -->
+    <mat-step [stepControl]="secondFormGroup">
+      <form [formGroup]="secondFormGroup">
+        <ng-template matStepLabel>{{ 'personalInformation' | translate }}</ng-template>
+        <mat-form-field>
+          <mat-label>{{ 'firstName' | translate }}</mat-label>
+          <input matInput formControlName="firstName" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'lastName' | translate }}</mat-label>
+          <input matInput formControlName="lastName" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'phoneNumber' | translate }}</mat-label>
+          <input matInput formControlName="phoneNumber" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'city' | translate }}</mat-label>
+          <input matInput formControlName="city" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'gender' | translate }}</mat-label>
+          <mat-select formControlName="gender">
+            <mat-option value="male">{{ 'male' | translate }}</mat-option>
+            <mat-option value="female">{{ 'female' | translate }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <div>
+          <button mat-button matStepperPrevious>{{ 'back' | translate }}</button>
+          <button mat-button matStepperNext>{{ 'next' | translate }}</button>
+        </div>
+      </form>
+    </mat-step>
+
+    <!-- Step 3 -->
+    <mat-step [stepControl]="thirdFormGroup">
+      <form [formGroup]="thirdFormGroup">
+        <ng-template matStepLabel>{{ 'uploadProfilePicture' | translate }}</ng-template>
+
+        <div
+          class="upload-area"
+          (dragover)="onDragOver($event)"
+          (drop)="onDropFile($event)"
+        >
+          <div *ngIf="!profilePicturePreview" class="placeholder">
+            <p>{{ 'dragAndDrop' | translate }}</p>
+            <p>{{ 'or' | translate }}</p>
+            <button mat-button (click)="fileInput.click()">{{ 'browse' | translate }}</button>
+            <input
+              #fileInput
+              type="file"
+              accept="image/*"
+              (change)="onFileSelected($event)"
+              hidden
+            />
+          </div>
+
+          <div *ngIf="profilePicturePreview" class="preview">
+            <img [src]="profilePicturePreview" alt="Profile Picture" />
+            <button mat-icon-button color="warn" (click)="removeFile()">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <mat-form-field>
+          <mat-label>{{ 'interests' | translate }}</mat-label>
+          <input matInput formControlName="interests" />
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>{{ 'organizationName' | translate }}</mat-label>
+          <input matInput formControlName="organizationName" />
+        </mat-form-field>
+
+        <div>
+          <button mat-button matStepperPrevious>{{ 'back' | translate }}</button>
+          <button mat-button (click)="onSubmit()" [disabled]="!profilePicture">{{ 'submit' | translate }}</button>
+        </div>
+      </form>
+    </mat-step>
+  </mat-horizontal-stepper>
+</div>

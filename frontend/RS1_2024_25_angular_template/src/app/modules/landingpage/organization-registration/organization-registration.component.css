@@ -1,0 +1,294 @@
+body {
+  margin: 0;
+  font-family: 'Arial', sans-serif;
+  background-color: #FEF3E2;
+  color: #333;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #FF6F00;
+  padding: 10px 20px;
+}
+
+.logo {
+  color: white;
+  font-size: 24px;
+  font-weight: bold;
+  font-family: 'Arial Black', sans-serif;
+}
+
+.btn {
+  background-color: white;
+  border: none;
+  color: #FF6F00;
+  padding: 10px 20px;
+  cursor: pointer;
+  font-size: 16px;
+  border-radius: 5px;
+  text-decoration: none;
+}
+/* General Stepper Styles */
+body {
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #fef3e2; /* Full-page consistent background color */
+  font-family: 'Arial', sans-serif;
+  color: #333;
+}
+
+.stepper-container {
+  width: 100%;
+  max-width: 600px; /* Limit the width of the stepper */
+  padding: 20px;
+  background-color: white; /* Stepper card background */
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+mat-horizontal-stepper {
+  width: 100%; /* Stepper adapts to container width */
+}
+
+.mat-horizontal-stepper-header {
+  justify-content: space-around;
+}
+
+.mat-step-header {
+  color: #ff6f00;
+  font-weight: bold;
+  transition: all 0.3s ease-in-out;
+}
+
+.mat-step-header:hover {
+  color: #d85a00;
+  text-decoration: underline;
+}
+
+.mat-step-label {
+  font-size: 1.1rem;
+  font-family: 'Arial', sans-serif;
+}
+
+.mat-step-header .mat-step-number {
+  background-color: #ff6f00;
+  color: white;
+  font-size: 1rem;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Form Field Styles */
+mat-form-field {
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+mat-form-field .mat-form-field-label {
+  color: #ff6f00;
+  font-weight: bold;
+}
+
+mat-form-field input,
+mat-form-field select {
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  padding: 8px;
+}
+
+mat-form-field input:focus,
+mat-form-field select:focus {
+  border-color: #ff6f00;
+  outline: none;
+  box-shadow: 0 0 5px rgba(255, 111, 0, 0.5);
+}
+
+/* Button Styles */
+button[mat-button] {
+  background-color: #ff6f00;
+  color: white;
+  font-weight: bold;
+  padding: 10px 20px;
+  margin: 10px 5px;
+  border-radius: 5px;
+  transition: all 0.3s ease-in-out;
+}
+
+button[mat-button]:hover {
+  background-color: #d85a00;
+}
+
+/* Alignment for Navigation Buttons */
+.mat-stepper-horizontal .mat-horizontal-stepper-content {
+  padding-top: 20px;
+}
+
+.mat-horizontal-stepper-content button {
+  margin-top: 20px;
+}
+
+.mat-horizontal-stepper-content div {
+  text-align: center;
+}
+
+.mat-horizontal-stepper-content .mat-stepper-actions {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Additional Enhancements */
+mat-step {
+  padding: 15px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+.mat-step.ng-star-inserted {
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+
+
+
+
+
+
+.upload-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed #ff6f00;
+  border-radius: 10px;
+  padding: 20px;
+  text-align: center;
+  background-color: #fff8e1;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.upload-area:hover {
+  background-color: #ffe4b3;
+}
+
+.upload-area .placeholder {
+  color: #ff6f00;
+}
+
+.upload-area .placeholder p {
+  margin: 5px 0;
+}
+
+.upload-area .preview {
+  position: relative;
+}
+
+.upload-area .preview img {
+  max-width: 100%;
+  border-radius: 10px;
+  margin-top: 10px;
+}
+
+.upload-area .preview button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+
+
+
+
+
+.strength-bar {
+  height: 10px;
+  border-radius: 5px;
+  transition: all 0.3s ease;
+}
+
+.strength-bar.weak {
+  background-color: red;
+  width: 33%;
+}
+
+.strength-bar.medium {
+  background-color: orange;
+  width: 66%;
+}
+
+.strength-bar.strong {
+  background-color: green;
+  width: 100%;
+}
+
+.strength-text {
+  margin-top: 5px;
+  font-size: 12px;
+  color: #333;
+  text-align: left;
+}
+
+
+
+
+.language-selector {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.language-selector label {
+  font-size: 16px;
+  font-weight: bold;
+  color: #333;
+}
+
+.language-selector select {
+  padding: 8px 12px;
+  font-size: 16px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background-color: #fff;
+  color: #333;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+.language-selector select:hover {
+  border-color: #aaa;
+}
+
+.language-selector select:focus {
+  border-color: #007bff;
+  box-shadow: 0 0 4px rgba(0, 123, 255, 0.5);
+}
+
+.language-selector select option {
+  padding: 10px;
+}
+

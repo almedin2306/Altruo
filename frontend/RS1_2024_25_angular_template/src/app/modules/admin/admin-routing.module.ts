@@ -3,7 +3,6 @@ import { RouterModule, Routes } from '@angular/router';
 import { AdminLayoutComponent } from './admin-layout/admin-layout.component';
 import { DestinationComponent } from './destination/destination.component';
 import { OrganizersComponent } from './organizers/organizers.component';
-import { OrganizersEditComponent } from './organizers/organizers-edit/organizers-edit.component';
 import { ReservationComponent } from './reservation/reservation.component';
 import { AdminErrorPageComponent } from './admin-error-page/admin-error-page.component';
 import { CitiesComponent } from './cities/cities.component';
@@ -19,8 +18,6 @@ const routes: Routes = [
     children: [
       { path: '', redirectTo: 'organizers', pathMatch: 'full' },
       { path: 'organizers', component: OrganizersComponent },
-      { path: 'organizers/new', component: OrganizersEditComponent },
-      { path: 'organizers/edit/:id', component: OrganizersEditComponent },
       { path: 'cities', component: CitiesComponent },
       { path: 'cities/new', component: CitiesEditComponent },
       { path: 'cities/edit/:id', component: CitiesEditComponent },

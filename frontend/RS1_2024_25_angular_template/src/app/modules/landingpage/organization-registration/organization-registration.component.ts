@@ -1,12 +1,15 @@
 import { Component } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { OrganizerRegistrationService } from '../../../endpoints/city-endpoints/organizer-registration.service';
-import {TranslateService} from '@ngx-translate/core';
+import {AbstractControl, FormBuilder, FormGroup, Validators} from '@angular/forms';
+import {
+  OrganizerRegistrationService,
+  RegisterOrganizerRequest
+} from '../../../endpoints/city-endpoints/organizer-registration.service';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-organization-registration',
   templateUrl: './organization-registration.component.html',
-  styleUrl: './organization-registration.component.css'
+  styleUrls: ['./organization-registration.component.css'],
 })
 export class OrganizationRegistrationComponent {
   firstFormGroup: FormGroup;
@@ -17,36 +20,43 @@ export class OrganizationRegistrationComponent {
   passwordStrength: string = '';
 
   constructor(
-      private formBuilder: FormBuilder,
-      private registrationService: OrganizerRegistrationService,private translate: TranslateService
+    private formBuilder: FormBuilder,
+    private registrationService: OrganizerRegistrationService,
+    private translate: TranslateService
   ) {
-    this.translate.setDefaultLang('en'); // Podrazumijevani jezik
+    this.translate.setDefaultLang('en'); // Default language
     this.firstFormGroup = this.formBuilder.group({
-      username: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(6)]]
-    });
+      password: ['', [Validators.required, Validators.minLength(6)]],
+      confirmPassword: ['', Validators.required],
+    },
+      { validator: this.passwordsMatchValidator });
 
     this.secondFormGroup = this.formBuilder.group({
-      firstName: ['', Validators.required],
-      lastName: ['', Validators.required],
       phoneNumber: ['', Validators.required],
       city: ['', Validators.required],
-      gender: ['', Validators.required]
+      country: ['', Validators.required],
+      organizerName: ['', Validators.required],
+      address: [''], // Optional
     });
 
     this.thirdFormGroup = this.formBuilder.group({
       interests: ['', Validators.required],
-      organizationName: ['', Validators.required]
     });
   }
+
+  passwordsMatchValidator(group: AbstractControl): { [key: string]: any } | null {
+    const password = group.get('password')?.value;
+    const confirmPassword = group.get('confirmPassword')?.value;
+    return password === confirmPassword ? null : { passwordsDoNotMatch: true };
+  }
+
   onDragOver(event: DragEvent) {
-    event.preventDefault(); // Prevent default browser behavior
+    event.preventDefault();
   }
 
   onDropFile(event: DragEvent) {
-    event.preventDefault(); // Prevent default browser behavior
-
+    event.preventDefault();
     const file = event.dataTransfer?.files[0];
     if (file && this.validateFile(file)) {
       this.profilePicture = file;
@@ -68,7 +78,7 @@ export class OrganizationRegistrationComponent {
   validateFile(file: File): boolean {
     const validTypes = ['image/png', 'image/jpeg', 'image/jpg'];
     if (!validTypes.includes(file.type)) {
-      alert('Only image files are allowed!');
+      alert(this.translate.instant('onlyImageFilesAllowed'));
       return false;
     }
     return true;
@@ -77,10 +87,14 @@ export class OrganizationRegistrationComponent {
   previewFile(file: File) {
     const reader = new FileReader();
     reader.onload = () => {
+      // For the preview <img>, keep the entire data URI
+      // e.g. "data:image/png;base64,iVBORw0KGgoAAA..."
       this.profilePicturePreview = reader.result as string;
     };
     reader.readAsDataURL(file);
   }
+
+
 
   removeFile() {
     this.profilePicture = null;
@@ -99,13 +113,14 @@ export class OrganizationRegistrationComponent {
     if (strength === 0) {
       this.passwordStrength = '';
     } else if (strength <= 2) {
-      this.passwordStrength = 'Weak';
+      this.passwordStrength = 'weak'; // Use i18n key
     } else if (strength === 3) {
-      this.passwordStrength = 'Medium';
+      this.passwordStrength = 'medium'; // Use i18n key
     } else if (strength === 4) {
-      this.passwordStrength = 'Strong';
+      this.passwordStrength = 'strong'; // Use i18n key
     }
   }
+
 
   changeLanguage(event: Event) {
     const target = event.target as HTMLSelectElement; // Explicit type assertion
@@ -115,24 +130,36 @@ export class OrganizationRegistrationComponent {
     }
   }
 
-
-
   onSubmit() {
-    const request = {
-      ...this.firstFormGroup.value,
-      ...this.secondFormGroup.value,
-      ...this.thirdFormGroup.value,
-      profilePicture: this.profilePicture // Include the profile picture in the request
+
+    let rawBase64 = '';
+    if (this.profilePicturePreview?.startsWith('data:image')) {
+      const commaIndex = this.profilePicturePreview.indexOf(',') + 1;
+      rawBase64 = this.profilePicturePreview.substring(commaIndex);
+    }
+
+    const request: RegisterOrganizerRequest = {
+      email: this.firstFormGroup.value.email,
+      password: this.firstFormGroup.value.password,
+      phoneNumber: this.secondFormGroup.value.phoneNumber,
+      organizerName: this.secondFormGroup.value.organizerName,
+      address: this.secondFormGroup.value.address,
+      city: this.secondFormGroup.value.city,
+      country: this.secondFormGroup.value.country,
+
+      // It's *already* raw base64 (e.g., iVBOR...)
+      profilePicture: rawBase64
     };
 
     this.registrationService.registerOrganizer(request).subscribe({
-      next: (response) => {
-        alert('Registration successful! Organizer ID: ' + response.organizerId);
+      next: response => {
+        // ...
       },
-      error: (error) => {
-        alert('Registration failed. Please try again.');
-        console.error(error);
+      error: err => {
+        // ...
       }
     });
   }
+
+
 }

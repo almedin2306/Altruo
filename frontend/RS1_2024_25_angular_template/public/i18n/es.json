@@ -21,5 +21,11 @@
   "uploadProfilePicture": "Subir Foto de Perfil",
   "accountDetails": "Detalles de la Cuenta",
   "personalInformation": "Información Personal",
-  "organizationRegistrationWorks": "¡El registro de la organización funciona!"
+  "organizationRegistrationWorks": "¡El registro de la organización funciona!",
+  "onlyImageFilesAllowed": "¡Solo se permiten archivos de imagen!",
+  "weak": "Débil",
+  "medium": "Medio",
+  "strong": "Fuerte",
+  "registrationSuccessful": "¡Registro exitoso! ID del organizador: ",
+  "registrationFailed": "El registro falló. Por favor, inténtelo de nuevo."
 }

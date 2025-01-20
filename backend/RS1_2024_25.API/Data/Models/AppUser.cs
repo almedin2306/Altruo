@@ -9,7 +9,7 @@ namespace RS1_2024_25.API.Data.Models
         public required string PasswordHash { get; set; }
         public required string PasswordSalt { get; set; }
         public required string PhoneNumber { get; set; }
-        public string? ProfilePicture { get; set; }
+        public byte[]? ProfilePicture { get; set; }
         public required DateTime DateOfRegistration { get; set; }
         public required string City { get; set; }
         public required string Country { get; set; }

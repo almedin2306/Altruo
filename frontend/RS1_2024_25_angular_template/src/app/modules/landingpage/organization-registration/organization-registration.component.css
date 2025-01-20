@@ -223,33 +223,54 @@ mat-step {
 
 
 
+/* Password Strength Meter */
+.password-strength-meter {
+  margin-top: 10px;
+  text-align: left;
+}
+
 .strength-bar {
   height: 10px;
+  width: 0;
+  background-color: #ccc;
   border-radius: 5px;
-  transition: all 0.3s ease;
+  transition: width 0.3s ease, background-color 0.3s ease;
 }
 
 .strength-bar.weak {
-  background-color: red;
   width: 33%;
+  background-color: red;
 }
 
 .strength-bar.medium {
-  background-color: orange;
   width: 66%;
+  background-color: orange;
 }
 
 .strength-bar.strong {
-  background-color: green;
   width: 100%;
+  background-color: green;
 }
 
 .strength-text {
   margin-top: 5px;
-  font-size: 12px;
+  font-size: 14px;
+  font-weight: bold;
   color: #333;
-  text-align: left;
 }
+
+
+
+
+
+.error-message p {
+  color: red;
+  font-size: 12px;
+  margin: 5px 0 0;
+}
+
+
+
 
 
 
@@ -291,4 +312,5 @@ mat-step {
 .language-selector select option {
   padding: 10px;
 }
+
 

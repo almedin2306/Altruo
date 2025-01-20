@@ -3,34 +3,40 @@ import { HttpClient } from '@angular/common/http';
 import { MyConfig } from '../../my-config';
 import { MyBaseEndpointAsync } from '../../helper/my-base-endpoint-async.interface';
 
-export interface OrganizerUpdateOrInsertRequest {
-  organizerId?: number; // Optional or 0 for new organizer insertion
-  username: string;
+// Request DTO matching the organizer attributes
+export interface OrganizerRegisterRequest {
   email: string;
-  firstName: string;
-  passwordHash: string;
-  lastName: string;
+  password: string;
   phoneNumber: string;
-  organizationName: string;
-  status: string;
+  city: string;
+  country: string;
+  organizerName: string;
+  address?: string;
+  profilePicture?: string;
 }
 
-export interface OrganizerUpdateOrInsertResponse {
-  organizerId: number;
-  username: string;
-  organizationName: string;
-  status: string;
+// Response DTO matching the backend's response structure
+export interface OrganizerRegisterResponse {
+  id: number;
+  email: string;
+  token: string;
 }
 
 @Injectable({
   providedIn: 'root'
 })
-export class OrganizerUpdateOrInsertEndpointService implements MyBaseEndpointAsync<OrganizerUpdateOrInsertRequest, OrganizerUpdateOrInsertResponse> {
-  private apiUrl = `${MyConfig.api_address}/organizers`;
+export class OrganizerRegisterEndpointService {
+  private apiUrl = `${MyConfig.api_address}/account/register/organizer`;
 
   constructor(private httpClient: HttpClient) {}
 
-  handleAsync(request: OrganizerUpdateOrInsertRequest) {
-    return this.httpClient.post<OrganizerUpdateOrInsertResponse>(`${this.apiUrl}`, request);
+  /**
+   * Sends a request to register a new organizer.
+   * @param request - The registration request payload
+   * @returns An Observable of the registration response
+   */
+  registerAsync(request: OrganizerRegisterRequest) {
+    return this.httpClient.post<OrganizerRegisterResponse>(this.apiUrl, request);
   }
 }
+

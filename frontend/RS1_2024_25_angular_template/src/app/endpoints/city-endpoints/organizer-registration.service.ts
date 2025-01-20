@@ -3,32 +3,32 @@ import { HttpClient } from '@angular/common/http';
 import { MyConfig } from '../../my-config';
 import { Observable } from 'rxjs';
 
-export interface OrganizerRegistrationRequest {
-  username: string;
+export interface RegisterOrganizerRequest {
   email: string;
   password: string;
-  firstName: string;
-  lastName: string;
   phoneNumber: string;
-  organizationName: string;
+  organizerName: string;
+  address: string;
+  city: string;
+  country: string;
+  profilePicture?: string;
 }
 
-export interface OrganizerRegistrationResponse {
-  organizerId: number;
-  username: string;
-  organizationName: string;
-  status: string;
+export interface RegisterOrganizerResponse {
+  email: string;
+  id: number;
+  token: string;
 }
 
 @Injectable({
   providedIn: 'root'
 })
 export class OrganizerRegistrationService {
-  private apiUrl = `${MyConfig.api_address}/api/organizers/register`;
+  private apiUrl = `${MyConfig.api_address}/api/Account/register/organizer`;
 
   constructor(private httpClient: HttpClient) {}
 
-  registerOrganizer(request: OrganizerRegistrationRequest): Observable<OrganizerRegistrationResponse> {
-    return this.httpClient.post<OrganizerRegistrationResponse>(this.apiUrl, request);
+  registerOrganizer(request: RegisterOrganizerRequest): Observable<RegisterOrganizerResponse> {
+    return this.httpClient.post<RegisterOrganizerResponse>(this.apiUrl, request);
   }
 }

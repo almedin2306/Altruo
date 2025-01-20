@@ -21,6 +21,12 @@
   "uploadProfilePicture": "Upload Profile Picture",
   "accountDetails": "Account Details",
   "personalInformation": "Personal Information",
-  "organizationRegistrationWorks": "Organization Registration Works!"
+  "organizationRegistrationWorks": "Organization Registration Works!",
+  "onlyImageFilesAllowed": "Only image files are allowed!",
+  "weak": "Weak",
+  "medium": "Medium",
+  "strong": "Strong",
+  "registrationSuccessful": "Registration successful! Organizer ID: ",
+  "registrationFailed": "Registration failed. Please try again."
 
 }

@@ -12,16 +12,16 @@ const routes: Routes = [
     loadChildren: () => import('./modules/admin/admin.module').then(m => m.AdminModule)
   },
   {
-    path: 'public',
-    loadChildren: () => import('./modules/public/public.module').then(m => m.PublicModule)
+    path: 'organizer',
+    loadChildren: () => import('./modules/organizer/organizer.module').then(m => m.OrganizerModule)
   },
   {
-    path: 'auth',
-    loadChildren: () => import('./modules/auth/auth.module').then(m => m.AuthModule)
+    path: 'shared',
+    loadChildren: () => import('./modules/shared/shared.module').then(m => m.SharedModule)
   },
   {
-    path: 'user',
-    loadChildren: () => import('./modules/user/user.module').then(m => m.UserModule)
+    path: 'volunteer',
+    loadChildren: () => import('./modules/volunteer/volunteer.module').then(m => m.VolunteerModule)
   },
   {
     path: 'landingpage',

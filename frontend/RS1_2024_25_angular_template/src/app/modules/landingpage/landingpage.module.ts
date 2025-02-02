@@ -27,7 +27,7 @@ import {TranslatePipe} from '@ngx-translate/core';
 @NgModule({
   declarations: [
     MainLandingPageComponent,
-    VolunteerRegistrationComponent,
+
     OrganizationRegistrationComponent,
     LoginComponent,
 
@@ -46,7 +46,7 @@ import {TranslatePipe} from '@ngx-translate/core';
     MatTableModule,
     MatDialogModule,
     TranslatePipe,
-
+    VolunteerRegistrationComponent,
 
   ]
 })

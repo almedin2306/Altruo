@@ -1,1 +1,197 @@
 
+  <nav class="navbar">
+    <div class="logo" routerLink="/landingpage" style="cursor: pointer;">ALTRUO</div>
+   <!-- <button class="btn" routerLink="/landingpage/login">{{ 'login' | translate }}</button>-->
+  </nav>
+  <div class="form-container">
+  <div class="form-wrapper">
+    <!--<button mat-raised-button (click)="isLinear = !isLinear" id="toggle-linear">
+      {{!isLinear ? 'Enable linear mode' : 'Disable linear mode'}}
+    </button>-->
+    <h3> Volunteer registration</h3>
+    <mat-stepper [linear]="isLinear" #stepper>
+      <mat-step [stepControl]="firstFormGroup">
+        <form class="registerForm" [formGroup]="firstFormGroup" >
+          <ng-template matStepLabel>About you</ng-template>
+          <div class="formRow">
+            <mat-form-field>
+              <mat-label>First Name</mat-label>
+              <input matInput placeholder="First name" formControlName="firstName" required>
+              <mat-error *ngIf="firstFormGroup.get('firstName')?.hasError('required')">
+                First name is required.
+              </mat-error>
+
+            </mat-form-field>
+
+            <mat-form-field>
+              <mat-label>Last Name</mat-label>
+              <input matInput placeholder="Last name" formControlName="lastName" required>
+              <mat-error *ngIf="firstFormGroup.get('lastName')?.hasError('required')">
+                Last name is required.
+              </mat-error>
+
+            </mat-form-field>
+          </div>
+
+          <div class="formRow">
+            <mat-form-field>
+              <mat-label>Country</mat-label>
+              <input matInput placeholder="Country" formControlName="country" required>
+              <mat-error *ngIf="firstFormGroup.get('country')?.hasError('required')">
+                Country is required.
+              </mat-error>
+
+            </mat-form-field>
+
+            <mat-form-field>
+              <mat-label>City</mat-label>
+              <input matInput placeholder="City" formControlName="city" required>
+              <mat-error *ngIf="firstFormGroup.get('city')?.hasError('required')">
+                City is required.
+              </mat-error>
+
+            </mat-form-field>
+          </div>
+
+          <div class="formRow">
+            <mat-form-field>
+              <mat-label>Date of Birth</mat-label>
+
+                <input matInput [matDatepicker]="picker" formControlName="dateOfBirth"
+                required
+                placeholder="DD/MM/YYYY"
+                >
+                <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker #picker></mat-datepicker>
+
+              <mat-error *ngIf="firstFormGroup.get('dateOfBirth')?.hasError('required')">
+                Date of birth is required.
+              </mat-error>
+
+            </mat-form-field>
+
+            <mat-form-field>
+              <mat-label>Gender</mat-label>
+              <mat-select formControlName="gender" required >
+
+                  <mat-option *ngFor="let g of genders" [value]="g.value">{{g.viewValue}}</mat-option>
+
+              </mat-select>
+              <mat-error *ngIf="firstFormGroup.get('gender')?.hasError('required')">
+                Gender is required.
+              </mat-error>
+
+            </mat-form-field>
+          </div>
+
+          <mat-form-field>
+            <mat-label>Phone Number</mat-label>
+            <input matInput placeholder="Phone number" formControlName="phoneNumber" required>
+            <mat-error *ngIf="firstFormGroup.get('phoneNumber')?.hasError('required')">
+              Phone number is required.
+            </mat-error>
+
+          </mat-form-field>
+
+
+          <div class="button-row">
+            <button mat-button matStepperNext>Next</button>
+          </div>
+        </form>
+      </mat-step>
+      <mat-step [stepControl]="secondFormGroup" label="Your Account">
+        <form [formGroup]="secondFormGroup">
+          <mat-form-field>
+            <mat-label>Email</mat-label>
+            <input matInput formControlName="email" placeholder="example@domain.com"
+                   required>
+            <mat-error *ngIf="secondFormGroup.get('email')?.hasError('required')">
+              Email is required.
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Password</mat-label>
+            <input matInput formControlName="password" placeholder="Password"
+                   type="password"
+                   (input)="checkPasswordStrength()"
+                   required>
+            <mat-error *ngIf="secondFormGroup.get('password')?.hasError('required')">
+             Password is required.
+            </mat-error>
+            <mat-error *ngIf="secondFormGroup.get('password')?.hasError('notStrong')">
+              Password must be strong.
+            </mat-error>
+          </mat-form-field>
+
+
+          <div class="password-strength-status" [ngClass]="passwordStrength" *ngIf="passwordStrengthText">
+            {{ passwordStrengthText }}
+          </div>
+
+          <!-- Strength Bar -->
+          <div class="password-strength-bar">
+            <div
+              class="strength-bar"
+              [ngClass]="passwordStrength"
+
+            ></div>
+          </div>
+
+
+          <div class="password-conditions">
+            <p [class]="getConditionClass(hasLowerCase)">
+              Must contain at least one lowercase letter
+            </p>
+            <p [class]="getConditionClass(hasUpperCase)">
+              Must contain at least one uppercase letter
+            </p>
+            <p [class]="getConditionClass(hasNumber)">
+              Must contain at least one number
+            </p>
+            <p [class]="getConditionClass(hasSpecialChar)">
+              Must contain at least one special character ($, !, %, *, ?, &)
+            </p>
+            <p [class]="getConditionClass(isMinLength)">
+              Must be at least 8 characters long
+            </p>
+          </div>
+
+
+          <mat-form-field>
+            <mat-label>Confirm Password</mat-label>
+            <input matInput formControlName="confirmPassword" placeholder="Confirm password"
+                   type="password"
+                   required>
+            <mat-error *ngIf="secondFormGroup.get('confirmPassword')?.hasError('required')">
+              Confirm password is required.
+            </mat-error>
+
+          </mat-form-field>
+
+          <div *ngIf="secondFormGroup.hasError('passwordsMismatch') ">
+            <p style="color: red;">Passwords do not match.</p>
+          </div>
+
+          <div class="secondFormGroupButtonWrapper">
+            <button mat-button matStepperPrevious>Back</button>
+            <button mat-button
+                    matStepperNext
+                    >Next</button>
+          </div>
+        </form>
+      </mat-step>
+      <mat-step>
+        <ng-template matStepLabel>Profile Picture & Done</ng-template>
+        <p>You are now done.</p>
+        <p>{{secondFormGroup.get('email')?.value}}</p>
+        <div class="secondFormGroupButtonWrapper">
+          <button mat-button matStepperPrevious>Back</button>
+          <button mat-button type="submit" (click)="submit()" >Finish</button>
+        </div>
+
+        <!-- (click)="stepper.reset()"-->
+      </mat-step>
+    </mat-stepper>
+  </div>
+</div>

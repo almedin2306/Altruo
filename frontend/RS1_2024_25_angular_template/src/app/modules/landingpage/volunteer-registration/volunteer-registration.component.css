@@ -1,0 +1,171 @@
+body {
+  margin: 0;
+  font-family: 'Arial', sans-serif;
+  background-color: #f9f9f9;
+  color: #333;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #FF6F00;
+  padding: 10px 20px;
+}
+
+.logo {
+  color: white;
+  font-size: 24px;
+  font-weight: bold;
+  font-family: 'Arial Black', sans-serif;
+}
+
+.btn {
+  background-color: white;
+  border: none;
+  color: #FF6F00;
+  padding: 10px 20px;
+  cursor: pointer;
+  font-size: 16px;
+  border-radius: 5px;
+  text-decoration: none;
+}
+
+.form-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+  background: linear-gradient(135deg, #555142, #dbbd98);
+}
+
+.form-wrapper {
+  background: white;
+  border-radius: 10px;
+  padding: 20px;
+  width: 100%;
+  max-width: 600px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+mat-form-field {
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+#toggle-linear {
+  margin-bottom: 20px;
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .form-wrapper {
+    padding: 15px;
+    max-width: 90%;
+  }
+}
+
+@media (max-width: 480px) {
+  .btn {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+  }
+
+  .logo {
+    font-size: 20px;
+  }
+}
+
+.formRow{
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  gap:20px;
+}
+
+
+.button-row {
+  display: flex;
+  justify-content: flex-end; /* Poravnava sadržaj udesno */
+  margin-top: 20px; /* Dodaje razmak od polja iznad */
+}
+
+.registerForm
+{
+  padding-top:20px;
+}
+
+.secondFormGroupButtonWrapper
+{
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+
+}
+
+
+
+.strength-bar {
+  height: 10px;
+  flex: 1;
+  background-color: lightgray;
+}
+
+.strength-bar.weak {
+  background-color: red;
+}
+
+.strength-bar.medium {
+  background-color: orange;
+}
+
+.strength-bar.strong {
+  background-color: green;
+}
+
+.password-conditions{
+  margin-bottom: 20px;
+}
+
+.password-conditions p {
+  margin: 0;
+  font-size: 14px;
+  color: lightgray; /* Po defaultu je svetla boja */
+}
+
+.password-conditions p.fulfilled {
+  color: green; /* Kada je ispunjeno */
+  font-weight: bold;
+}
+
+.password-conditions p.unfulfilled {
+  color: lightgray; /* Kada nije ispunjeno */
+}
+.password-strength-status {
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 5px;
+  text-align: center;
+  color: lightgray; /* Po defaultu */
+  transition: color 0.3s ease;
+}
+
+.password-strength-status.weak {
+  color: red;
+}
+
+.password-strength-status.medium {
+  color: orange;
+}
+
+.password-strength-status.strong {
+  color: green;
+}
+

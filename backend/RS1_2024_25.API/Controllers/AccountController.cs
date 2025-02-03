@@ -42,7 +42,7 @@ namespace RS1_2024_25.API.Controllers
             var passwordHash=hmac.ComputeHash(Encoding.UTF8.GetBytes(registerVolunteerDto.Password));
             var passwordSalt = hmac.Key;
 
-
+            Role role=await dbContext.Roles.FirstOrDefaultAsync(r=>r.Id==registerVolunteerDto.RoleId,cancellationToken);
 
             var newVolunteer = new Volunteer
             {
@@ -51,6 +51,7 @@ namespace RS1_2024_25.API.Controllers
                 PasswordSalt=Convert.ToBase64String(passwordSalt),
                 PhoneNumber = registerVolunteerDto.PhoneNumber,
                 RoleId=registerVolunteerDto.RoleId,
+                Role=role,
                 FirstName=registerVolunteerDto.FirstName,
                 LastName=registerVolunteerDto.LastName,
                 DateOfRegistration = DateTime.UtcNow,
@@ -84,7 +85,7 @@ namespace RS1_2024_25.API.Controllers
                 return BadRequest("You need to enter both, email and password");
 
 
-            var user=await dbContext.AppUsers.FirstOrDefaultAsync(x=>
+            var user=await dbContext.AppUsers.Include(u=>u.Role).FirstOrDefaultAsync(x=>
             x.Email== loginDto.Email,cancellationToken);
 
             if (user==null)
@@ -156,7 +157,7 @@ namespace RS1_2024_25.API.Controllers
                     return BadRequest("Invalid base64 image data");
                 }
             }
-
+            Role role = await dbContext.Roles.FirstOrDefaultAsync(r => r.Id == 1, cancellationToken);
             // 5) Create the new Organizer
             var newOrganizer = new Organizer
             {
@@ -165,6 +166,7 @@ namespace RS1_2024_25.API.Controllers
                 PasswordSalt = Convert.ToBase64String(passwordSalt),
                 PhoneNumber = registerOrganizerDto.PhoneNumber,
                 RoleId = 1,
+                Role=role,
                 OrganizerName = registerOrganizerDto.OrganizerName,
                 Address = registerOrganizerDto.Address,
                 City = registerOrganizerDto.City,

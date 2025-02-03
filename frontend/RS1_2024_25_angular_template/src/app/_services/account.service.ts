@@ -1,5 +1,6 @@
 import {inject, Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
+import {MyConfig} from '../my-config';
 
 
 export interface RegisterVolunteerResponse {
@@ -22,13 +23,25 @@ export interface RegisterVolunteerRequest{
   Gender:string;
 }
 
+export interface LoginVolunteerRequest{
+  Email:string;
+  Password:string;
+}
+
+export interface LoginVolunteerResponse{
+  Id:number;
+  Email:string;
+  Token:string;
+}
+
+
 
 @Injectable({
   providedIn: 'root'
 })
 export class AccountService {
   private http=inject(HttpClient);
-  baseUrl="http://localhost:8000/api/Account/";
+  baseUrl=`${MyConfig.api_address}/api/Account/`;
 
 
 

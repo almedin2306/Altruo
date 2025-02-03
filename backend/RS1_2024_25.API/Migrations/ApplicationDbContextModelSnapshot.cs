@@ -43,7 +43,7 @@ namespace RS1_2024_25.API.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Achievements", (string)null);
+                    b.ToTable("Achievements");
                 });
 
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.AppUser", b =>
@@ -86,8 +86,8 @@ namespace RS1_2024_25.API.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("ProfilePicture")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<byte[]>("ProfilePicture")
+                        .HasColumnType("varbinary(max)");
 
                     b.Property<int>("RoleId")
                         .HasColumnType("int");
@@ -96,7 +96,7 @@ namespace RS1_2024_25.API.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("AppUsers", (string)null);
+                    b.ToTable("AppUsers");
 
                     b.HasDiscriminator<string>("ClassType").HasValue("AppUser");
 
@@ -135,7 +135,7 @@ namespace RS1_2024_25.API.Migrations
 
                     b.HasKey("ID");
 
-                    b.ToTable("MyAppUsers", (string)null);
+                    b.ToTable("MyAppUsers");
                 });
 
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.Auth.MyAuthenticationToken", b =>
@@ -164,7 +164,7 @@ namespace RS1_2024_25.API.Migrations
 
                     b.HasIndex("MyAppUserId");
 
-                    b.ToTable("MyAuthenticationTokens", (string)null);
+                    b.ToTable("MyAuthenticationTokens");
                 });
 
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.Category", b =>
@@ -186,7 +186,7 @@ namespace RS1_2024_25.API.Migrations
 
                     b.HasKey("ID");
 
-                    b.ToTable("Categories", (string)null);
+                    b.ToTable("Categories");
                 });
 
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.City", b =>
@@ -208,7 +208,7 @@ namespace RS1_2024_25.API.Migrations
 
                     b.HasIndex("CountryId");
 
-                    b.ToTable("Cities", (string)null);
+                    b.ToTable("Cities");
                 });
 
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.Country", b =>
@@ -225,7 +225,7 @@ namespace RS1_2024_25.API.Migrations
 
                     b.HasKey("ID");
 
-                    b.ToTable("Countries", (string)null);
+                    b.ToTable("Countries");
                 });
 
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.Event", b =>
@@ -276,7 +276,7 @@ namespace RS1_2024_25.API.Migrations
 
                     b.HasIndex("OrganizerId");
 
-                    b.ToTable("Events", (string)null);
+                    b.ToTable("Events");
                 });
 
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.EventLocation", b =>
@@ -314,7 +314,7 @@ namespace RS1_2024_25.API.Migrations
 
                     b.HasIndex("EventId");
 
-                    b.ToTable("EventLocations", (string)null);
+                    b.ToTable("EventLocations");
                 });
 
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.EventTaskAssignment", b =>
@@ -345,7 +345,7 @@ namespace RS1_2024_25.API.Migrations
 
                     b.HasIndex("VolunteerId");
 
-                    b.ToTable("EventTaskAssignments", (string)null);
+                    b.ToTable("EventTaskAssignments");
                 });
 
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.Feedback", b =>
@@ -376,7 +376,7 @@ namespace RS1_2024_25.API.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Feedbacks", (string)null);
+                    b.ToTable("Feedbacks");
                 });
 
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.MyTask", b =>
@@ -406,7 +406,7 @@ namespace RS1_2024_25.API.Migrations
 
                     b.HasIndex("EventId");
 
-                    b.ToTable("MyTasks", (string)null);
+                    b.ToTable("MyTasks");
                 });
 
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.Notification", b =>
@@ -440,7 +440,7 @@ namespace RS1_2024_25.API.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Notifications", (string)null);
+                    b.ToTable("Notifications");
                 });
 
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.Recommendation", b =>
@@ -471,7 +471,7 @@ namespace RS1_2024_25.API.Migrations
 
                     b.HasIndex("VolunteerId");
 
-                    b.ToTable("Recommendations", (string)null);
+                    b.ToTable("Recommendations");
                 });
 
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.Role", b =>
@@ -488,7 +488,7 @@ namespace RS1_2024_25.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Role", (string)null);
+                    b.ToTable("Roles");
                 });
 
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.User", b =>
@@ -537,7 +537,7 @@ namespace RS1_2024_25.API.Migrations
 
                     b.HasIndex("MyTaskID");
 
-                    b.ToTable("Users", (string)null);
+                    b.ToTable("Users");
                 });
 
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.UserEvent", b =>
@@ -565,7 +565,7 @@ namespace RS1_2024_25.API.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("UserEvents", (string)null);
+                    b.ToTable("UserEvents");
                 });
 
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.UserRating", b =>
@@ -598,7 +598,7 @@ namespace RS1_2024_25.API.Migrations
 
                     b.HasIndex("VolunteerId");
 
-                    b.ToTable("UserRatings", (string)null);
+                    b.ToTable("UserRatings");
                 });
 
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.VerificationRequest", b =>
@@ -627,7 +627,7 @@ namespace RS1_2024_25.API.Migrations
 
                     b.HasIndex("OrganizerId");
 
-                    b.ToTable("VerificationRequests", (string)null);
+                    b.ToTable("VerificationRequests");
                 });
 
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.VolunteerInterest", b =>
@@ -650,7 +650,7 @@ namespace RS1_2024_25.API.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("VolunteerInterests", (string)null);
+                    b.ToTable("VolunteerInterests");
                 });
 
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.Organizer", b =>

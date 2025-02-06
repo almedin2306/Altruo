@@ -12,8 +12,10 @@ import { provideAnimationsAsync } from '@angular/platform-browser/animations/asy
 import {HttpClient} from '@angular/common/http';
 import {TranslateLoader, TranslateModule} from '@ngx-translate/core';
 import {CustomTranslateLoader} from './translate-loader';
+
 import {BrowserAnimationsModule} from '@angular/platform-browser/animations';
 import {MatSnackBar, MatSnackBarModule} from '@angular/material/snack-bar';
+
 
 @NgModule({
   declarations: [
@@ -21,6 +23,7 @@ import {MatSnackBar, MatSnackBarModule} from '@angular/material/snack-bar';
   ],
   imports: [
     BrowserModule,
+    BrowserAnimationsModule,
     AppRoutingModule,
     HttpClientModule,
     SharedModule, // Omogućava korištenje UnauthorizedComponent u AppRoutingModule

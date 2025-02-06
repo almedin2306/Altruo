@@ -1,0 +1,9 @@
+<!-- confirm-dialog.component.html -->
+<h1 mat-dialog-title>Confirmation</h1>
+<div mat-dialog-content>
+  <p>{{ data.message }}</p>
+</div>
+<div mat-dialog-actions style="justify-content: flex-end;">
+  <button mat-button color="primary" (click)="onConfirm()">Yes</button>
+  <button mat-button color="warn" (click)="onCancel()">No</button>
+</div>

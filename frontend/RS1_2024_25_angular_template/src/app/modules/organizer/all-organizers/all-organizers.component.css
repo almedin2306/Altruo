@@ -1,0 +1,23 @@
+.organizers-table-container {
+  width: 75%;
+  margin: 0 auto; /* This centers the container horizontally */
+}
+
+table {
+  margin-top: 1rem; /* optional spacing */
+}
+
+.organizers-table-container {
+  width: 75%;
+  margin: 0 auto; /* center */
+}
+
+.filters-row {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+mat-form-field {
+  width: 200px;
+}

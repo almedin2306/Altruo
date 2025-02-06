@@ -1,12 +1,41 @@
 /* You can add global styles to this file, and also import other style files */
 
-html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
 /* In styles.css (global) at the BOTTOM of the file */
+
+
 html, body {
   margin: 0;
   padding: 0;
-  height: 100%;
+  height: 100%; /* allow full vertical flex */
   background-color: #FEF3E2 !important;
 }
 
+/* The parent flex container that holds the entire page */
+.page-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Let the main content grow, pushing bottom-div down */
+.main-content {
+  flex: 1;
+  /* If you want the hero/cards centered, you can do: */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Make the red border span the full width at the bottom */
+.bottom-div {
+  width: 100%;
+  /* margin-top: auto forces this to “stick” to the bottom
+     once .main-content expands */
+  margin-top: auto;
+  /* Center the contents if needed */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}

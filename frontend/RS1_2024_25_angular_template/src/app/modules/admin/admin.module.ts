@@ -15,6 +15,13 @@ import {SharedModule} from '../shared/shared.module';
 import { UsersComponent } from './users/users.component';
 import { UserEditComponent } from './users/users-edit/user-edit.component';
 
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { MatTableModule } from '@angular/material/table';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatButtonModule } from '@angular/material/button';
+
 
 @NgModule({
   declarations: [
@@ -32,7 +39,13 @@ import { UserEditComponent } from './users/users-edit/user-edit.component';
     CommonModule,
     AdminRoutingModule,
     FormsModule,
-    SharedModule // Omogućava pristup svemu što je eksportovano iz SharedModule
+    SharedModule, // Omogućava pristup svemu što je eksportovano iz SharedModule
+    BrowserAnimationsModule,
+    MatTableModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatButtonModule,
   ],
   providers: []
 })

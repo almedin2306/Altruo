@@ -27,7 +27,7 @@ namespace RS1_2024_25.API.Data
         public DbSet<VerificationRequest> VerificationRequests { get; set; }
         public DbSet<VolunteerInterest> VolunteerInterests { get; set; }
         public DbSet<AppUser> AppUsers { get; set; }
-
+        public DbSet<Role> Roles { get; set; }
 
 
 

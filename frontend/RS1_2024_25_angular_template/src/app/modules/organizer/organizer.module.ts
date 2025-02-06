@@ -19,9 +19,12 @@ import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.
 // Angular Material modules you need for this component
 
 
+
 @NgModule({
   declarations: [
+
     AllOrganizersComponent
+
   ],
   imports: [
     CommonModule,

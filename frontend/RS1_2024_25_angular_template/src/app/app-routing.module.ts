@@ -4,11 +4,11 @@ import {UnauthorizedComponent} from './modules/shared/unauthorized/unauthorized.
 import {AuthGuard} from './auth-guards/auth-guard.service';
 
 const routes: Routes = [
-  { path: 'unauthorized', component: UnauthorizedComponent },
+  //{ path: 'unauthorized', component: UnauthorizedComponent },
   {
     path: 'admin',
-    canActivate: [AuthGuard],
-    data: { isAdmin: true },
+    //canActivate: [AuthGuard],
+    //data: { isAdmin: true },
     loadChildren: () => import('./modules/admin/admin.module').then(m => m.AdminModule)
   },
   {
@@ -27,6 +27,11 @@ const routes: Routes = [
     path: 'landingpage',
     loadChildren: () => import('./modules/landingpage/landingpage.module').then(m => m.LandingpageModule)
   },
+  {
+    path: 'managment',
+    loadChildren: () => import('./modules/managment/managment.module').then(m => m.ManagmentModule)
+  },
+
   { path: '**', redirectTo: 'landingpage', pathMatch: 'full' } // Default fallback
 ];
 

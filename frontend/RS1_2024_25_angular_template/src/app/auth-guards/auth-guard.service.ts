@@ -27,16 +27,16 @@ export class AuthGuard implements CanActivate {
     }*/
 
     // Provjera prava pristupa za administratora
-    if (guardData.isAdmin && !this.authService.isAdmin()) {
-      this.router.navigate(['/unauthorized']);
-      return false;
-    }
+   // if (guardData.isAdmin && !this.authService.isAdmin()) {
+     // this.router.navigate(['/unauthorized']);
+      //return false;
+    //}
 
     // Provjera prava pristupa za menadžera
-    if (guardData.isManager && !this.authService.isManager()) {
-      this.router.navigate(['/unauthorized']);
-      return false;
-    }
+    //if (guardData.isManager && !this.authService.isManager()) {
+      //this.router.navigate(['/unauthorized']);
+      //return false;
+    //}
 
     return true; // Dozvoljen pristup
   }

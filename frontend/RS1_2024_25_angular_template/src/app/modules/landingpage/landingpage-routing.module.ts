@@ -5,11 +5,13 @@ import { LoginComponent } from './login/login.component';
 import { OrganizationRegistrationComponent } from './organization-registration/organization-registration.component';
 import { VolunteerRegistrationComponent } from './volunteer-registration/volunteer-registration.component';
 
+
 const routes: Routes = [
   { path: '', component: MainLandingPageComponent },
   { path: 'login', component: LoginComponent },
   { path: 'organization-registration', component: OrganizationRegistrationComponent },
   { path: 'volunteer-registration', component: VolunteerRegistrationComponent },
+
   { path: '**', redirectTo: '', pathMatch: 'full' }
 ];
 

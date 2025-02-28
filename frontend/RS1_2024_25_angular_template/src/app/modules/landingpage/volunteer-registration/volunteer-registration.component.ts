@@ -12,6 +12,7 @@ import {MatSelect} from '@angular/material/select';
 import {AbstractControl, ValidatorFn, ValidationErrors} from '@angular/forms';
 import {Router, RouterLink} from '@angular/router';
 import {AccountService, RegisterVolunteerRequest, RegisterVolunteerResponse} from '../../../_services/account.service';
+import {MatSnackBar} from '@angular/material/snack-bar';
 
 
 interface Gender{
@@ -47,6 +48,9 @@ export class VolunteerRegistrationComponent {
   private _formBuilder = inject(FormBuilder);
   private accountService=inject(AccountService);
   private router=inject(Router);
+  private snackBar=inject(MatSnackBar);
+
+
   isLinear = true;
 
   model:any={};
@@ -163,16 +167,25 @@ export class VolunteerRegistrationComponent {
       }
       this.accountService.register(registerVolunteerRequest).subscribe({
         next: response => {
-          console.log('Successfully registered volunteer', response);
+          this.openSnackBar("Account successfully registered. Now you can log in!", "OK");
+
           this.router.navigate(['/login']);
         },
         error: err => {
-          console.log('Error while registering volunteer', err);
+          this.openSnackBar("Error while registering volunteer", "OK");
+
         }
 
       });
 
 
+  }
+
+  openSnackBar(message:string, buttonText:string)
+  {
+    this.snackBar.open(message, buttonText,{
+      duration: 3000,
+    });
   }
 }
 

@@ -3,8 +3,9 @@ import {AbstractControl, FormBuilder, FormGroup, Validators} from '@angular/form
 import {
   OrganizerRegistrationService,
   RegisterOrganizerRequest
-} from '../../../endpoints/city-endpoints/organizer-registration.service';
+} from '../../../endpoints/organizer-endpoints/organizer-registration.service';
 import { TranslateService } from '@ngx-translate/core';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-organization-registration',
@@ -22,7 +23,8 @@ export class OrganizationRegistrationComponent {
   constructor(
     private formBuilder: FormBuilder,
     private registrationService: OrganizerRegistrationService,
-    private translate: TranslateService
+    private translate: TranslateService,
+    private router: Router
   ) {
     this.translate.setDefaultLang('en'); // Default language
     this.firstFormGroup = this.formBuilder.group({
@@ -153,12 +155,16 @@ export class OrganizationRegistrationComponent {
 
     this.registrationService.registerOrganizer(request).subscribe({
       next: response => {
-        // ...
+        // The API call was successful, now redirect.
+        console.log('Registration successful:', response);
+        this.router.navigate(['/landingpage/login']);
       },
       error: err => {
-        // ...
+        // The API call failed. Handle the error.
+        console.error('Registration failed:', err);
       }
     });
+
   }
 
 

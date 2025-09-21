@@ -1,11 +1,70 @@
-import {Component} from '@angular/core';
+import { Component } from '@angular/core';
+import { Router } from '@angular/router';
+
+import { TranslateService } from '@ngx-translate/core';
+
+import { OnDestroy, OnInit } from '@angular/core';
+import { Subscription } from 'rxjs';
+
+// Interface za obavijesti
+interface Notification {
+  message: string;
+  timestamp: Date;
+  read: boolean;
+}
 
 @Component({
-  selector: 'app-admin-layout',
+  selector: 'app-layout',
+  standalone: false,
   templateUrl: './admin-layout.component.html',
-  styleUrl: './admin-layout.component.css'
+  styleUrls: ['./admin-layout.component.css']
 })
-export class AdminLayoutComponent {
+export class AdminLayoutComponent implements OnInit, OnDestroy {
 
+  isDarkMode = false;
+  private themeSubscription: Subscription | undefined;
 
+  showNotifications = false;
+  notifications: Notification[] = [
+    { message: 'Nova organizacija "Zelena Pomoć" se registrirala.', timestamp: new Date(), read: false },
+    { message: 'Volonter "Aldin Kolić" se registrirao.', timestamp: new Date(Date.now() - 60000), read: false },
+    { message: 'Volonter "Nadir Kajtaz" je prijavio problem.', timestamp: new Date(Date.now() - 3600000), read: true },
+    { message: 'Događaj "Čišćenje parka" je kreiran.', timestamp: new Date(Date.now() - 7200000), read: true },
+  ];
+
+  get unreadNotificationCount(): number {
+    return this.notifications.filter(n => !n.read).length;
+  }
+
+  constructor(public router: Router) {
+
+  }
+
+  ngOnInit(): void {
+  }
+
+  ngOnDestroy(): void {
+    if (this.themeSubscription) {
+      this.themeSubscription.unsubscribe();
+    }
+  }
+
+  toggleNotifications(): void {
+    this.showNotifications = !this.showNotifications;
+    if (this.showNotifications) {
+      this.markAllAsRead();
+    }
+  }
+
+  closeNotifications(): void {
+    this.showNotifications = false;
+  }
+
+  markAllAsRead(): void {
+    this.notifications.forEach(n => n.read = true);
+  }
+
+  isLinkActive(url: string): boolean {
+    return this.router.url === url || (url === '/home' && this.router.url === '/');
+  }
 }

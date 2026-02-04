@@ -1,0 +1,72 @@
+<div class="home-dashboard-container">
+  <h1 style="padding-bottom: 20px;">Welcome Tarik</h1>
+
+  <div class="dashboard-cards">
+    <mat-card class="dashboard-card">
+      <div class="card-content">
+        <div class="card-info">
+          <div class="card-label">Organizations</div>
+          <div class="card-number">{{ dashboardData.organizations }}</div>
+        </div>
+        <mat-icon class="card-icon">account_balance</mat-icon>
+      </div>
+    </mat-card>
+
+    <mat-card class="dashboard-card">
+      <div class="card-content">
+        <div class="card-info">
+          <div class="card-label">Volunteers</div>
+          <div class="card-number">{{ dashboardData.volunteers }}</div>
+        </div>
+        <mat-icon class="card-icon">person</mat-icon>
+      </div>
+    </mat-card>
+
+    <mat-card class="dashboard-card">
+      <div class="card-content">
+        <div class="card-info">
+          <div class="card-label">Events</div>
+          <div class="card-number">{{ dashboardData.events }}</div>
+        </div>
+        <mat-icon class="card-icon">flash_on</mat-icon>
+      </div>
+    </mat-card>
+  </div>
+
+  <div class="dashboard-bottom-section">
+    <mat-card class="activity-graph-card">
+      <mat-card-header class="chart-header-custom">
+        <mat-card-title>Activity graph</mat-card-title>
+        <div class="header-right-controls">
+          <mat-form-field appearance="fill" class="timeframe-select">
+            <mat-label>Show</mat-label>
+            <mat-select [(ngModel)]="selectedChartType" (selectionChange)="onChartTypeChange()">
+              <mat-option *ngFor="let option of chartTypeOptions" [value]="option.value">
+                {{ option.viewValue }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </mat-card-header>
+      <mat-card-content class="chart-container">
+        <canvas #activityChart></canvas>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="active-volunteers-card">
+      <mat-card-header class="active-list-header-custom">
+        <mat-card-title>The most active organizations</mat-card-title>
+      </mat-card-header>
+      <mat-card-content class="volunteer-list">
+        <div *ngFor="let org of activeOrganizations" class="volunteer-item">
+          <img src="https://as2.ftcdn.net/v2/jpg/01/05/68/07/1000_F_105680756_UbrdfpeC3bLr2K2T3E9mWMexaZS96INR.jpg" alt="{{ org.organizerName }} logo" class="volunteer-avatar">
+          <div class="volunteer-details">
+            <div class="volunteer-name">{{ org.organizerName }}</div>
+            <div class="volunteer-email">{{ org.email }}</div>
+          </div>
+          <div class="volunteer-time">{{ org.eventCount }} Events</div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

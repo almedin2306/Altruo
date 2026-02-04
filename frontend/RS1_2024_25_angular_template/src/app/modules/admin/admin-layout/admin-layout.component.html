@@ -4,36 +4,36 @@
     <div class="logo-sidebar">ALTRUO</div>
 
     <nav class="main-nav-list">
-      <a class="nav-item" routerLink="/home" [class.active-link]="isLinkActive('/home')">
+      <a class="nav-item" routerLink="/admin/home" [class.active-link]="isLinkActive('/home')">
         <div class="nav-item-content"> <mat-icon>home</mat-icon>
           <span>{{ 'Home' }}</span>
         </div>
       </a>
-      <a class="nav-item" routerLink="/organizations" routerLinkActive="active-link">
+      <a class="nav-item" routerLink="/admin/organizations" routerLinkActive="active-link">
         <div class="nav-item-content">
           <mat-icon>account_balance</mat-icon>
           <span>{{ 'Organizations' }}</span>
         </div>
       </a>
-      <a class="nav-item" routerLink="/volunteers" routerLinkActive="active-link">
+      <a class="nav-item" routerLink="/admin/volunteers" routerLinkActive="active-link">
         <div class="nav-item-content">
           <mat-icon>person</mat-icon>
           <span>{{ 'Volunteers'  }}</span>
         </div>
       </a>
-      <a class="nav-item" routerLink="/events" routerLinkActive="active-link">
+      <a class="nav-item" routerLink="/admin/events" routerLinkActive="active-link">
         <div class="nav-item-content">
           <mat-icon>event</mat-icon>
           <span>{{ 'Events'}}</span>
         </div>
       </a>
-      <a class="nav-item" routerLink="/admin" routerLinkActive="active-link">
+      <a class="nav-item" routerLink="/admin/admin" routerLinkActive="active-link">
         <div class="nav-item-content">
           <mat-icon>build</mat-icon>
           <span>{{ 'Administration' }}</span>
         </div>
       </a>
-      <a class="nav-item" routerLink="/problems" routerLinkActive="active-link">
+      <a class="nav-item" routerLink="/admin/problems" routerLinkActive="active-link">
         <div class="nav-item-content">
           <mat-icon>report_problem</mat-icon>
           <span>{{ 'Problems' }}</span>
@@ -42,7 +42,7 @@
     </nav>
 
     <nav class="bottom-nav-list">
-      <a class="nav-item" routerLink="/settings" routerLinkActive="active-link">
+      <a class="nav-item" routerLink="/admin/settings" routerLinkActive="active-link">
         <div class="nav-item-content">
           <mat-icon>settings</mat-icon>
           <span>{{ 'Settings' }}</span>

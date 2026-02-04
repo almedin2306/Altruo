@@ -1,132 +1,23 @@
-/* Center the container on the page */
-body {
-  font-family: 'Arial', sans-serif;
-  background-color: #f4f5f7;
-  margin: 0;
-  padding: 20px;
-  color: #333;
+.organizers-table-container {
+  width: 75%;
+  margin: 0 auto; /* This centers the container horizontally */
 }
 
-/* Page header styling */
-h2 {
-  text-align: center;
-  color: #2c3e50;
-  margin-bottom: 20px;
-}
-
-/* Align New Organizer button with the table */
-.table-header-actions {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 0 auto;
-  width: 80%;
-  margin-bottom: 10px;
-}
-
-/* New Organizer button */
-button[routerLink="./new"] {
-  background-color: #28a745; /* Green color */
-  color: white;
-  padding: 12px 20px; /* Wider padding */
-  font-size: 14px;
-  font-weight: bold;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-}
-
-button[routerLink="./new"]:hover {
-  background-color: #218838;
-}
-
-/* Table container */
 table {
-  width: 80%;
-  margin: 0 auto;
-  border-collapse: collapse;
-  background-color: white;
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1);
+  margin-top: 1rem; /* optional spacing */
 }
 
-/* Table header */
-thead {
-  background-color: #34495e;
-  color: white;
+.organizers-table-container {
+  width: 75%;
+  margin: 0 auto; /* center */
 }
 
-thead th {
-  padding: 12px;
-  font-size: 16px;
-  text-align: left;
+.filters-row {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
 }
 
-/* Center "Actions" header */
-thead th:last-child {
-  text-align: center;
-}
-
-/* Table rows */
-tbody tr:nth-child(even) {
-  background-color: #f2f4f5;
-}
-
-tbody tr:hover {
-  background-color: #e8f6f3;
-}
-
-/* Table cells */
-td {
-  padding: 10px 12px;
-  font-size: 14px;
-  text-align: left;
-  border-bottom: 1px solid #ddd;
-}
-
-/* Center actions column */
-td:last-child {
-  text-align: center;
-}
-
-/* Compact paragraph styling */
-p {
-  text-align: center;
-  margin-bottom: 30px;
-  font-style: italic;
-  color: #7f8c8d;
-}
-
-/* Button styling */
-button {
-  padding: 12px 20px; /* Increased width for buttons */
-  font-size: 14px;
-  font-weight: bold;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  margin-right: 10px;
-  transition: background-color 0.3s ease;
-}
-
-/* Edit button */
-button:first-child {
-  background-color: #3498db;
-  color: white;
-}
-
-button:first-child:hover {
-  background-color: #2980b9;
-}
-
-/* Delete button */
-button:last-child {
-  background-color: #e74c3c;
-  color: white;
-}
-
-button:last-child:hover {
-  background-color: #c0392b;
+mat-form-field {
+  width: 200px;
 }

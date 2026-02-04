@@ -1,13 +1,128 @@
-import { Component, OnInit } from '@angular/core';
-import { OrganizersService, OrganizerList } from '../../../endpoints/organizer/organizers.service';
+
+import {Component, OnInit, ViewChild} from '@angular/core';
+
 import { MatTableDataSource } from '@angular/material/table';
+import {OrganizerList, OrganizerPagedResult, OrganizersService} from '../../../endpoints/organizer/organizers.service';
+import {ConfirmDialogComponent} from '../../shared/confirm-dialog/confirm-dialog.component';
+import {MatDialog} from '@angular/material/dialog';
+import {MatPaginator, PageEvent} from '@angular/material/paginator';
+
 
 
 @Component({
-  selector: 'app-organizers',
+  selector: 'app-all-organizers',
   templateUrl: './organizers.component.html',
-  styleUrls: ['./organizers.component.css']
+  styleUrl: './organizers.component.css'
 })
-export class OrganizersComponent {
+export class OrganizersComponent implements OnInit {
 
+  displayedColumns: string[] = [
+    'id',
+    'organizerName',
+    'city',
+    'phoneNumber',
+    'status',
+    'actions',
+    'delete'
+  ];
+  dataSource: MatTableDataSource<OrganizerList> = new MatTableDataSource<OrganizerList>([]);
+
+  @ViewChild(MatPaginator) paginator!: MatPaginator;
+
+  // Pagination
+  totalCount: number = 0;
+  pageSize: number = 5;
+  currentPage: number = 1;
+  pageSizeOptions: number[] = [5, 10, 25];
+
+  // Filters
+  statusFilter: string = '';
+  cityFilter: string = '';
+
+  searchTerm: string = '';
+
+  constructor(
+    private organizersService: OrganizersService,
+    private dialog: MatDialog
+  ) {}
+
+  ngOnInit(): void {
+    this.loadOrganizers();
+  }
+
+  loadOrganizers() {
+    this.organizersService.getAllOrganizers(
+      this.currentPage,
+      this.pageSize,
+      this.statusFilter,
+      this.cityFilter,
+      this.searchTerm // pass live search term
+    ).subscribe({
+      next: (result) => {
+        result.data.forEach(item => (item as any).editing = false);
+        this.dataSource.data = result.data;
+        this.totalCount = result.totalCount;
+      },
+      error: err => console.error(err)
+    });
+  }
+
+  onPageChange(event: PageEvent) {
+    this.pageSize = event.pageSize;
+    this.currentPage = event.pageIndex + 1;
+    this.loadOrganizers();
+  }
+
+  onFilterChange() {
+    this.currentPage = 1;
+    this.loadOrganizers();
+  }
+
+  onSearchChange() {
+    // optional: set currentPage = 1 if you want to start from the first page
+    this.currentPage = 1;
+    this.loadOrganizers();
+  }
+
+  startEdit(element: any) {
+    element.editing = true;
+  }
+
+  cancelEdit(element: any) {
+    this.loadOrganizers();
+  }
+
+  save(element: any) {
+    const updateData = {
+      organizerName: element.organizerName,
+      city: element.city,
+      phoneNumber: element.phoneNumber,
+      status: element.status
+    };
+
+    this.organizersService.updateOrganizer(element.id, updateData).subscribe({
+      next: () => {
+        element.editing = false;
+      },
+      error: err => console.error(err)
+    });
+  }
+
+  deleteOrganizer(element: any) {
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+      width: '400px',
+      data: {
+        message: `Are you sure you want to delete organizer "${element.organizerName}"?`
+      }
+    });
+
+    dialogRef.afterClosed().subscribe((confirmed: boolean) => {
+      if (confirmed) {
+        this.organizersService.deleteOrganizer(element.id).subscribe({
+          next: () => this.loadOrganizers(),
+          error: err => console.error(err)
+        });
+      }
+    });
+  }
 }

@@ -17,6 +17,8 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
+import { HomeComponent } from './home/home.component';
+import {MatPaginator} from '@angular/material/paginator';
 
 
 @NgModule({
@@ -25,6 +27,7 @@ import {MatIconModule} from '@angular/material/icon';
     AdminLayoutComponent,
     UsersComponent,
     UserEditComponent,
+
   ],
   imports: [
     CommonModule,
@@ -36,7 +39,9 @@ import {MatIconModule} from '@angular/material/icon';
     MatInputModule,
     MatSelectModule,
     MatButtonModule,
-    MatIconModule
+    MatIconModule,
+    HomeComponent,
+    MatPaginator
   ],
   providers: []
 })

@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-main-landing-page',
+  standalone: false,
   templateUrl: './main-landing-page.component.html',
   styleUrl: './main-landing-page.component.css'
 })

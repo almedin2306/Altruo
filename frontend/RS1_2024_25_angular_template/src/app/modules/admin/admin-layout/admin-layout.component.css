@@ -321,7 +321,7 @@
       background-color: #333;
     }
     &.active-link {
-      background-color: #3a3d43; // Ili neka tamna nijansa
+      background-color: #3a3d43; /* Ili neka tamna nijansa*/
     color: #ffffff;
     }
   }

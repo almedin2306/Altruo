@@ -8,6 +8,7 @@ import { UserGetByIdEndpointService, UserGetByIdResponse} from '../../../../endp
 
 @Component({
   selector: 'app-users-edit',
+  standalone: false,
   templateUrl: './user-edit.component.html',
   styleUrl: './user-edit.component.css'
 })

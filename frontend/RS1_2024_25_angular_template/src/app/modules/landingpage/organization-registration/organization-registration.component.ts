@@ -9,6 +9,7 @@ import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-organization-registration',
+  standalone: false,
   templateUrl: './organization-registration.component.html',
   styleUrls: ['./organization-registration.component.css'],
 })

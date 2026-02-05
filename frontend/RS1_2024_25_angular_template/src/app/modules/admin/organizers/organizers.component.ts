@@ -11,6 +11,7 @@ import {MatPaginator, PageEvent} from '@angular/material/paginator';
 
 @Component({
   selector: 'app-all-organizers',
+  standalone: false,
   templateUrl: './organizers.component.html',
   styleUrl: './organizers.component.css'
 })

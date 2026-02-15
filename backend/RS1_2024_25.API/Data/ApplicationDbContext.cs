@@ -1,16 +1,19 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using RS1_2024_25.API.Data.Models;
-using RS1_2024_25.API.Data.Models.Auth;
+
 
 namespace RS1_2024_25.API.Data
 {
     public class ApplicationDbContext(
         DbContextOptions options) : DbContext(options)
     {
+        // ============ CORE USER TABLES ============
+        public DbSet<AppUser> AppUsers { get; set; }
+        public DbSet<Role> Roles { get; set; }
+
+        // ============ DOMAIN TABLES ============
         public DbSet<City> Cities { get; set; }
         public DbSet<Country> Countries { get; set; }
-        public DbSet<MyAppUser> MyAppUsers { get; set; }
-        public DbSet<MyAuthenticationToken> MyAuthenticationTokens { get; set; }
         public DbSet<Achievement> Achievements { get; set; }
         public DbSet<Category> Categories { get; set; }
         public DbSet<Event> Events { get; set; }
@@ -18,16 +21,12 @@ namespace RS1_2024_25.API.Data
         public DbSet<EventTaskAssignment> EventTaskAssignments { get; set; }
         public DbSet<Feedback> Feedbacks { get; set; }
         public DbSet<Notification> Notifications { get; set; }
-      
         public DbSet<Recommendation> Recommendations { get; set; }
         public DbSet<MyTask> MyTasks { get; set; }
-        public DbSet<User> Users { get; set; }
         public DbSet<UserEvent> UserEvents { get; set; }
         public DbSet<UserRating> UserRatings { get; set; }
         public DbSet<VerificationRequest> VerificationRequests { get; set; }
         public DbSet<VolunteerInterest> VolunteerInterests { get; set; }
-        public DbSet<AppUser> AppUsers { get; set; }
-        public DbSet<Role> Roles { get; set; }
 
 
 
@@ -47,18 +46,18 @@ namespace RS1_2024_25.API.Data
         {
             base.OnModelCreating(modelBuilder);
 
+            // TPH (Table-Per-Hierarchy) nasljeđivanje za AppUser
             modelBuilder.Entity<AppUser>()
-            .HasDiscriminator<string>("ClassType")
-            .HasValue<Organizer>("Organizer")
-            .HasValue<Volunteer>("Volunteer");
+                .HasDiscriminator<string>("ClassType")
+                .HasValue<Admin>("Admin")
+                .HasValue<Organizer>("Organizer")
+                .HasValue<Volunteer>("Volunteer");
 
+            // Disable cascade delete globally
             foreach (var relationship in modelBuilder.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
             {
                 relationship.DeleteBehavior = DeleteBehavior.NoAction;
             }
-
-            // opcija kod nasljeđivanja
-            // modelBuilder.Entity<NekaBaznaKlasa>().UseTpcMappingStrategy();
         }
     }
 }

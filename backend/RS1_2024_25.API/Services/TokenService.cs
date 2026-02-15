@@ -15,11 +15,14 @@ namespace RS1_2024_25.API.Services
 
             if (tokenKey.Length < 64) throw new Exception("Your tokenKey needs to be longer");
 
+            if (user.Role == null) throw new Exception("User.Role must be loaded (Include) before creating token");
+
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(tokenKey));
 
             var claims = new List<Claim>
             {
-                new Claim(ClaimTypes.NameIdentifier, user.Email),
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(ClaimTypes.Email, user.Email),
                 new Claim(ClaimTypes.Role, user.Role.Name)
             };
 
@@ -33,9 +36,11 @@ namespace RS1_2024_25.API.Services
             };
 
             var tokenHandler = new JwtSecurityTokenHandler();
-            var token=tokenHandler.CreateToken(tokenDescriptor);
+            var token = tokenHandler.CreateToken(tokenDescriptor);
 
             return tokenHandler.WriteToken(token);
         }
     }
 }
+
+

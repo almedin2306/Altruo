@@ -13,21 +13,21 @@ namespace RS1_2024_25.API.Controllers
     
     [Route("api/[controller]")]
     [ApiController]
-    
-   
+
+
     public class VolunteerController(ApplicationDbContext dbContext) : ControllerBase
     {
-        [Authorize]
+        // Samo Admin može vidjeti sve volontere
+        [Authorize(Roles = "Admin")]
         [HttpGet("all")]
-
-        public async Task<ActionResult<Volunteer[]>> GetAllVolunteers(CancellationToken cancellationToken)
+        public async Task<ActionResult<List<Volunteer>>> GetAllVolunteers(CancellationToken cancellationToken)
         {
-            var volunteers = await dbContext.AppUsers.Where(v => v.RoleId == 2).ToListAsync(cancellationToken);
+            var volunteers = await dbContext.AppUsers
+                .OfType<Volunteer>()
+                .ToListAsync(cancellationToken);
 
             return Ok(volunteers);
         }
-
-
     }
 }
 

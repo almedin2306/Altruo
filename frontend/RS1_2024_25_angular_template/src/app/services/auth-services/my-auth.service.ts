@@ -1,43 +1,119 @@
-import {HttpClient} from "@angular/common/http";
-import {Injectable} from "@angular/core";
-import {MyAuthInfo} from "./dto/my-auth-info";
-import {LoginTokenDto} from './dto/login-token-dto';
+import {Injectable} from '@angular/core';
+import { jwtDecode } from "jwt-decode";
 
-@Injectable({providedIn: 'root'})
+// Interfejs koji odgovara JWT claimovima
+export interface DecodedToken {
+  nameid: string;   // ClaimTypes.NameIdentifier = userId
+  email: string;    // ClaimTypes.Email
+  role: string;     // ClaimTypes.Role
+  exp: number;      // Expiration timestamp
+}
+
+// Interfejs koji odgovara LoginResponseDto sa backenda
+export interface LoginResponse {
+  id: number;
+  email: string;
+  token: string;
+  role: string;
+}
+
+@Injectable({ providedIn: 'root' })
 export class MyAuthService {
-  constructor(private httpClient: HttpClient) {
+
+  // ============ STORAGE ============
+
+  /** Sprema login podatke u localStorage */
+  login(data: LoginResponse): void {
+    localStorage.setItem('user', JSON.stringify(data));
   }
 
-  getMyAuthInfo(): MyAuthInfo | null {
-    return this.getLoginToken()?.myAuthInfo ?? null;
+  /** Briše login podatke */
+  logout(): void {
+    localStorage.removeItem('user');
   }
 
+  /** Dohvata spremljene login podatke */
+  getCurrentUser(): LoginResponse | null {
+    const userStr = localStorage.getItem('user');
+    if (!userStr) return null;
+    try {
+      return JSON.parse(userStr);
+    } catch {
+      return null;
+    }
+  }
+
+  /** Dohvata JWT token string */
+  getToken(): string {
+    return this.getCurrentUser()?.token ?? '';
+  }
+
+  // ============ AUTH PROVJERE ============
+
+  /** Da li je korisnik ulogovan (i token nije istekao)? */
   isLoggedIn(): boolean {
-    return this.getMyAuthInfo() != null && this.getMyAuthInfo()!.isLoggedIn;
+    const token = this.getToken();
+    if (!token) return false;
+    try {
+      const decoded = jwtDecode<DecodedToken>(token);
+      // exp je u sekundama, Date.now() je u milisekundama
+      return decoded.exp * 1000 > Date.now();
+    } catch {
+      return false;
+    }
+  }
+
+  /** Dohvata rolu iz JWT tokena */
+  getRole(): string {
+    const token = this.getToken();
+    if (!token) return '';
+    try {
+      const decoded = jwtDecode<DecodedToken>(token);
+      return decoded.role ?? '';
+    } catch {
+      return '';
+    }
+  }
+
+  /** Dohvata user ID iz JWT tokena */
+  getUserId(): number {
+    const token = this.getToken();
+    if (!token) return 0;
+    try {
+      const decoded = jwtDecode<DecodedToken>(token);
+      return parseInt(decoded.nameid, 10) || 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  /** Dohvata email iz JWT tokena */
+  getEmail(): string {
+    const token = this.getToken();
+    if (!token) return '';
+    try {
+      const decoded = jwtDecode<DecodedToken>(token);
+      return decoded.email ?? '';
+    } catch {
+      return '';
+    }
+  }
+
+  // ============ ROLE HELPERS ============
+
+  hasRole(role: string): boolean {
+    return this.getRole() === role;
   }
 
   isAdmin(): boolean {
-    return this.getMyAuthInfo()?.isAdmin ?? false;
+    return this.hasRole('Admin');
   }
 
-  isManager(): boolean {
-    return this.getMyAuthInfo()?.isManager ?? false;
+  isOrganizer(): boolean {
+    return this.hasRole('Organizer');
   }
 
-  setLoggedInUser(x: LoginTokenDto | null) {
-    if (x == null) {
-      window.localStorage.setItem("my-auth-token", '');
-    } else {
-      window.localStorage.setItem("my-auth-token", JSON.stringify(x));
-    }
-  }
-
-  getLoginToken(): LoginTokenDto | null {
-    let tokenString = window.localStorage.getItem("my-auth-token") ?? "";
-    try {
-      return JSON.parse(tokenString);
-    } catch (e) {
-      return null;
-    }
+  isVolunteer(): boolean {
+    return this.hasRole('Volunteer');
   }
 }

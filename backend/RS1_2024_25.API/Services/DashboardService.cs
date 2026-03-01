@@ -17,8 +17,8 @@ namespace RS1_2024_25.API.Services
 
         public async Task<DashboardCountsDto> GetDashboardCountsAsync()
         {
-            var organizationsCount = await _context.AppUsers.CountAsync(u => u.RoleId == 1);
-            var volunteersCount = await _context.AppUsers.CountAsync(u => u.RoleId == 2);
+            var organizationsCount = await _context.AppUsers.CountAsync(u => u.RoleId == 2);
+            var volunteersCount = await _context.AppUsers.CountAsync(u => u.RoleId == 3);
             var eventsCount = await _context.Events.CountAsync();
 
             return new DashboardCountsDto
@@ -61,13 +61,13 @@ namespace RS1_2024_25.API.Services
             {
                 case "organizations":
                     monthlyData = await _context.AppUsers
-                        .Where(u => u.RoleId == 1)
+                        .Where(u => u.RoleId == 2)
                         .GroupBy(u => u.DateOfRegistration.Month)
                         .ToDictionaryAsync(g => g.Key, g => g.Count());
                     break;
                 case "volunteers":
                     monthlyData = await _context.AppUsers
-                        .Where(u => u.RoleId == 2)
+                        .Where(u => u.RoleId == 3)
                         .GroupBy(u => u.DateOfRegistration.Month)
                         .ToDictionaryAsync(g => g.Key, g => g.Count());
                     break;

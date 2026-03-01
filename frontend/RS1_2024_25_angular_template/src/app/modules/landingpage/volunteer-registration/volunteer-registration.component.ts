@@ -11,7 +11,7 @@ import {MatOption, provideNativeDateAdapter} from '@angular/material/core';
 import {MatSelect} from '@angular/material/select';
 import {AbstractControl, ValidatorFn, ValidationErrors} from '@angular/forms';
 import {Router, RouterLink} from '@angular/router';
-import {AccountService, RegisterVolunteerRequest, RegisterVolunteerResponse} from '../../../_services/account.service';
+import {AccountService, RegisterVolunteerRequest} from '../../../_services/account.service';
 import {MatSnackBar} from '@angular/material/snack-bar';
 
 
@@ -86,10 +86,6 @@ export class VolunteerRegistrationComponent {
   },{validators:passwordMatchValidator()});
 
 
-
-
-
-
   checkPasswordStrength(): void {
     const passwordControl = this.secondFormGroup.get('password');
     const password=passwordControl?.value || '';
@@ -102,7 +98,6 @@ export class VolunteerRegistrationComponent {
       this.hasSpecialChar = false;
       this.isMinLength = false;
 
-      // Resetuje bar i tekst
       this.passwordStrength = '';
       this.passwordStrengthText = '';
       passwordControl?.setErrors(null);
@@ -115,7 +110,6 @@ export class VolunteerRegistrationComponent {
     this.hasSpecialChar = /[@$!%*?&]/.test(password);
     this.isMinLength = password.length >= 8;
 
-    // Izračunavanje jačine
     const strength = [
       this.hasLowerCase,
       this.hasUpperCase,
@@ -125,15 +119,15 @@ export class VolunteerRegistrationComponent {
     ].filter((condition) => condition).length;
 
     if (strength === 5) {
-      this.passwordStrength = 'strong'; // Bar postaje zelen
+      this.passwordStrength = 'strong';
       this.passwordStrengthText = 'Strong Password';
       passwordControl?.setErrors(null);
     } else if (strength >= 3) {
-      this.passwordStrength = 'medium'; // Bar postaje narandžast
+      this.passwordStrength = 'medium';
       this.passwordStrengthText = 'Medium Password';
       passwordControl?.setErrors({ notStrong: true });
     } else {
-      this.passwordStrength = 'weak'; // Bar postaje crven
+      this.passwordStrength = 'weak';
       this.passwordStrengthText = 'Weak Password';
       passwordControl?.setErrors({ notStrong: true });
     }
@@ -145,40 +139,35 @@ export class VolunteerRegistrationComponent {
 
   submit()
   {
-      if(this.firstFormGroup.invalid || this.secondFormGroup.invalid)
-      {
-        console.log("Something wrong with data");
-        return;
+    if(this.firstFormGroup.invalid || this.secondFormGroup.invalid)
+    {
+      console.log("Something wrong with data");
+      return;
+    }
+
+    // PROMJENA: RoleId je OBRISAN iz requesta — server sam dodjeljuje rolu
+    const registerVolunteerRequest: RegisterVolunteerRequest = {
+      FirstName: this.firstFormGroup.value.firstName ?? '',
+      LastName: this.firstFormGroup.value.lastName ?? '',
+      Country: this.firstFormGroup.value.country ?? '',
+      City: this.firstFormGroup.value.city ?? '',
+      DateOfBirth: this.firstFormGroup.value.dateOfBirth ?? '',
+      Gender: this.firstFormGroup.value.gender ?? '',
+      PhoneNumber: this.firstFormGroup.value.phoneNumber ?? '',
+      Email: this.secondFormGroup.value.email ?? '',
+      Password: this.secondFormGroup.value.password ?? '',
+    };
+
+    this.accountService.registerVolunteer(registerVolunteerRequest).subscribe({
+      next: response => {
+        this.openSnackBar("Account successfully registered. Now you can log in!", "OK");
+        this.router.navigate(['/landingpage/login']);
+      },
+      error: err => {
+        const message = typeof err.error === 'string' ? err.error : "Error while registering volunteer";
+        this.openSnackBar(message, "OK");
       }
-
-      const registerVolunteerRequest:RegisterVolunteerRequest={
-        FirstName:this.firstFormGroup.value.firstName?? '',
-        LastName:this.firstFormGroup.value.lastName?? '',
-        Country:this.firstFormGroup.value.country?? '',
-        City:this.firstFormGroup.value.city ?? '',
-        DateOfBirth:this.firstFormGroup.value.dateOfBirth?? '',
-        Gender:this.firstFormGroup.value.gender?? '',
-        PhoneNumber:this.firstFormGroup.value.phoneNumber?? '',
-        Email:this.secondFormGroup.value.email?? '',
-        Password:this.secondFormGroup.value.password?? '',
-        RoleId:2
-
-
-      }
-      this.accountService.register(registerVolunteerRequest).subscribe({
-        next: response => {
-          this.openSnackBar("Account successfully registered. Now you can log in!", "OK");
-
-          this.router.navigate(['/login']);
-        },
-        error: err => {
-          this.openSnackBar("Error while registering volunteer", "OK");
-
-        }
-
-      });
-
-
+    });
   }
 
   openSnackBar(message:string, buttonText:string)

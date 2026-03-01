@@ -1,28 +1,30 @@
-import {NgModule} from '@angular/core';
-import {RouterModule, Routes} from '@angular/router';
-import {UnauthorizedComponent} from './modules/shared/unauthorized/unauthorized.component';
-import {AuthGuard} from './auth-guards/auth-guard.service';
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+import { AuthGuard } from './auth-guards/auth-guard.service';
 
 
 const routes: Routes = [
-  //{ path: 'unauthorized', component: UnauthorizedComponent },
   {
     path: 'admin',
-    //canActivate: [AuthGuard],
-    //data: { isAdmin: true },
+    canActivate: [AuthGuard],
+    data: { roles: ['Admin'] },
     loadChildren: () => import('./modules/admin/admin.module').then(m => m.AdminModule)
   },
   {
     path: 'organizer',
+    canActivate: [AuthGuard],
+    data: { roles: ['Organizer'] },
     loadChildren: () => import('./modules/organizer/organizer.module').then(m => m.OrganizerModule)
+  },
+  {
+    path: 'volunteer',
+    canActivate: [AuthGuard],
+    data: { roles: ['Volunteer'] },
+    loadChildren: () => import('./modules/volunteer/volunteer.module').then(m => m.VolunteerModule)
   },
   {
     path: 'shared',
     loadChildren: () => import('./modules/shared/shared.module').then(m => m.SharedModule)
-  },
-  {
-    path: 'volunteer',
-    loadChildren: () => import('./modules/volunteer/volunteer.module').then(m => m.VolunteerModule)
   },
   {
     path: 'landingpage',
@@ -33,7 +35,7 @@ const routes: Routes = [
     loadChildren: () => import('./modules/managment/managment.module').then(m => m.ManagmentModule)
   },
 
-  { path: '**', redirectTo: 'landingpage', pathMatch: 'full' } // Default fallback
+  { path: '**', redirectTo: 'landingpage', pathMatch: 'full' }
 ];
 
 @NgModule({

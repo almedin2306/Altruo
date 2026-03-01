@@ -1,11 +1,6 @@
-import {Injectable} from '@angular/core';
-import {ActivatedRouteSnapshot, CanActivate, Router} from '@angular/router';
-import {MyAuthService} from '../services/auth-services/my-auth.service';
-
-export class AuthGuardData {
-  isAdmin?: boolean;
-  isManager?: boolean;
-}
+import { Injectable } from '@angular/core';
+import { ActivatedRouteSnapshot, CanActivate, Router } from '@angular/router';
+import { MyAuthService } from '../services/auth-services/my-auth.service';
 
 @Injectable({
   providedIn: 'root'
@@ -16,29 +11,27 @@ export class AuthGuard implements CanActivate {
   }
 
   canActivate(route: ActivatedRouteSnapshot): boolean {
-    const guardData = route.data as AuthGuardData;  // Cast to AuthGuardData
 
-
-    // Provjera da li je korisnik prijavljen
-    /*
+    // 1. Provjeri da li je korisnik ulogovan
     if (!this.authService.isLoggedIn()) {
-      this.router.navigate(['/auth/login']);
+      this.router.navigate(['/landingpage/login']);
       return false;
-    }*/
+    }
 
-    // Provjera prava pristupa za administratora
-   // if (guardData.isAdmin && !this.authService.isAdmin()) {
-     // this.router.navigate(['/unauthorized']);
-      //return false;
-    //}
+    // 2. Provjeri da li korisnik ima potrebnu rolu
+    const requiredRoles = route.data['roles'] as string[] | undefined;
 
-    // Provjera prava pristupa za menadžera
-    //if (guardData.isManager && !this.authService.isManager()) {
-      //this.router.navigate(['/unauthorized']);
-      //return false;
-    //}
+    if (requiredRoles && requiredRoles.length > 0) {
+      const userRole = this.authService.getRole();
 
-    return true; // Dozvoljen pristup
+      if (!requiredRoles.includes(userRole)) {
+        // Korisnik je ulogovan ali nema pravu rolu
+        this.router.navigate(['/shared/unauthorized']);
+        return false;
+      }
+    }
+
+    // 3. Sve OK — pusti korisnika
+    return true;
   }
-
 }

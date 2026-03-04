@@ -1,0 +1,268 @@
+﻿<!-- Loading Skeleton -->
+<div class="settings-container" *ngIf="isLoading">
+  <div class="settings-card">
+    <div class="skeleton-header">
+      <div class="skeleton-circle"></div>
+      <div class="skeleton-lines">
+        <div class="skeleton-line wide"></div>
+        <div class="skeleton-line medium"></div>
+      </div>
+    </div>
+    <div class="skeleton-body">
+      <div class="skeleton-line wide"></div>
+      <div class="skeleton-line wide"></div>
+      <div class="skeleton-line medium"></div>
+      <div class="skeleton-line wide"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Main Settings Content -->
+<div class="settings-container" *ngIf="!isLoading && profile">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="page-header-text">
+      <h1>Account Settings</h1>
+      <p>Manage your organization profile and account preferences</p>
+    </div>
+  </div>
+
+  <!-- Profile Card -->
+  <div class="settings-card profile-header-card">
+    <div class="profile-banner"></div>
+    <div class="profile-header-content">
+      <div class="avatar-section">
+        <div class="avatar-wrapper">
+          <img
+            *ngIf="profilePicturePreview"
+            [src]="profilePicturePreview"
+            alt="Profile Picture"
+            class="avatar-img"
+          />
+          <div *ngIf="!profilePicturePreview" class="avatar-placeholder">
+            <mat-icon>business</mat-icon>
+          </div>
+          <button
+            *ngIf="isEditing"
+            class="avatar-edit-btn"
+            (click)="fileInput.click()"
+            matTooltip="Change photo"
+          >
+            <mat-icon>camera_alt</mat-icon>
+          </button>
+          <input
+            #fileInput
+            type="file"
+            accept="image/png,image/jpeg,image/jpg"
+            (change)="onFileSelected($event)"
+            hidden
+          />
+        </div>
+      </div>
+      <div class="profile-info">
+        <h2>{{ profile.organizerName }}</h2>
+        <p class="email-display">
+          <mat-icon class="inline-icon">email</mat-icon>
+          {{ profile.email }}
+        </p>
+        <div class="status-badge" [style.background-color]="getStatusColor(profile.status) + '18'" [style.color]="getStatusColor(profile.status)" [style.border-color]="getStatusColor(profile.status) + '40'">
+          <mat-icon class="status-icon">{{ getStatusIcon(profile.status) }}</mat-icon>
+          {{ profile.status | titlecase }}
+        </div>
+      </div>
+      <div class="profile-actions">
+        <button
+          *ngIf="!isEditing"
+          class="btn-edit"
+          (click)="toggleEdit()"
+        >
+          <mat-icon>edit</mat-icon>
+          Edit Profile
+        </button>
+        <button
+          *ngIf="isEditing"
+          class="btn-cancel"
+          (click)="toggleEdit()"
+        >
+          <mat-icon>close</mat-icon>
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Card -->
+  <div class="settings-card form-card">
+    <div class="card-section-header">
+      <mat-icon>info</mat-icon>
+      <h3>Organization Information</h3>
+    </div>
+
+    <form [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+      <div class="form-grid">
+        <!-- Organization Name -->
+        <div class="form-group full-width">
+          <label>Organization Name <span class="required" *ngIf="isEditing">*</span></label>
+          <div class="input-wrapper">
+            <mat-icon class="input-icon">business</mat-icon>
+            <input
+              type="text"
+              formControlName="organizerName"
+              placeholder="Enter organization name"
+              [class.readonly]="!isEditing"
+            />
+          </div>
+          <span class="error-text" *ngIf="profileForm.get('organizerName')?.touched && profileForm.get('organizerName')?.hasError('required')">
+            Organization name is required
+          </span>
+        </div>
+
+        <!-- Phone Number -->
+        <div class="form-group">
+          <label>Phone Number <span class="required" *ngIf="isEditing">*</span></label>
+          <div class="input-wrapper">
+            <mat-icon class="input-icon">phone</mat-icon>
+            <input
+              type="text"
+              formControlName="phoneNumber"
+              placeholder="Enter phone number"
+              [class.readonly]="!isEditing"
+            />
+          </div>
+          <span class="error-text" *ngIf="profileForm.get('phoneNumber')?.touched && profileForm.get('phoneNumber')?.hasError('required')">
+            Phone number is required
+          </span>
+        </div>
+
+        <!-- Address -->
+        <div class="form-group">
+          <label>Address</label>
+          <div class="input-wrapper">
+            <mat-icon class="input-icon">location_on</mat-icon>
+            <input
+              type="text"
+              formControlName="address"
+              placeholder="Enter address"
+              [class.readonly]="!isEditing"
+            />
+          </div>
+        </div>
+
+        <!-- City -->
+        <div class="form-group">
+          <label>City <span class="required" *ngIf="isEditing">*</span></label>
+          <div class="input-wrapper">
+            <mat-icon class="input-icon">location_city</mat-icon>
+            <input
+              type="text"
+              formControlName="city"
+              placeholder="Enter city"
+              [class.readonly]="!isEditing"
+            />
+          </div>
+          <span class="error-text" *ngIf="profileForm.get('city')?.touched && profileForm.get('city')?.hasError('required')">
+            City is required
+          </span>
+        </div>
+
+        <!-- Country -->
+        <div class="form-group">
+          <label>Country <span class="required" *ngIf="isEditing">*</span></label>
+          <div class="input-wrapper">
+            <mat-icon class="input-icon">public</mat-icon>
+            <input
+              type="text"
+              formControlName="country"
+              placeholder="Enter country"
+              [class.readonly]="!isEditing"
+            />
+          </div>
+          <span class="error-text" *ngIf="profileForm.get('country')?.touched && profileForm.get('country')?.hasError('required')">
+            Country is required
+          </span>
+        </div>
+      </div>
+
+      <!-- Read-only Info -->
+      <div class="readonly-info-section">
+        <div class="info-chip">
+          <mat-icon>email</mat-icon>
+          <span>{{ profile.email }}</span>
+        </div>
+        <div class="info-chip">
+          <mat-icon>calendar_today</mat-icon>
+          <span>Member since {{ profile.dateOfRegistration | date:'mediumDate' }}</span>
+        </div>
+      </div>
+
+      <!-- Save Button -->
+      <div class="form-actions" *ngIf="isEditing">
+        <button
+          type="submit"
+          class="btn-save"
+          [disabled]="isSaving || profileForm.invalid"
+        >
+          <mat-icon *ngIf="!isSaving">save</mat-icon>
+          <span *ngIf="isSaving" class="spinner"></span>
+          {{ isSaving ? 'Saving...' : 'Save Changes' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Danger Zone -->
+  <div class="settings-card danger-card">
+    <div class="card-section-header danger">
+      <mat-icon>warning</mat-icon>
+      <h3>Danger Zone</h3>
+    </div>
+    <p class="danger-description">
+      Once you delete your account, there is no going back. All your data, events, and organization
+      information will be permanently removed from the platform.
+    </p>
+    <button class="btn-delete" (click)="openDeleteConfirm()">
+      <mat-icon>delete_forever</mat-icon>
+      Delete Account
+    </button>
+  </div>
+
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal-overlay" *ngIf="showDeleteConfirm" (click)="closeDeleteConfirm()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-icon-wrapper">
+      <mat-icon class="modal-warning-icon">warning</mat-icon>
+    </div>
+    <h2>Delete Your Account?</h2>
+    <p>
+      This action is <strong>permanent and irreversible</strong>. All your organization data,
+      events, and account information will be deleted forever.
+    </p>
+    <div class="confirm-input-section">
+      <label>Type <strong>DELETE</strong> to confirm:</label>
+      <input
+        type="text"
+        [(ngModel)]="deleteConfirmText"
+        [ngModelOptions]="{standalone: true}"
+        placeholder="Type DELETE here"
+        class="confirm-input"
+        autocomplete="off"
+      />
+    </div>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" (click)="closeDeleteConfirm()">
+        Cancel
+      </button>
+      <button
+        class="btn-modal-delete"
+        [disabled]="deleteConfirmText !== 'DELETE'"
+        (click)="confirmDelete()"
+      >
+        <mat-icon>delete_forever</mat-icon>
+        Permanently Delete
+      </button>
+    </div>
+  </div>
+</div>

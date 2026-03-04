@@ -24,6 +24,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddScoped<DashboardService>();
+builder.Services.AddScoped<ReportService>();
 
 builder.WebHost.ConfigureKestrel(options =>
 {

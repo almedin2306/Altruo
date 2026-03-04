@@ -1,4 +1,3 @@
-
 <div class="full-height-layout-container">
   <aside class="custom-sidebar">
     <div class="logo-sidebar">ALTRUO</div>
@@ -25,6 +24,12 @@
         <div class="nav-item-content">
           <mat-icon>event</mat-icon>
           <span>{{ 'Events'}}</span>
+        </div>
+      </a>
+      <a class="nav-item" routerLink="/admin/report" routerLinkActive="active-link">
+        <div class="nav-item-content">
+          <mat-icon>assessment</mat-icon>
+          <span>{{ 'Reports' }}</span>
         </div>
       </a>
       <a class="nav-item" routerLink="/admin/admin" routerLinkActive="active-link">
@@ -68,21 +73,3 @@
     </main>
   </div>
 </div>
-
-
-<!--
-<nav>
-  <ul>
-    <li><a routerLink="/admin/organizers" routerLinkActive="active">Organizers</a></li>
-    <li><a routerLink="/admin/users" routerLinkActive="active">Users</a></li>
-    <li><a routerLink="/admin/cities" routerLinkActive="active">Cities</a></li>
-    <li><a routerLink="/admin/destination" routerLinkActive="active">Destination</a></li>
-    <li><a routerLink="/admin/order" routerLinkActive="active">Reservations</a></li>
-    <li><a routerLink="/auth/logout">Logout</a></li>
-  </ul>
-</nav>
-
-<div class="content-container">
-  <router-outlet></router-outlet>
-</div>
--->

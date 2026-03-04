@@ -1,0 +1,167 @@
+﻿<!-- Loading spinner -->
+<div *ngIf="isLoading" class="loading-container">
+  <mat-spinner diameter="50"></mat-spinner>
+  <p>Učitavanje izvještaja platforme...</p>
+</div>
+
+<!-- PDF Download Button -->
+<div class="report-actions" *ngIf="!isLoading">
+  <button class="download-btn" (click)="downloadPdf()" [disabled]="isGeneratingPdf">
+    <mat-icon>picture_as_pdf</mat-icon>
+    <span *ngIf="!isGeneratingPdf">Preuzmi PDF</span>
+    <span *ngIf="isGeneratingPdf">Generisanje...</span>
+  </button>
+  <span class="shortcut-hint">Ctrl + Shift + P</span>
+</div>
+
+<!-- Report Content (captured for PDF) -->
+<div #reportContent class="report-container" *ngIf="!isLoading">
+
+  <!-- Header -->
+  <header class="report-header">
+    <h1>Izvještaj platforme</h1>
+    <p class="report-subtitle">Sveobuhvatan pregled stanja Altruo platforme</p>
+  </header>
+
+  <!-- Summary Cards -->
+  <section class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon" style="background-color: rgba(249,120,40,0.1);">
+        <mat-icon style="color: #f97828;">account_balance</mat-icon>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ summary?.totalOrganizations }}</span>
+        <span class="stat-label">Organizacije</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background-color: rgba(59,130,246,0.1);">
+        <mat-icon style="color: #3b82f6;">people</mat-icon>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ summary?.totalVolunteers }}</span>
+        <span class="stat-label">Volonteri</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background-color: rgba(16,185,129,0.1);">
+        <mat-icon style="color: #10b981;">event</mat-icon>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ summary?.totalEvents }}</span>
+        <span class="stat-label">Ukupno događaja</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background-color: rgba(139,92,246,0.1);">
+        <mat-icon style="color: #8b5cf6;">schedule</mat-icon>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ summary?.totalHoursLogged }}</span>
+        <span class="stat-label">Ukupno sati</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background-color: rgba(16,185,129,0.1);">
+        <mat-icon style="color: #10b981;">play_circle</mat-icon>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ summary?.activeEvents }}</span>
+        <span class="stat-label">Aktivni događaji</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background-color: rgba(59,130,246,0.1);">
+        <mat-icon style="color: #3b82f6;">check_circle</mat-icon>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ summary?.completedEvents }}</span>
+        <span class="stat-label">Završeni događaji</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background-color: rgba(245,158,11,0.1);">
+        <mat-icon style="color: #f59e0b;">hourglass_empty</mat-icon>
+      </div>
+      <div class="stat-info">
+        <span class="stat-value">{{ summary?.pendingOrganizations }}</span>
+        <span class="stat-label">Na čekanju (org.)</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Monthly Activity Chart - Events per Month -->
+  <section class="chart-section">
+    <h2>Broj događaja po mjesecima</h2>
+    <div class="chart-wrapper">
+      <canvas #monthlyChart></canvas>
+    </div>
+  </section>
+
+  <!-- Top Organizers -->
+  <section class="ranking-section">
+    <h2>Najaktivnije organizacije</h2>
+    <div class="ranking-table" *ngIf="topOrganizers.length > 0">
+      <div class="ranking-header">
+        <span class="rank-col">#</span>
+        <span class="name-col">Organizacija</span>
+        <span class="email-col">Email</span>
+        <span class="num-col">Događaji</span>
+        <span class="num-col">Volonteri</span>
+      </div>
+      <div class="ranking-row" *ngFor="let org of topOrganizers; let i = index">
+        <span class="rank-col"><span class="rank-badge">{{ i + 1 }}</span></span>
+        <span class="name-col">{{ org.organizerName }}</span>
+        <span class="email-col">{{ org.email }}</span>
+        <span class="num-col">{{ org.eventCount }}</span>
+        <span class="num-col">{{ org.totalVolunteers }}</span>
+      </div>
+    </div>
+    <div *ngIf="topOrganizers.length === 0" class="no-data-inline">Nema podataka.</div>
+  </section>
+
+  <!-- Top Volunteers -->
+  <section class="ranking-section">
+    <h2>Najaktivniji volonteri</h2>
+    <div class="ranking-table" *ngIf="topVolunteers.length > 0">
+      <div class="ranking-header">
+        <span class="rank-col">#</span>
+        <span class="name-col">Ime i prezime</span>
+        <span class="email-col">Email</span>
+        <span class="num-col">Događaji</span>
+        <span class="num-col">Sati</span>
+      </div>
+      <div class="ranking-row" *ngFor="let vol of topVolunteers; let i = index">
+        <span class="rank-col"><span class="rank-badge">{{ i + 1 }}</span></span>
+        <span class="name-col">{{ vol.fullName }}</span>
+        <span class="email-col">{{ vol.email }}</span>
+        <span class="num-col">{{ vol.eventsParticipated }}</span>
+        <span class="num-col">{{ vol.totalHours }}</span>
+      </div>
+    </div>
+    <div *ngIf="topVolunteers.length === 0" class="no-data-inline">Nema podataka.</div>
+  </section>
+
+  <!-- Recent Events -->
+  <section class="ranking-section">
+    <h2>Posljednji događaji</h2>
+    <div class="ranking-table" *ngIf="recentEvents.length > 0">
+      <div class="ranking-header">
+        <span class="name-col">Naziv</span>
+        <span class="name-col">Organizator</span>
+        <span class="email-col">Lokacija</span>
+        <span class="num-col">Status</span>
+      </div>
+      <div class="ranking-row" *ngFor="let ev of recentEvents">
+        <span class="name-col">{{ ev.name }}</span>
+        <span class="name-col">{{ ev.organizerName }}</span>
+        <span class="email-col">{{ ev.location }}</span>
+        <span class="num-col">
+          <span class="status-pill" [ngClass]="getStatusClass(ev.status)">{{ ev.status }}</span>
+        </span>
+      </div>
+    </div>
+    <div *ngIf="recentEvents.length === 0" class="no-data-inline">Nema podataka.</div>
+  </section>
+
+</div>

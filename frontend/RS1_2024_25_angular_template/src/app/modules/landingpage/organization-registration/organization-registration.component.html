@@ -10,8 +10,6 @@
   </select>
 </div>
 
-<p>{{ 'organizationRegistrationWorks' | translate }}</p>
-
 <div class="stepper-container">
   <mat-horizontal-stepper [linear]="true" #stepper>
     <!-- Step 1 -->
@@ -27,16 +25,30 @@
           <input matInput formControlName="password" type="password" (input)="checkPasswordStrength()" />
         </mat-form-field>
 
-        <div class="password-strength-meter">
-          <div
-            class="strength-bar"
-            [ngClass]="{
-      weak: passwordStrength === 'weak',
-      medium: passwordStrength === 'medium',
-      strong: passwordStrength === 'strong'
-    }"
-          ></div>
-          <p class="strength-text">{{ passwordStrength | translate }}</p>
+        <div class="password-requirements" *ngIf="firstFormGroup.get('password')?.value && !allRequirementsMet">
+          <p class="requirements-title">{{ 'passwordMustContain' | translate }}</p>
+          <ul class="requirements-list">
+            <li [class.met]="passwordRequirements.minLength">
+              <span class="req-icon">{{ passwordRequirements.minLength ? '✓' : '✗' }}</span>
+              {{ 'atLeast8Characters' | translate }}
+            </li>
+            <li [class.met]="passwordRequirements.hasUppercase">
+              <span class="req-icon">{{ passwordRequirements.hasUppercase ? '✓' : '✗' }}</span>
+              {{ 'oneUppercaseLetter' | translate }}
+            </li>
+            <li [class.met]="passwordRequirements.hasLowercase">
+              <span class="req-icon">{{ passwordRequirements.hasLowercase ? '✓' : '✗' }}</span>
+              {{ 'oneLowercaseLetter' | translate }}
+            </li>
+            <li [class.met]="passwordRequirements.hasNumber">
+              <span class="req-icon">{{ passwordRequirements.hasNumber ? '✓' : '✗' }}</span>
+              {{ 'oneNumber' | translate }}
+            </li>
+            <li [class.met]="passwordRequirements.hasSpecialChar">
+              <span class="req-icon">{{ passwordRequirements.hasSpecialChar ? '✓' : '✗' }}</span>
+              {{ 'oneSpecialCharacter' | translate }}
+            </li>
+          </ul>
         </div>
 
 
@@ -45,8 +57,11 @@
           <input matInput formControlName="confirmPassword" type="password" />
         </mat-form-field>
 
-        <div *ngIf="firstFormGroup.hasError('passwordsDoNotMatch') && firstFormGroup.touched" class="error-message">
-          <p>Passwords do not match.</p>
+        <div *ngIf="firstFormGroup.hasError('passwordsDoNotMatch') &&
+            firstFormGroup.get('confirmPassword')?.touched &&
+            firstFormGroup.get('confirmPassword')?.value"
+             class="error-message">
+          <p>{{ 'passwordsDoNotMatch' | translate }}</p>
         </div>
 
         <div>
@@ -59,25 +74,58 @@
     <mat-step [stepControl]="secondFormGroup">
       <form [formGroup]="secondFormGroup">
         <ng-template matStepLabel>{{ 'personalInformation' | translate }}</ng-template>
+
         <mat-form-field>
           <mat-label>{{ 'organizerName' | translate }}</mat-label>
           <input matInput formControlName="organizerName" />
+          <mat-error *ngIf="secondFormGroup.get('organizerName')?.hasError('required')">
+            {{ 'organizerNameRequired' | translate }}
+          </mat-error>
+          <mat-error *ngIf="secondFormGroup.get('organizerName')?.hasError('minlength')">
+            {{ 'organizerNameMinLength' | translate }}
+          </mat-error>
         </mat-form-field>
+
         <mat-form-field>
           <mat-label>{{ 'phoneNumber' | translate }}</mat-label>
           <input matInput formControlName="phoneNumber" />
+          <mat-error *ngIf="secondFormGroup.get('phoneNumber')?.hasError('required')">
+            {{ 'phoneNumberRequired' | translate }}
+          </mat-error>
+          <mat-error *ngIf="secondFormGroup.get('phoneNumber')?.hasError('pattern')">
+            {{ 'phoneNumberInvalid' | translate }}
+          </mat-error>
         </mat-form-field>
+
         <mat-form-field>
           <mat-label>{{ 'address' | translate }}</mat-label>
           <input matInput formControlName="address" />
+          <mat-error *ngIf="secondFormGroup.get('address')?.hasError('minlength')">
+            {{ 'addressMinLength' | translate }}
+          </mat-error>
         </mat-form-field>
+
         <mat-form-field>
           <mat-label>{{ 'city' | translate }}</mat-label>
           <input matInput formControlName="city" />
+          <mat-error *ngIf="secondFormGroup.get('city')?.hasError('required')">
+            {{ 'cityRequired' | translate }}
+          </mat-error>
+          <mat-error *ngIf="secondFormGroup.get('city')?.hasError('minlength')">
+            {{ 'cityMinLength' | translate }}
+          </mat-error>
         </mat-form-field>
+
         <mat-form-field>
           <mat-label>{{ 'country' | translate }}</mat-label>
-          <input matInput formControlName="country" />
+          <mat-select formControlName="country">
+            <mat-option *ngFor="let country of balkanCountries" [value]="country.value">
+              {{ country.label | translate }}
+            </mat-option>
+          </mat-select>
+          <mat-error *ngIf="secondFormGroup.get('country')?.hasError('required')">
+            {{ 'countryRequired' | translate }}
+          </mat-error>
         </mat-form-field>
 
         <div>

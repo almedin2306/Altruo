@@ -1,0 +1,81 @@
+﻿<!-- Loading spinner -->
+<div *ngIf="isLoading" class="loading-container">
+  <mat-spinner diameter="50"></mat-spinner>
+  <p>Učitavanje izvještaja...</p>
+</div>
+
+<!-- PDF Download Button + Shortcut hint -->
+<div class="report-actions" *ngIf="!isLoading">
+  <button class="download-btn" (click)="downloadPdf()" [disabled]="isGeneratingPdf">
+    <mat-icon>picture_as_pdf</mat-icon>
+    <span *ngIf="!isGeneratingPdf">Preuzmi PDF</span>
+    <span *ngIf="isGeneratingPdf">Generisanje...</span>
+  </button>
+  <span class="shortcut-hint">Ctrl + Shift + P</span>
+</div>
+
+<!-- Report Content (captured for PDF) -->
+<div #reportContent class="report-container-new" *ngIf="!isLoading">
+  <header class="report-header-new">
+    <div class="header-content-new">
+      <h1>Organizacijski izvještaj</h1>
+      <p class="volunteer-intro-new">Pregled doprinosa vaše organizacije.</p>
+    </div>
+  </header>
+
+  <!-- Summary Stats -->
+  <section class="stats-section-new">
+    <div class="stats-badge-new">
+      <span class="badge-value-new">{{ summary?.totalEvents }}</span>
+      <span class="badge-label-new">Ukupno događaja</span>
+    </div>
+    <div class="stats-badge-new">
+      <span class="badge-value-new">{{ summary?.totalVolunteers }}</span>
+      <span class="badge-label-new">Ukupno volontera</span>
+    </div>
+    <div class="stats-badge-new">
+      <span class="badge-value-new">{{ summary?.totalHours }}</span>
+      <span class="badge-label-new">Ukupno sati</span>
+    </div>
+  </section>
+
+  <!-- Monthly Activity Chart -->
+  <section class="chart-section">
+    <h2>Mjesečna aktivnost</h2>
+    <div class="chart-wrapper">
+      <canvas #activityChart></canvas>
+    </div>
+  </section>
+
+  <!-- Events Timeline -->
+  <section class="timeline-section-new">
+    <h2>Događaji i njihov doprinos</h2>
+
+    <div *ngIf="eventsReport.length === 0" class="no-data">
+      <mat-icon>event_busy</mat-icon>
+      <p>Nema registriranih događaja.</p>
+    </div>
+
+    <div class="timeline-container-new">
+      <div *ngFor="let event of eventsReport" class="timeline-item-new">
+        <div class="timeline-marker-new"></div>
+        <div class="timeline-content-new">
+          <div class="event-meta-new">
+            <span class="event-date-new">{{ event.type }}</span>
+            <div class="event-meta-right">
+              <span class="event-status" [ngClass]="getStatusClass(event.status)">{{ event.status }}</span>
+              <span class="event-hours-new">{{ event.hours }}h</span>
+            </div>
+          </div>
+          <h3 class="event-title-new">{{ event.title }}</h3>
+          <p class="event-organization-new">{{ event.location }}</p>
+          <p class="event-description">{{ event.description }}</p>
+          <div class="task-list-new">
+            <span class="task-badge-new">Volontera: {{ event.volunteers }}</span>
+            <span class="task-badge-new">Zadataka: {{ event.tasks }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

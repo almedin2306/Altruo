@@ -1,38 +1,229 @@
-<body>
-<div class="page-container">
+<div class="landing-wrapper">
 
-  <!-- NAVBAR AT THE TOP -->
-  <nav class="navbar">
-    <div class="logo">ALTRUO</div>
-    <button class="btn" routerLink="/landingpage/login">Log In</button>
+  <!-- NAVBAR -->
+  <nav class="navbar" [class.scrolled]="isScrolled">
+    <div class="nav-inner">
+      <div class="logo" routerLink="/landingpage" style="cursor: pointer;">ALTRUO</div>
+      <div class="nav-actions">
+        <a class="nav-link" (click)="scrollTo('about')">About</a>
+        <a class="nav-link" (click)="scrollTo('impact')">Impact</a>
+        <a class="nav-link" (click)="scrollTo('join')">Join</a>
+        <button class="btn-login" routerLink="/landingpage/login">Log In</button>
+      </div>
+    </div>
   </nav>
 
-  <!-- “MIDDLE” CONTENT THAT SHOULD EXPAND/FILL -->
-  <div class="main-content">
-    <div class="hero">
-      <h1 class="hero-title">ALTRUO</h1>
-      <p class="hero-description">
-        The ultimate app for organizing events and efficiently managing volunteers.
+  <!-- HERO SECTION -->
+  <section class="hero-section">
+    <div class="hero-bg-shapes">
+      <div class="shape shape-1"></div>
+      <div class="shape shape-2"></div>
+      <div class="shape shape-3"></div>
+    </div>
+    <div class="hero-content">
+      <span class="hero-badge">🤝 Platform for Positive Change</span>
+      <h1 class="hero-title">
+        Make a <span class="highlight">Difference</span><br/>
+        in Your Community
+      </h1>
+      <p class="hero-subtitle">
+        Connect volunteers with meaningful events. Organize, participate,
+        and track your impact — all in one place.
       </p>
-    </div>
-    <div class="cards">
-      <div class="card volunteer">
-        <h2>Volunteers</h2>
-        <p>Discover events, track your tasks, and contribute with ease.</p>
-        <button class="btn" routerLink="/landingpage/volunteer-registration">Sign Up</button>
+      <div class="hero-cta">
+        <button class="btn-primary" routerLink="/landingpage/volunteer-registration">
+          Get Started
+          <span class="btn-arrow">→</span>
+        </button>
+        <button class="btn-secondary" (click)="scrollTo('about')">
+          Learn More
+        </button>
       </div>
-      <div class="card organization">
-        <h2>Organizations</h2>
-        <p>Streamline your processes and boost volunteer engagement effectively.</p>
-        <button class="btn" routerLink="/landingpage/organization-registration">Register Now</button>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="stat-number">500+</span>
+          <span class="stat-label">Volunteers</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-number">120+</span>
+          <span class="stat-label">Events</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-number">50+</span>
+          <span class="stat-label">Organizations</span>
+        </div>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- “BOTTOM” SECTION WITH RED BORDER -->
-  <div class="bottom-div" >
-    <router-outlet></router-outlet>
-  </div>
+  <!-- IMAGE CAROUSEL -->
+  <section class="carousel-section" id="about">
+    <div class="section-header">
+      <span class="section-tag">Our Events</span>
+      <h2>See Volunteering in Action</h2>
+      <p>Browse through moments captured from our community events</p>
+    </div>
+
+    <div class="carousel-container">
+      <button class="carousel-btn prev" (click)="prevSlide()">
+        <span>‹</span>
+      </button>
+
+      <div class="carousel-track-wrapper">
+        <div class="carousel-track" [style.transform]="'translateX(' + carouselOffset + 'px)'">
+          <div class="carousel-slide" *ngFor="let slide of carouselSlides; let i = index">
+            <div class="slide-card" [style.background]="slide.gradient">
+              <div class="slide-overlay">
+                <div class="slide-icon">{{ slide.icon }}</div>
+              </div>
+              <div class="slide-info">
+                <h3>{{ slide.title }}</h3>
+                <p>{{ slide.description }}</p>
+                <span class="slide-tag">{{ slide.tag }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="carousel-btn next" (click)="nextSlide()">
+        <span>›</span>
+      </button>
+    </div>
+
+    <div class="carousel-dots">
+      <span
+        class="dot"
+        *ngFor="let slide of carouselSlides; let i = index"
+        [class.active]="i === currentSlide"
+        (click)="goToSlide(i)"
+      ></span>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-section">
+    <div class="section-header">
+      <span class="section-tag">How It Works</span>
+      <h2>Simple Steps to Start Volunteering</h2>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card" *ngFor="let step of steps; let i = index">
+        <div class="step-number">{{ i + 1 }}</div>
+        <div class="step-icon-wrapper">
+          <span class="step-emoji">{{ step.icon }}</span>
+        </div>
+        <h3>{{ step.title }}</h3>
+        <p>{{ step.description }}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- IMPACT SECTION -->
+  <section class="impact-section" id="impact">
+    <div class="impact-bg"></div>
+    <div class="impact-content">
+      <div class="section-header light">
+        <span class="section-tag light">Our Impact</span>
+        <h2>Together, We're Making a Difference</h2>
+        <p>Every hour volunteered creates ripples of positive change across communities</p>
+      </div>
+      <div class="impact-grid">
+        <div class="impact-card">
+          <span class="impact-icon">🕐</span>
+          <span class="impact-number">10,000+</span>
+          <span class="impact-label">Volunteer Hours</span>
+        </div>
+        <div class="impact-card">
+          <span class="impact-icon">🌍</span>
+          <span class="impact-number">25+</span>
+          <span class="impact-label">Cities Reached</span>
+        </div>
+        <div class="impact-card">
+          <span class="impact-icon">💚</span>
+          <span class="impact-number">15,000+</span>
+          <span class="impact-label">Lives Impacted</span>
+        </div>
+        <div class="impact-card">
+          <span class="impact-icon">⭐</span>
+          <span class="impact-number">4.9</span>
+          <span class="impact-label">Average Rating</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- JOIN CARDS -->
+  <section class="join-section" id="join">
+    <div class="section-header">
+      <span class="section-tag">Get Involved</span>
+      <h2>Choose Your Path</h2>
+      <p>Whether you want to volunteer or organize, there's a place for you</p>
+    </div>
+    <div class="join-grid">
+      <div class="join-card volunteer-card">
+        <div class="join-card-glow"></div>
+        <div class="join-card-icon">🙋</div>
+        <h3>I Want to Volunteer</h3>
+        <p>Discover events near you, track your contributions, earn achievements, and make a real difference in your community.</p>
+        <ul class="join-features">
+          <li>✓ Browse local events</li>
+          <li>✓ Track your hours</li>
+          <li>✓ Earn achievements</li>
+          <li>✓ Build your profile</li>
+        </ul>
+        <button class="btn-join volunteer" routerLink="/landingpage/volunteer-registration">
+          Sign Up as Volunteer
+          <span class="btn-arrow">→</span>
+        </button>
+      </div>
+
+      <div class="join-card organization-card">
+        <div class="join-card-glow"></div>
+        <div class="join-card-icon">🏢</div>
+        <h3>I'm an Organization</h3>
+        <p>Create and manage events, recruit volunteers, generate reports, and streamline your volunteer management process.</p>
+        <ul class="join-features">
+          <li>✓ Create events easily</li>
+          <li>✓ Manage volunteers</li>
+          <li>✓ Generate reports</li>
+          <li>✓ Grow your impact</li>
+        </ul>
+        <button class="btn-join organization" routerLink="/landingpage/organization-registration">
+          Register Organization
+          <span class="btn-arrow">→</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <div class="footer-logo">ALTRUO</div>
+        <p>Connecting hearts and hands for a better tomorrow.</p>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <a (click)="scrollTo('about')">About</a>
+          <a (click)="scrollTo('impact')">Impact</a>
+          <a (click)="scrollTo('join')">Join</a>
+        </div>
+        <div class="footer-col">
+          <h4>Get Started</h4>
+          <a routerLink="/landingpage/volunteer-registration">Volunteer Sign Up</a>
+          <a routerLink="/landingpage/organization-registration">Organization Sign Up</a>
+          <a routerLink="/landingpage/login">Log In</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 ALTRUO. All rights reserved.</p>
+    </div>
+  </footer>
 
 </div>
-</body>

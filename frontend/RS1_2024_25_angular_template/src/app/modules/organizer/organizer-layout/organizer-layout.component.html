@@ -1,0 +1,57 @@
+﻿<div class="full-height-layout-container">
+  <aside class="custom-sidebar">
+    <div class="logo-sidebar">ALTRUO</div>
+
+    <nav class="main-nav-list">
+      <a class="nav-item" routerLink="/organizer/home" routerLinkActive="active-link">
+        <div class="nav-item-content">
+          <mat-icon>home</mat-icon>
+          <span>Početna</span>
+        </div>
+      </a>
+      <a class="nav-item" routerLink="/organizer/organizers" routerLinkActive="active-link">
+        <div class="nav-item-content">
+          <mat-icon>account_balance</mat-icon>
+          <span>Organizacije</span>
+        </div>
+      </a>
+      <a class="nav-item" routerLink="/organizer/report" routerLinkActive="active-link">
+        <div class="nav-item-content">
+          <mat-icon>assessment</mat-icon>
+          <span>Izvještaj</span>
+        </div>
+      </a>
+    </nav>
+
+    <nav class="bottom-nav-list">
+      <a class="nav-item" routerLink="/organizer/settings" routerLinkActive="active-link">
+        <div class="nav-item-content">
+          <mat-icon>settings</mat-icon>
+          <span>Settings</span>
+        </div>
+      </a>
+      <a class="nav-item" (click)="logout()" style="cursor: pointer;">
+        <div class="nav-item-content">
+          <mat-icon>logout</mat-icon>
+          <span>Odjava</span>
+        </div>
+      </a>
+    </nav>
+  </aside>
+
+  <div class="main-content-wrapper">
+    <header class="topbar">
+      <div class="topbar-logo"></div>
+      <div class="topbar-right-section">
+        <button mat-icon-button aria-label="Notifications" class="notification-button">
+          <mat-icon>notifications</mat-icon>
+        </button>
+        <img src="https://t4.ftcdn.net/jpg/03/64/21/11/360_F_364211147_1qgLVxv1Tcq0Ohz3FawUfrtONzz8nq3e.jpg" class="profile-pic" alt="Profile">
+      </div>
+    </header>
+
+    <main class="main-content-area">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

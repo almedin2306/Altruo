@@ -126,6 +126,48 @@ namespace RS1_2024_25.API.Controllers
                 return BadRequest("Some required fields are not filled.");
             }
 
+            // Email format
+            if (!System.Text.RegularExpressions.Regex.IsMatch(dto.Email,
+                @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+            {
+                return BadRequest("Invalid email format.");
+            }
+
+            // Password strength
+            if (dto.Password.Length < 8 ||
+                !System.Text.RegularExpressions.Regex.IsMatch(dto.Password, @"[A-Z]") ||
+                !System.Text.RegularExpressions.Regex.IsMatch(dto.Password, @"[a-z]") ||
+                !System.Text.RegularExpressions.Regex.IsMatch(dto.Password, @"\d") ||
+                !System.Text.RegularExpressions.Regex.IsMatch(dto.Password, @"[!@#$%^&*(),.?"":{}|<>]"))
+            {
+                return BadRequest("Password must be at least 8 characters and contain uppercase, lowercase, number, and special character.");
+            }
+
+            // Organizer name min length
+            if (dto.OrganizerName.Trim().Length < 2)
+            {
+                return BadRequest("Organizer name must be at least 2 characters.");
+            }
+
+            // Phone number format: optional +, then digits and spaces, 9-16 chars total
+            if (!System.Text.RegularExpressions.Regex.IsMatch(dto.PhoneNumber.Trim(),
+                @"^\+?\d[\d\s]{7,14}\d$"))
+            {
+                return BadRequest("Invalid phone number format.");
+            }
+
+            // City min length
+            if (dto.City.Trim().Length < 2)
+            {
+                return BadRequest("City must be at least 2 characters.");
+            }
+
+            // Address (optional, but if provided must be >= 2 chars)
+            if (!string.IsNullOrEmpty(dto.Address) && dto.Address.Trim().Length < 2)
+            {
+                return BadRequest("Address must be at least 2 characters if provided.");
+            }
+
             if (await EmailExists(dto.Email, cancellationToken))
                 return BadRequest("The account with the entered email already exists.");
 
@@ -211,11 +253,123 @@ namespace RS1_2024_25.API.Controllers
         }
 
 
+        // ===================== GET ORGANIZER PROFILE =====================
+        [Authorize(Roles = "Organizer")]
+        [HttpGet("organizer/profile")]
+        public async Task<ActionResult<OrganizerProfileDto>> GetOrganizerProfile(CancellationToken cancellationToken)
+        {
+            var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+            if (userIdClaim == null) return Unauthorized();
+
+            var userId = int.Parse(userIdClaim.Value);
+            var organizer = await dbContext.AppUsers
+                .OfType<Organizer>()
+                .FirstOrDefaultAsync(o => o.Id == userId, cancellationToken);
+
+            if (organizer == null) return NotFound("Organizer not found.");
+
+            string? profilePicBase64 = null;
+            if (organizer.ProfilePicture != null && organizer.ProfilePicture.Length > 0)
+            {
+                profilePicBase64 = $"data:image/png;base64,{Convert.ToBase64String(organizer.ProfilePicture)}";
+            }
+
+            return Ok(new OrganizerProfileDto
+            {
+                Id = organizer.Id,
+                Email = organizer.Email,
+                PhoneNumber = organizer.PhoneNumber,
+                OrganizerName = organizer.OrganizerName,
+                Address = organizer.Address,
+                City = organizer.City,
+                Country = organizer.Country,
+                ProfilePictureBase64 = profilePicBase64,
+                Status = organizer.Status,
+                DateOfRegistration = organizer.DateOfRegistration
+            });
+        }
+
+
+        // ===================== UPDATE ORGANIZER PROFILE =====================
+        [Authorize(Roles = "Organizer")]
+        [HttpPut("organizer/profile")]
+        public async Task<IActionResult> UpdateOrganizerProfile(
+            [FromBody] OrganizerProfileUpdateDto dto, CancellationToken cancellationToken)
+        {
+            var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+            if (userIdClaim == null) return Unauthorized();
+
+            var userId = int.Parse(userIdClaim.Value);
+            var organizer = await dbContext.AppUsers
+                .OfType<Organizer>()
+                .FirstOrDefaultAsync(o => o.Id == userId, cancellationToken);
+
+            if (organizer == null) return NotFound("Organizer not found.");
+
+            // Validate required fields
+            if (string.IsNullOrEmpty(dto.OrganizerName) ||
+                string.IsNullOrEmpty(dto.PhoneNumber) ||
+                string.IsNullOrEmpty(dto.City) ||
+                string.IsNullOrEmpty(dto.Country))
+            {
+                return BadRequest("Organization name, phone number, city, and country are required.");
+            }
+
+            organizer.OrganizerName = dto.OrganizerName;
+            organizer.PhoneNumber = dto.PhoneNumber;
+            organizer.Address = dto.Address;
+            organizer.City = dto.City;
+            organizer.Country = dto.Country;
+
+            // Update profile picture only if a new one is provided
+            if (!string.IsNullOrEmpty(dto.ProfilePicture))
+            {
+                try
+                {
+                    organizer.ProfilePicture = Convert.FromBase64String(dto.ProfilePicture);
+                }
+                catch (FormatException)
+                {
+                    return BadRequest("Invalid base64 image data.");
+                }
+            }
+
+            await dbContext.SaveChangesAsync(cancellationToken);
+            return Ok(new { message = "Profile updated successfully." });
+        }
+
+
+        // ===================== DELETE ORGANIZER ACCOUNT =====================
+        [Authorize(Roles = "Organizer")]
+        [HttpDelete("organizer/profile")]
+        public async Task<IActionResult> DeleteOrganizerAccount(CancellationToken cancellationToken)
+        {
+            var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+            if (userIdClaim == null) return Unauthorized();
+
+            var userId = int.Parse(userIdClaim.Value);
+            var organizer = await dbContext.AppUsers
+                .OfType<Organizer>()
+                .FirstOrDefaultAsync(o => o.Id == userId, cancellationToken);
+
+            if (organizer == null) return NotFound("Organizer not found.");
+
+            var events = dbContext.Events.Where(e => e.OrganizerId == userId);
+            dbContext.Events.RemoveRange(events);
+
+            dbContext.AppUsers.Remove(organizer);
+            await dbContext.SaveChangesAsync(cancellationToken);
+
+            return Ok(new { message = "Account deleted successfully." });
+        }
+
+
         // ===================== HELPER =====================
         private async Task<bool> EmailExists(string email, CancellationToken cancellationToken)
         {
             return await dbContext.AppUsers
                 .AnyAsync(x => x.Email == email, cancellationToken);
         }
+
     }
 }

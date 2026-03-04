@@ -1,16 +1,21 @@
-body {
-  margin: 0;
+/* Base */
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: #fef3e2;
   font-family: 'Arial', sans-serif;
-  background-color: #FEF3E2;
   color: #333;
 }
 
+/* Navbar */
 .navbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: #FF6F00;
-  padding: 10px 20px;
+  background-color: #ff6f00;
+  padding: 14px 24px;
+  box-shadow: 0 2px 8px rgba(255, 111, 0, 0.3);
 }
 
 .logo {
@@ -18,281 +23,46 @@ body {
   font-size: 24px;
   font-weight: bold;
   font-family: 'Arial Black', sans-serif;
+  letter-spacing: 2px;
 }
 
 .btn {
   background-color: white;
   border: none;
-  color: #FF6F00;
-  padding: 10px 20px;
+  color: #ff6f00;
+  padding: 10px 24px;
   cursor: pointer;
-  font-size: 16px;
-  border-radius: 5px;
-  text-decoration: none;
-}
-/* General Stepper Styles */
-body {
-  margin: 0;
-  padding: 0;
-  height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background-color: #fef3e2; /* Full-page consistent background color */
-  font-family: 'Arial', sans-serif;
-  color: #333;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 6px;
+  transition: all 0.2s ease;
 }
 
-.stepper-container {
-  width: 100%;
-  max-width: 600px; /* Limit the width of the stepper */
-  padding: 20px;
-  background-color: white; /* Stepper card background */
-  border-radius: 10px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+.btn:hover {
+  background-color: #fff3e0;
+  transform: translateY(-1px);
 }
 
-mat-horizontal-stepper {
-  width: 100%; /* Stepper adapts to container width */
-}
-
-.mat-horizontal-stepper-header {
-  justify-content: space-around;
-}
-
-.mat-step-header {
-  color: #ff6f00;
-  font-weight: bold;
-  transition: all 0.3s ease-in-out;
-}
-
-.mat-step-header:hover {
-  color: #d85a00;
-  text-decoration: underline;
-}
-
-.mat-step-label {
-  font-size: 1.1rem;
-  font-family: 'Arial', sans-serif;
-}
-
-.mat-step-header .mat-step-number {
-  background-color: #ff6f00;
-  color: white;
-  font-size: 1rem;
-  border-radius: 50%;
-  width: 24px;
-  height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Form Field Styles */
-mat-form-field {
-  width: 100%;
-  margin-bottom: 20px;
-}
-
-mat-form-field .mat-form-field-label {
-  color: #ff6f00;
-  font-weight: bold;
-}
-
-mat-form-field input,
-mat-form-field select {
-  border: 1px solid #ddd;
-  border-radius: 5px;
-  padding: 8px;
-}
-
-mat-form-field input:focus,
-mat-form-field select:focus {
-  border-color: #ff6f00;
-  outline: none;
-  box-shadow: 0 0 5px rgba(255, 111, 0, 0.5);
-}
-
-/* Button Styles */
-button[mat-button] {
-  background-color: #ff6f00;
-  color: white;
-  font-weight: bold;
-  padding: 10px 20px;
-  margin: 10px 5px;
-  border-radius: 5px;
-  transition: all 0.3s ease-in-out;
-}
-
-button[mat-button]:hover {
-  background-color: #d85a00;
-}
-
-/* Alignment for Navigation Buttons */
-.mat-stepper-horizontal .mat-horizontal-stepper-content {
-  padding-top: 20px;
-}
-
-.mat-horizontal-stepper-content button {
-  margin-top: 20px;
-}
-
-.mat-horizontal-stepper-content div {
-  text-align: center;
-}
-
-.mat-horizontal-stepper-content .mat-stepper-actions {
-  display: flex;
-  justify-content: space-between;
-}
-
-/* Additional Enhancements */
-mat-step {
-  padding: 15px;
-  border: 1px solid #ddd;
-  border-radius: 10px;
-  margin-bottom: 10px;
-}
-
-.mat-step.ng-star-inserted {
-  animation: fadeIn 0.5s ease-in-out;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-
-
-
-
-
-
-
-.upload-area {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border: 2px dashed #ff6f00;
-  border-radius: 10px;
-  padding: 20px;
-  text-align: center;
-  background-color: #fff8e1;
-  cursor: pointer;
-  transition: background-color 0.3s;
-}
-
-.upload-area:hover {
-  background-color: #ffe4b3;
-}
-
-.upload-area .placeholder {
-  color: #ff6f00;
-}
-
-.upload-area .placeholder p {
-  margin: 5px 0;
-}
-
-.upload-area .preview {
-  position: relative;
-}
-
-.upload-area .preview img {
-  max-width: 100%;
-  border-radius: 10px;
-  margin-top: 10px;
-}
-
-.upload-area .preview button {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-}
-
-
-
-
-
-
-/* Password Strength Meter */
-.password-strength-meter {
-  margin-top: 10px;
-  text-align: left;
-}
-
-.strength-bar {
-  height: 10px;
-  width: 0;
-  background-color: #ccc;
-  border-radius: 5px;
-  transition: width 0.3s ease, background-color 0.3s ease;
-}
-
-.strength-bar.weak {
-  width: 33%;
-  background-color: red;
-}
-
-.strength-bar.medium {
-  width: 66%;
-  background-color: orange;
-}
-
-.strength-bar.strong {
-  width: 100%;
-  background-color: green;
-}
-
-.strength-text {
-  margin-top: 5px;
-  font-size: 14px;
-  font-weight: bold;
-  color: #333;
-}
-
-
-
-
-
-.error-message p {
-  color: red;
-  font-size: 12px;
-  margin: 5px 0 0;
-}
-
-
-
-
-
-
-
+/* Language Selector */
 .language-selector {
   display: flex;
+  justify-content: center;
   align-items: center;
   gap: 10px;
-  margin: 10px 0;
+  margin: 16px 0 0;
 }
 
 .language-selector label {
-  font-size: 16px;
-  font-weight: bold;
-  color: #333;
+  font-size: 14px;
+  font-weight: 600;
+  color: #555;
 }
 
 .language-selector select {
-  padding: 8px 12px;
-  font-size: 16px;
+  padding: 6px 12px;
+  font-size: 14px;
   border: 1px solid #ddd;
-  border-radius: 4px;
+  border-radius: 6px;
   background-color: #fff;
   color: #333;
   cursor: pointer;
@@ -301,16 +71,258 @@ mat-step {
 }
 
 .language-selector select:hover {
-  border-color: #aaa;
+  border-color: #ff6f00;
 }
 
 .language-selector select:focus {
-  border-color: #007bff;
-  box-shadow: 0 0 4px rgba(0, 123, 255, 0.5);
+  border-color: #ff6f00;
+  box-shadow: 0 0 4px rgba(255, 111, 0, 0.4);
 }
 
-.language-selector select option {
-  padding: 10px;
+/* Page Intro Text */
+p {
+  text-align: center;
+  font-size: 15px;
+  color: #666;
+  margin: 12px 0 4px;
 }
 
+/* Stepper Container — Centered */
+.stepper-container {
+  width: 90%;
+  max-width: 620px;
+  margin: 20px auto 40px;
+  padding: 32px 28px;
+  background-color: white;
+  border-radius: 14px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+}
 
+/* Fix truncated step labels */
+::ng-deep .mat-horizontal-stepper-header-container {
+  margin-bottom: 12px;
+}
+
+::ng-deep .mat-step-label {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: unset !important;
+  min-width: 0 !important;
+}
+
+::ng-deep .mat-step-header {
+  overflow: visible !important;
+  padding: 0 12px !important;
+}
+
+::ng-deep .mat-step-icon {
+  background-color: #ff6f00 !important;
+  color: white !important;
+}
+
+::ng-deep .mat-step-icon-selected,
+::ng-deep .mat-step-icon-state-edit {
+  background-color: #e65100 !important;
+}
+
+::ng-deep .mat-stepper-horizontal-line {
+  border-top-color: #ffcc80 !important;
+}
+
+/* Form Fields */
+mat-form-field {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+::ng-deep .mat-form-field-appearance-fill .mat-form-field-flex {
+  background-color: #fafafa;
+  border-radius: 6px !important;
+}
+
+::ng-deep .mat-form-field-label {
+  color: #888 !important;
+}
+
+::ng-deep .mat-form-field.mat-focused .mat-form-field-label {
+  color: #ff6f00 !important;
+}
+
+::ng-deep .mat-form-field-underline,
+::ng-deep .mat-form-field-ripple {
+  background-color: #ff6f00 !important;
+}
+
+/* Buttons */
+button[mat-button] {
+  background-color: #ff6f00;
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 10px 28px;
+  margin: 16px 6px 0;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  letter-spacing: 0.3px;
+}
+
+button[mat-button]:hover {
+  background-color: #e65100;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(255, 111, 0, 0.3);
+}
+
+button[mat-button]:disabled {
+  background-color: #ccc;
+  color: #888;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Center button row */
+form > div:last-child {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* Upload Area */
+.upload-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed #ffb74d;
+  border-radius: 12px;
+  padding: 32px 20px;
+  text-align: center;
+  background-color: #fff8e1;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-height: 160px;
+}
+
+.upload-area:hover {
+  background-color: #fff3e0;
+  border-color: #ff6f00;
+}
+
+.upload-area .placeholder {
+  color: #ff6f00;
+}
+
+.upload-area .placeholder p {
+  margin: 6px 0;
+  font-size: 14px;
+}
+
+.upload-area .preview {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.upload-area .preview img {
+  max-width: 100%;
+  max-height: 220px;
+  border-radius: 10px;
+  object-fit: cover;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.upload-area .preview button {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+}
+
+/* Password Requirements Checklist */
+.password-requirements {
+  margin: 4px 0 16px;
+  padding: 14px 18px;
+  background-color: #fff8e1;
+  border-left: 3px solid #ff6f00;
+  border-radius: 0 6px 6px 0;
+}
+
+.requirements-title {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #555;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-align: left;
+}
+
+.requirements-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.requirements-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  font-size: 13.5px;
+  color: #b71c1c;
+  transition: color 0.3s ease;
+}
+
+.requirements-list li.met {
+  color: #2e7d32;
+}
+
+.requirements-list li .req-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: bold;
+  background-color: #ffcdd2;
+  color: #b71c1c;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.requirements-list li.met .req-icon {
+  background-color: #c8e6c9;
+  color: #2e7d32;
+}
+
+/* Error Message */
+.error-message p {
+  color: #c62828;
+  font-size: 13px;
+  margin: 2px 0 8px;
+  text-align: center;
+  font-weight: 500;
+}
+
+/* Fade-in animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mat-step.ng-star-inserted {
+  animation: fadeIn 0.4s ease-in-out;
+}

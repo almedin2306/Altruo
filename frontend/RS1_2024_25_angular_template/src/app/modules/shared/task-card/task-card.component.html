@@ -1,0 +1,33 @@
+<div class="task-card" [class.blurred-card]="task.isBlurred">
+
+  <!-- Header: naziv događaja i organizacija -->
+  <div class="task-card-header">
+    <h4 style="margin-bottom: 3px;">{{ task.eventName }}</h4>
+    <span class="label" style="color: #777;">{{ task.organizationName }}</span>
+  </div>
+
+  <!-- Sadržaj: mjesto, vrijeme, trajanje -->
+  <div class="task-card-content">
+    <div class="task-info-row" style="width: 110px;">
+      <span class="label">Mjesto:</span>
+      <span class="value">{{ task.location }}</span>
+    </div>
+    <div class="task-info-row" style="align-items: center;">
+      <span class="label">Vrijeme:</span>
+      <span class="value">{{ task.time }}</span>
+    </div>
+    <div class="task-info-row" style="align-items: flex-end;">
+      <span class="label">Trajanje:</span>
+      <span class="value">{{ task.duration }}</span>
+    </div>
+  </div>
+
+  <!-- Footer: naziv zadatka i dugme -->
+  <div class="task-card-footer">
+    <div class="task-name-section">
+      <span class="label">Naziv zadatka:</span>
+      <span class="value task-title">{{ task.taskTitle }}</span>
+    </div>
+    <button>Više</button>
+  </div>
+</div>

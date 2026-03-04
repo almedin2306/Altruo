@@ -1,0 +1,33 @@
+<div class="card">
+
+  <!-- Header sa slikom u pozadini — binding na event.imageUrl -->
+  <div class="card-header" [style.background]="'url(' + event.imageUrl + ') no-repeat center/cover'">
+
+    <!-- Datum badge -->
+    <div class="date-badge" style="position: relative; z-index: 2;">
+      <span>{{ event.day }}</span>
+      <span>{{ event.month }}</span>
+    </div>
+
+    <!-- Naziv i lokacija događaja -->
+    <h3 style="position: relative; z-index: 2;">{{ event.title }}</h3>
+    <p style="position: relative; z-index: 2;">{{ event.location }}</p>
+  </div>
+
+  <!-- Sadržaj: vrijeme i slobodna mjesta -->
+  <div class="card-content">
+    <p>⏰ {{ event.timeRange }} &nbsp;&nbsp; | &nbsp;&nbsp; {{ event.remainingPlaces }}</p>
+  </div>
+
+  <!-- Footer: logo organizatora i ime -->
+  <div class="card-footer">
+    <div class="info">
+      <img [src]="event.organizerLogoUrl" alt="Organizator">
+      <span>{{ event.organizerName }}</span>
+    </div>
+    <!--
+      Ako treba dugme (npr. "Otkaži prijavu"), dodaj ovdje i uncommentaj Output u .ts:
+      <button (click)="onCancelClick()">Otkaži prijavu</button>
+    -->
+  </div>
+</div>

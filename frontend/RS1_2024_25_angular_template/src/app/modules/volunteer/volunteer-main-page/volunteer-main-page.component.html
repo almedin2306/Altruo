@@ -1,4 +1,84 @@
-<p>volunteer-main-page works!</p>
-<button (click)="logout()">Odjavi se</button>
+<div class="container" style="width:1450px;">
+
+  <!-- HEADER: sat i datum -->
+  <header>
+    <div class="weather-info" style="margin-left:auto; margin-right:auto;">
+      <span class="icon prognoza">☀️</span>
+      <div class="time-date-group">
+        <h1 id="current-time">{{ currentTime }}</h1>
+        <h2 id="current-date" style="margin-bottom: 5px;">{{ currentDate }}</h2>
+        <h2>Sunčano</h2>
+      </div>
+    </div>
+  </header>
 
 
+  <!-- SEKCIJA: Aktivni zadaci -->
+  <section>
+    <h2 class="section-title" style="padding-bottom: 5px;">Trenutno aktivni zadaci</h2>
+    <div class="scroll-wrapper" style="width:1180px;">
+      <button class="scroll-arrow left-arrow" (click)="scrollTasks('left')" [disabled]="!canScrollLeft">&#9664;</button>
+
+      <div class="current-tasks" #tasksContainer (scroll)="onTasksScroll()">
+        <!--
+          KORAK 8a: Umjesto <div class="task-card" *ngFor...> sa svim HTML-om unutra,
+          sada je samo jedna linija. Angular će renderovati task-card.component.html
+          za svaki element i proslijediti mu task objekat kroz [task] binding.
+        -->
+        <app-task-card
+          *ngFor="let task of activeTasks"
+          [task]="task">
+        </app-task-card>
+      </div>
+
+      <button class="scroll-arrow right-arrow" (click)="scrollTasks('right')" [disabled]="!canScrollRight">&#9654;</button>
+    </div>
+  </section>
+
+
+  <!-- SEKCIJA: Aktivni događaji (statički primjer) -->
+  <section>
+    <h2 class="section-title" style="margin-top:0; padding-top:0; padding-bottom: 5px;">Trenutno aktivni događaji</h2>
+    <div class="current-events">
+      <!--
+        KORAK 8b: Statička kartica — čak i za hardkodirani primjer koristimo komponentu.
+        Kada dobiješ podatke s backenda, samo zamijeni ovaj objekt sa [event]="mojiDogadjaj".
+      -->
+      <app-event-card [event]="{
+        day: 10,
+        month: 'AUG',
+        title: 'Akcija pošumljavanja',
+        location: 'Skakavac',
+        timeRange: '8:30 - 15:00',
+        remainingPlaces: '100 mjesta preostalo',
+        organizerName: 'Lovačko društvo Sarajevo',
+        organizerLogoUrl: 'https://shorturl.at/IXOmx',
+        imageUrl: 'https://shorturl.at/IXOmx'
+      }">
+      </app-event-card>
+    </div>
+  </section>
+
+
+  <!-- SEKCIJA: Prijavljeni događaji -->
+  <section>
+    <h2 class="section-title" style="margin-top:0; padding-top:0; padding-bottom: 5px;">Prijavljeni događaji</h2>
+    <div class="my-events">
+      <!--
+        KORAK 8c: ngFor petlja sa <app-event-card>.
+        (cancelEvent) je primjer kako ćeš dodati Output kad zatreba.
+        Za sada dugme "Otkaži prijavu" možeš dodati direktno ovdje ili kroz @Output() u komponenti.
+      -->
+      <app-event-card
+        *ngFor="let myEvent of myEvents"
+        [event]="myEvent">
+      </app-event-card>
+    </div>
+  </section>
+
+  <!-- Notifikacija -->
+  <div class="custom-snackbar" *ngIf="showNotification">
+    {{ notificationMessage }}
+  </div>
+
+</div>

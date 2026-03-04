@@ -1,5 +1,7 @@
 import {Injectable} from '@angular/core';
 import { jwtDecode } from "jwt-decode";
+import {HttpClient} from '@angular/common/http';
+import {Router} from '@angular/router';
 
 // Interfejs koji odgovara JWT claimovima
 export interface DecodedToken {
@@ -20,6 +22,10 @@ export interface LoginResponse {
 @Injectable({ providedIn: 'root' })
 export class MyAuthService {
 
+  constructor(private router: Router) {
+
+  }
+
   // ============ STORAGE ============
 
   /** Sprema login podatke u localStorage */
@@ -30,6 +36,7 @@ export class MyAuthService {
   /** Briše login podatke */
   logout(): void {
     localStorage.removeItem('user');
+    this.router.navigate(['/landingpage']);
   }
 
   /** Dohvata spremljene login podatke */

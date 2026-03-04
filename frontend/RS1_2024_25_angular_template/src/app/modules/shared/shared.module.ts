@@ -8,11 +8,16 @@ import { ConfirmDialogComponent } from './confirm-dialog/confirm-dialog.componen
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 
+import { EventCardComponent } from './event-card/event-card.component';
+import { TaskCardComponent } from './task-card/task-card.component';
+
 
 @NgModule({
   declarations: [
     UnauthorizedComponent,
-    ConfirmDialogComponent, // Dodajemo UnauthorizedComponent u deklaracije
+    ConfirmDialogComponent,
+    EventCardComponent,
+    TaskCardComponent,
   ],
   imports: [
     CommonModule,
@@ -23,11 +28,13 @@ import { MatButtonModule } from '@angular/material/button';
     MatButtonModule
   ],
   exports: [
-    UnauthorizedComponent, // Omogućavamo ponovno korištenje UnauthorizedComponent
+    UnauthorizedComponent,
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
-    ConfirmDialogComponent
+    ConfirmDialogComponent,
+    EventCardComponent,
+    TaskCardComponent,
   ]
 })
 export class SharedModule {

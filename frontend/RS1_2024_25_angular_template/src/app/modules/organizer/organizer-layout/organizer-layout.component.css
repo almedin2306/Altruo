@@ -1,0 +1,136 @@
+﻿.full-height-layout-container {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.custom-sidebar {
+  width: 220px;
+  background-color: #f97828;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.logo-sidebar {
+  padding: 20px;
+  padding-top: 10px;
+  text-align: left;
+  padding-left: 25px;
+  font-size: 35px;
+  font-weight: bold;
+  font-family: 'Audiowide', cursive;
+}
+
+.main-nav-list {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 0;
+  padding-left: 25px;
+  padding-right: 25px;
+  margin: 0;
+  margin-top: 100px;
+  list-style: none;
+  gap: 10px;
+}
+
+.nav-item {
+  color: white;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 15px;
+  transition: background-color 0.2s ease-in-out, border-radius 0.2s ease-in-out;
+  border-radius: 0;
+}
+
+.nav-item:hover {
+  background-color: rgba(255, 255, 255, 0.15);
+  border-radius: 20px;
+}
+
+.nav-item.active-link {
+  background-color: rgba(255, 255, 255, 0.25);
+  font-weight: 575;
+  border-radius: 20px;
+}
+
+.nav-item-content {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border-radius: 0;
+  background-color: transparent !important;
+}
+
+.nav-item-content mat-icon {
+  margin-right: 12px;
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  transform: translateY(2px);
+}
+
+.nav-item-content span {
+  flex-grow: 1;
+  transform: translateY(3px);
+}
+
+.bottom-nav-list {
+  padding-bottom: 16px;
+  margin: 0;
+  list-style: none;
+  padding-left: 25px;
+  padding-right: 25px;
+}
+
+.main-content-wrapper {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  height: 64px;
+  background-color: #f97828;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  border-bottom: 1px solid #f97828;
+}
+
+.topbar-right-section {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.topbar-right-section button {
+  color: white;
+}
+
+.profile-pic {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid white;
+}
+
+.main-content-area {
+  padding: 20px;
+  background-color: #fef1df;
+  flex-grow: 1;
+  overflow-y: auto;
+  box-sizing: border-box;
+}

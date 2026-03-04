@@ -1,13 +1,9 @@
-
-import {Component, OnInit, ViewChild} from '@angular/core';
-
+import { Component, OnInit, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { MatTableDataSource } from '@angular/material/table';
-import {OrganizerList, OrganizerPagedResult, OrganizersService} from '../../../endpoints/organizer/organizers.service';
-import {ConfirmDialogComponent} from '../../shared/confirm-dialog/confirm-dialog.component';
-import {MatDialog} from '@angular/material/dialog';
-import {MatPaginator, PageEvent} from '@angular/material/paginator';
-
-
+import { OrganizerList, OrganizerPagedResult, OrganizersService } from '../../../endpoints/organizer/organizers.service';
+import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
+import { MatDialog } from '@angular/material/dialog';
+import { MatPaginator, PageEvent } from '@angular/material/paginator';
 
 @Component({
   selector: 'app-all-organizers',
@@ -39,12 +35,12 @@ export class OrganizersComponent implements OnInit {
   // Filters
   statusFilter: string = '';
   cityFilter: string = '';
-
   searchTerm: string = '';
 
   constructor(
     private organizersService: OrganizersService,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -57,12 +53,13 @@ export class OrganizersComponent implements OnInit {
       this.pageSize,
       this.statusFilter,
       this.cityFilter,
-      this.searchTerm // pass live search term
+      this.searchTerm
     ).subscribe({
       next: (result) => {
         result.data.forEach(item => (item as any).editing = false);
         this.dataSource.data = result.data;
         this.totalCount = result.totalCount;
+        this.cdr.detectChanges();
       },
       error: err => console.error(err)
     });
@@ -80,7 +77,6 @@ export class OrganizersComponent implements OnInit {
   }
 
   onSearchChange() {
-    // optional: set currentPage = 1 if you want to start from the first page
     this.currentPage = 1;
     this.loadOrganizers();
   }
@@ -104,6 +100,7 @@ export class OrganizersComponent implements OnInit {
     this.organizersService.updateOrganizer(element.id, updateData).subscribe({
       next: () => {
         element.editing = false;
+        this.cdr.detectChanges();
       },
       error: err => console.error(err)
     });

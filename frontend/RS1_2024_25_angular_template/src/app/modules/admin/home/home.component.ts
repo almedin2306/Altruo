@@ -1,15 +1,14 @@
-import { Component, OnInit, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSelectModule } from '@angular/material/select';
 import { FormsModule } from '@angular/forms';
-import { HttpClientModule } from '@angular/common/http'; // Import HttpClientModule
 
 import { Chart, registerables } from 'chart.js';
 import { DashboardService } from '../../../_services/dashboard.service';
-import { ActiveOrganizer, DashboardCounts } from '../../../_dto/DashboardModels'; // Import models
+import { ActiveOrganizer, DashboardCounts } from '../../../_dto/DashboardModels';
 
 Chart.register(...registerables);
 
@@ -22,8 +21,10 @@ Chart.register(...registerables);
     MatIconModule,
     MatButtonModule,
     MatSelectModule,
-    FormsModule,
-    HttpClientModule // Add HttpClientModule
+    FormsModule
+    // NOTE: HttpClientModule was REMOVED — it was creating a separate HttpClient
+    // that bypassed the JWT auth interceptor, causing 401 errors on load.
+    // The root-level provideHttpClient() in AppModule handles it.
   ],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css']
@@ -32,14 +33,12 @@ export class HomeComponent implements OnInit, AfterViewInit {
   @ViewChild('activityChart') private chartRef!: ElementRef;
   public activityChart: Chart | undefined;
 
-  // Data for cards, initialized with defaults
   dashboardData: DashboardCounts = {
     organizations: 0,
     volunteers: 0,
     events: 0
   };
 
-  // Data for activity graph
   chartTypeOptions = [
     { value: 'volunteers', viewValue: 'Volunteers' },
     { value: 'organizations', viewValue: 'Organizations' },
@@ -47,10 +46,12 @@ export class HomeComponent implements OnInit, AfterViewInit {
   ];
   selectedChartType: 'volunteers' | 'organizations' | 'events' = 'volunteers';
 
-  // Data for most active organizations
   activeOrganizations: ActiveOrganizer[] = [];
 
-  constructor(private dashboardService: DashboardService) { }
+  constructor(
+    private dashboardService: DashboardService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.loadDashboardData();
@@ -61,26 +62,37 @@ export class HomeComponent implements OnInit, AfterViewInit {
   }
 
   loadDashboardData(): void {
-    this.dashboardService.getDashboardCounts().subscribe(data => {
-      this.dashboardData = data;
+    this.dashboardService.getDashboardCounts().subscribe({
+      next: (data) => {
+        this.dashboardData = data;
+        this.cdr.detectChanges();
+      },
+      error: (err) => console.error('Dashboard counts error:', err)
     });
 
-    this.dashboardService.getActiveOrganizations().subscribe(data => {
-      this.activeOrganizations = data;
+    this.dashboardService.getActiveOrganizations().subscribe({
+      next: (data) => {
+        this.activeOrganizations = data;
+        this.cdr.detectChanges();
+      },
+      error: (err) => console.error('Active orgs error:', err)
     });
 
-    // Initial chart load
     this.fetchChartData();
   }
 
   fetchChartData(): void {
-    this.dashboardService.getChartData(this.selectedChartType).subscribe(chartData => {
-      if (this.activityChart) {
-        this.activityChart.data.labels = chartData.labels;
-        this.activityChart.data.datasets[0].data = chartData.data;
-        this.activityChart.data.datasets[0].label = `Number of (${this.selectedChartType})`;
-        this.activityChart.update();
-      }
+    this.dashboardService.getChartData(this.selectedChartType).subscribe({
+      next: (chartData) => {
+        if (this.activityChart) {
+          this.activityChart.data.labels = chartData.labels;
+          this.activityChart.data.datasets[0].data = chartData.data;
+          this.activityChart.data.datasets[0].label = `Number of (${this.selectedChartType})`;
+          this.activityChart.update();
+        }
+        this.cdr.detectChanges();
+      },
+      error: (err) => console.error('Chart data error:', err)
     });
   }
 
@@ -93,10 +105,10 @@ export class HomeComponent implements OnInit, AfterViewInit {
     this.activityChart = new Chart(ctx, {
       type: 'line',
       data: {
-        labels: [], // Initially empty, will be filled by fetchChartData
+        labels: [],
         datasets: [{
           label: 'Loading...',
-          data: [], // Initially empty
+          data: [],
           borderColor: '#f97828',
           backgroundColor: 'rgba(249, 120, 40, 0.2)',
           tension: 0.4,

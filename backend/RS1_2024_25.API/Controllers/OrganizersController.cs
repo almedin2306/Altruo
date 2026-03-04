@@ -38,14 +38,15 @@ namespace RS1_2024_25.API.Controllers
                 query = query.Where(o => o.Status == status);
 
             if (!string.IsNullOrEmpty(city))
-                query = query.Where(o => o.City == city);
+                query = query.Where(o => o.City.ToLower().Contains(city.ToLower()));
 
             if (!string.IsNullOrEmpty(search))
             {
                 var lowerSearch = search.ToLower();
+                var noSpaceSearch = lowerSearch.Replace(" ", "");
                 query = query.Where(o =>
                     o.OrganizerName.ToLower().Contains(lowerSearch)
-                    || o.PhoneNumber.ToLower().Contains(lowerSearch)
+                    || o.PhoneNumber.ToLower().Replace(" ", "").Contains(noSpaceSearch)
                 );
             }
 

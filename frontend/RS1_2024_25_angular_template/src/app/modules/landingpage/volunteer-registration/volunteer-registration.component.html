@@ -1,197 +1,345 @@
+<nav class="navbar">
+  <div class="logo" routerLink="/landingpage" style="cursor: pointer;">ALTRUO</div>
+</nav>
 
-  <nav class="navbar">
-    <div class="logo" routerLink="/landingpage" style="cursor: pointer;">ALTRUO</div>
-   <!-- <button class="btn" routerLink="/landingpage/login">{{ 'login' | translate }}</button>-->
-  </nav>
-  <div class="form-container">
+<div class="form-container">
   <div class="form-wrapper">
-    <!--<button mat-raised-button (click)="isLinear = !isLinear" id="toggle-linear">
-      {{!isLinear ? 'Enable linear mode' : 'Disable linear mode'}}
-    </button>-->
-    <h3> Volunteer registration</h3>
+    <h3>Volunteer registration</h3>
+
     <mat-stepper [linear]="isLinear" #stepper>
+
+      <!-- ═══════════════════════════════════════════════════════════
+           KORAK 1: Lični podaci
+      ════════════════════════════════════════════════════════════ -->
       <mat-step [stepControl]="firstFormGroup">
-        <form class="registerForm" [formGroup]="firstFormGroup" >
+        <form class="registerForm" [formGroup]="firstFormGroup">
           <ng-template matStepLabel>About you</ng-template>
+
           <div class="formRow">
             <mat-form-field>
               <mat-label>First Name</mat-label>
-              <input matInput placeholder="First name" formControlName="firstName" required>
+              <input matInput formControlName="firstName" required>
               <mat-error *ngIf="firstFormGroup.get('firstName')?.hasError('required')">
                 First name is required.
               </mat-error>
-
             </mat-form-field>
 
             <mat-form-field>
               <mat-label>Last Name</mat-label>
-              <input matInput placeholder="Last name" formControlName="lastName" required>
+              <input matInput formControlName="lastName" required>
               <mat-error *ngIf="firstFormGroup.get('lastName')?.hasError('required')">
                 Last name is required.
               </mat-error>
-
             </mat-form-field>
           </div>
 
           <div class="formRow">
             <mat-form-field>
               <mat-label>Country</mat-label>
-              <input matInput placeholder="Country" formControlName="country" required>
+              <input matInput formControlName="country" required>
               <mat-error *ngIf="firstFormGroup.get('country')?.hasError('required')">
                 Country is required.
               </mat-error>
-
             </mat-form-field>
 
             <mat-form-field>
               <mat-label>City</mat-label>
-              <input matInput placeholder="City" formControlName="city" required>
+              <input matInput formControlName="city" required>
               <mat-error *ngIf="firstFormGroup.get('city')?.hasError('required')">
                 City is required.
               </mat-error>
-
             </mat-form-field>
           </div>
 
           <div class="formRow">
             <mat-form-field>
               <mat-label>Date of Birth</mat-label>
-
-                <input matInput [matDatepicker]="picker" formControlName="dateOfBirth"
-                required
-                placeholder="DD/MM/YYYY"
-                >
-                <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
-                <mat-datepicker #picker></mat-datepicker>
-
+              <input matInput [matDatepicker]="picker" formControlName="dateOfBirth"
+                     required placeholder="DD/MM/YYYY">
+              <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+              <mat-datepicker #picker></mat-datepicker>
               <mat-error *ngIf="firstFormGroup.get('dateOfBirth')?.hasError('required')">
                 Date of birth is required.
               </mat-error>
-
             </mat-form-field>
 
             <mat-form-field>
               <mat-label>Gender</mat-label>
-              <mat-select formControlName="gender" required >
-
-                  <mat-option *ngFor="let g of genders" [value]="g.value">{{g.viewValue}}</mat-option>
-
+              <mat-select formControlName="gender" required>
+                <mat-option *ngFor="let g of genders" [value]="g.value">{{ g.viewValue }}</mat-option>
               </mat-select>
               <mat-error *ngIf="firstFormGroup.get('gender')?.hasError('required')">
                 Gender is required.
               </mat-error>
-
             </mat-form-field>
           </div>
 
           <mat-form-field>
             <mat-label>Phone Number</mat-label>
-            <input matInput placeholder="Phone number" formControlName="phoneNumber" required>
+            <input matInput formControlName="phoneNumber" required>
             <mat-error *ngIf="firstFormGroup.get('phoneNumber')?.hasError('required')">
               Phone number is required.
             </mat-error>
-
           </mat-form-field>
-
 
           <div class="button-row">
             <button mat-button matStepperNext>Next</button>
           </div>
         </form>
       </mat-step>
+
+
+      <!-- ═══════════════════════════════════════════════════════════
+           KORAK 2: Account podaci
+      ════════════════════════════════════════════════════════════ -->
       <mat-step [stepControl]="secondFormGroup" label="Your Account">
         <form [formGroup]="secondFormGroup">
+
           <mat-form-field>
             <mat-label>Email</mat-label>
-            <input matInput formControlName="email" placeholder="example@domain.com"
-                   required>
+            <input matInput formControlName="email" placeholder="example@domain.com" required>
             <mat-error *ngIf="secondFormGroup.get('email')?.hasError('required')">
               Email is required.
+            </mat-error>
+            <mat-error *ngIf="secondFormGroup.get('email')?.hasError('email')">
+              Please enter a valid email.
             </mat-error>
           </mat-form-field>
 
           <mat-form-field>
             <mat-label>Password</mat-label>
-            <input matInput formControlName="password" placeholder="Password"
-                   type="password"
-                   (input)="checkPasswordStrength()"
-                   required>
+            <input matInput formControlName="password" type="password"
+                   (input)="checkPasswordStrength()" required>
             <mat-error *ngIf="secondFormGroup.get('password')?.hasError('required')">
-             Password is required.
+              Password is required.
             </mat-error>
             <mat-error *ngIf="secondFormGroup.get('password')?.hasError('notStrong')">
               Password must be strong.
             </mat-error>
           </mat-form-field>
 
-
           <div class="password-strength-status" [ngClass]="passwordStrength" *ngIf="passwordStrengthText">
             {{ passwordStrengthText }}
           </div>
-
-          <!-- Strength Bar -->
           <div class="password-strength-bar">
-            <div
-              class="strength-bar"
-              [ngClass]="passwordStrength"
-
-            ></div>
+            <div class="strength-bar" [ngClass]="passwordStrength"></div>
           </div>
-
 
           <div class="password-conditions">
-            <p [class]="getConditionClass(hasLowerCase)">
-              Must contain at least one lowercase letter
-            </p>
-            <p [class]="getConditionClass(hasUpperCase)">
-              Must contain at least one uppercase letter
-            </p>
-            <p [class]="getConditionClass(hasNumber)">
-              Must contain at least one number
-            </p>
-            <p [class]="getConditionClass(hasSpecialChar)">
-              Must contain at least one special character ($, !, %, *, ?, &)
-            </p>
-            <p [class]="getConditionClass(isMinLength)">
-              Must be at least 8 characters long
-            </p>
+            <p [class]="getConditionClass(hasLowerCase)">Must contain at least one lowercase letter</p>
+            <p [class]="getConditionClass(hasUpperCase)">Must contain at least one uppercase letter</p>
+            <p [class]="getConditionClass(hasNumber)">Must contain at least one number</p>
+            <p [class]="getConditionClass(hasSpecialChar)">Must contain at least one special character ($, !, %, *, ?, &)</p>
+            <p [class]="getConditionClass(isMinLength)">Must be at least 8 characters long</p>
           </div>
-
 
           <mat-form-field>
             <mat-label>Confirm Password</mat-label>
-            <input matInput formControlName="confirmPassword" placeholder="Confirm password"
-                   type="password"
-                   required>
+            <input matInput formControlName="confirmPassword" type="password" required>
             <mat-error *ngIf="secondFormGroup.get('confirmPassword')?.hasError('required')">
               Confirm password is required.
             </mat-error>
-
           </mat-form-field>
 
-          <div *ngIf="secondFormGroup.hasError('passwordsMismatch') ">
+          <div *ngIf="secondFormGroup.hasError('passwordsMismatch')">
             <p style="color: red;">Passwords do not match.</p>
           </div>
 
           <div class="secondFormGroupButtonWrapper">
             <button mat-button matStepperPrevious>Back</button>
-            <button mat-button
-                    matStepperNext
-                    >Next</button>
+            <button mat-button matStepperNext>Next</button>
           </div>
         </form>
       </mat-step>
+
+
+      <!-- ═══════════════════════════════════════════════════════════
+           KORAK 3: Profilna slika — upload, preview, crop
+           Korak je opcionalan (nema stepControl) — korisnik može preskočiti
+      ════════════════════════════════════════════════════════════ -->
       <mat-step>
-        <ng-template matStepLabel>Profile Picture & Done</ng-template>
-        <p>You are now done.</p>
-        <p>{{secondFormGroup.get('email')?.value}}</p>
-        <div class="secondFormGroupButtonWrapper">
-          <button mat-button matStepperPrevious>Back</button>
-          <button mat-button type="submit" (click)="submit()" >Finish</button>
+        <ng-template matStepLabel>Profile Picture</ng-template>
+
+        <div class="step-content" style="padding-top: 16px;">
+
+          <!-- ── State: Nije odabrana slika ── -->
+          <div *ngIf="!imageSelected" class="upload-area" (click)="fileInput.click()">
+            <mat-icon class="upload-icon">add_a_photo</mat-icon>
+            <p class="upload-title">Odaberite profilnu sliku</p>
+            <p class="upload-hint">Kliknite ovdje ili povucite sliku (JPG, PNG, WEBP)</p>
+            <p class="upload-optional">(Opcionalno — možete preskočiti ovaj korak)</p>
+          </div>
+
+          <!-- Skriveni file input — triggera se klikom na upload-area ili dugme -->
+          <input #fileInput type="file" accept="image/*"
+                 style="display: none"
+                 (change)="onFileSelected($event)">
+
+          <!-- ── State: Slika odabrana, prikazuje se cropper ── -->
+          <div *ngIf="imageSelected && !cropConfirmed">
+
+            <p class="crop-instructions">
+              Podesite okvir da istaknete željeni dio slike, zatim kliknite <strong>Potvrdi</strong>.
+            </p>
+
+            <!-- ngx-image-cropper komponenta -->
+            <image-cropper
+              [imageChangedEvent]="imageChangedEvent"
+              [maintainAspectRatio]="false"
+              [resizeToWidth]="400"
+              [resizeToHeight]="400"
+              format="jpeg"
+              [roundCropper]="false"
+              backgroundColor="#ffffff"
+              (imageCropped)="onImageCropped($event)"
+              (imageLoaded)="onImageLoaded($event)"
+              (cropperReady)="onCropperReady()"
+              (loadImageFailed)="onLoadImageFailed()">
+            </image-cropper>
+
+            <!-- Loading state dok se cropper inicijalizuje -->
+            <div *ngIf="!cropperReady" class="cropper-loading">
+              Učitavanje...
+            </div>
+
+            <div class="crop-actions" *ngIf="cropperReady">
+              <button mat-stroked-button color="warn" (click)="resetImage()">
+                <mat-icon>close</mat-icon> Odaberi drugu sliku
+              </button>
+              <button mat-raised-button color="primary"
+                      (click)="confirmCrop()"
+                      [disabled]="!croppedImageBase64">
+                <mat-icon>check</mat-icon> Potvrdi crop
+              </button>
+            </div>
+          </div>
+
+          <!-- ── State: Crop potvrđen, prikazuje se preview ── -->
+          <div *ngIf="cropConfirmed" class="crop-confirmed">
+            <div class="confirmed-preview-wrapper">
+              <img [src]="croppedImageDataUrl" alt="Profilna slika" class="confirmed-preview">
+              <div class="confirmed-badge">
+                <mat-icon>check_circle</mat-icon>
+                Slika odabrana
+              </div>
+            </div>
+            <button mat-stroked-button (click)="resetImage()" style="margin-top: 12px;">
+              <mat-icon>edit</mat-icon> Promijeni sliku
+            </button>
+          </div>
+
         </div>
 
-        <!-- (click)="stepper.reset()"-->
+        <div class="secondFormGroupButtonWrapper" style="margin-top: 24px;">
+          <button mat-button matStepperPrevious>Back</button>
+          <button mat-button matStepperNext>
+            {{ cropConfirmed ? 'Next' : 'Skip' }}
+          </button>
+        </div>
       </mat-step>
+
+
+      <!-- ═══════════════════════════════════════════════════════════
+           KORAK 4: Overview — pregled svih unesenih podataka
+      ════════════════════════════════════════════════════════════ -->
+      <mat-step>
+        <ng-template matStepLabel>Confirm & Create</ng-template>
+
+        <div class="overview-container">
+
+          <!-- ── Profilna slika ── -->
+          <div class="overview-avatar-section">
+            <img *ngIf="croppedImageDataUrl"
+                 [src]="croppedImageDataUrl"
+                 alt="Profilna slika"
+                 class="overview-avatar">
+            <div *ngIf="!croppedImageDataUrl" class="overview-avatar-placeholder">
+              <mat-icon>person</mat-icon>
+            </div>
+            <p class="overview-name">
+              {{ firstFormGroup.value.firstName }} {{ firstFormGroup.value.lastName }}
+            </p>
+          </div>
+
+          <!-- ── Podaci o korisniku ── -->
+          <div class="overview-grid">
+
+            <div class="overview-section">
+              <h4 class="overview-section-title">Lični podaci</h4>
+
+              <div class="overview-row">
+                <span class="overview-label">Ime i prezime</span>
+                <span class="overview-value">
+                  {{ firstFormGroup.value.firstName }} {{ firstFormGroup.value.lastName }}
+                </span>
+              </div>
+
+              <div class="overview-row">
+                <span class="overview-label">Datum rođenja</span>
+                <span class="overview-value">{{ formattedDateOfBirth }}</span>
+              </div>
+
+              <div class="overview-row">
+                <span class="overview-label">Spol</span>
+                <span class="overview-value">{{ firstFormGroup.value.gender }}</span>
+              </div>
+
+              <div class="overview-row">
+                <span class="overview-label">Telefon</span>
+                <span class="overview-value">{{ firstFormGroup.value.phoneNumber }}</span>
+              </div>
+            </div>
+
+            <div class="overview-section">
+              <h4 class="overview-section-title">Lokacija & Račun</h4>
+
+              <div class="overview-row">
+                <span class="overview-label">Država</span>
+                <span class="overview-value">{{ firstFormGroup.value.country }}</span>
+              </div>
+
+              <div class="overview-row">
+                <span class="overview-label">Grad</span>
+                <span class="overview-value">{{ firstFormGroup.value.city }}</span>
+              </div>
+
+              <div class="overview-row">
+                <span class="overview-label">Email</span>
+                <span class="overview-value">{{ secondFormGroup.value.email }}</span>
+              </div>
+
+              <div class="overview-row">
+                <span class="overview-label">Profilna slika</span>
+                <span class="overview-value overview-value--success" *ngIf="cropConfirmed">
+                  <mat-icon style="font-size:16px; vertical-align:middle;">check_circle</mat-icon>
+                  Odabrana
+                </span>
+                <span class="overview-value overview-value--muted" *ngIf="!cropConfirmed">
+                  Nije odabrana
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── Napomena ── -->
+          <p class="overview-note">
+            Pregledajte podatke. Klikom na <strong>Kreiraj račun</strong> vaš račun će biti registrovan
+            i bit ćete preusmjereni na stranicu za prijavu.
+          </p>
+
+          <div class="secondFormGroupButtonWrapper">
+            <button mat-button matStepperPrevious>Back</button>
+            <button mat-raised-button color="primary"
+                    (click)="submit()"
+                    [disabled]="isSubmitting || firstFormGroup.invalid || secondFormGroup.invalid">
+              <mat-icon>how_to_reg</mat-icon>
+              {{ isSubmitting ? 'Kreiranje...' : 'Kreiraj račun' }}
+            </button>
+          </div>
+
+        </div>
+      </mat-step>
+
     </mat-stepper>
   </div>
 </div>

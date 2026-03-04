@@ -1,3 +1,5 @@
+/* ─── Osnova (nepromijenjeno) ─────────────────────────────────────────────── */
+
 body {
   margin: 0;
   font-family: 'Arial', sans-serif;
@@ -20,17 +22,6 @@ body {
   font-family: 'Arial Black', sans-serif;
 }
 
-.btn {
-  background-color: white;
-  border: none;
-  color: #FF6F00;
-  padding: 10px 20px;
-  cursor: pointer;
-  font-size: 16px;
-  border-radius: 5px;
-  text-decoration: none;
-}
-
 .form-container {
   display: flex;
   flex-direction: column;
@@ -46,7 +37,7 @@ body {
   border-radius: 10px;
   padding: 20px;
   width: 100%;
-  max-width: 600px;
+  max-width: 620px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }
 
@@ -55,117 +46,303 @@ mat-form-field {
   margin-bottom: 20px;
 }
 
-#toggle-linear {
-  margin-bottom: 20px;
-}
-
-@media (max-width: 768px) {
-  .navbar {
-    flex-direction: column;
-    text-align: center;
-  }
-
-  .form-wrapper {
-    padding: 15px;
-    max-width: 90%;
-  }
-}
-
-@media (max-width: 480px) {
-  .btn {
-    width: 100%;
-    padding: 10px;
-    margin-top: 10px;
-  }
-
-  .logo {
-    font-size: 20px;
-  }
-}
-
-.formRow{
+.formRow {
   display: flex;
   flex-direction: row;
   justify-content: space-between;
-  gap:20px;
+  gap: 20px;
 }
-
 
 .button-row {
   display: flex;
-  justify-content: flex-end; /* Poravnava sadržaj udesno */
-  margin-top: 20px; /* Dodaje razmak od polja iznad */
+  justify-content: flex-end;
+  margin-top: 20px;
 }
 
-.registerForm
-{
-  padding-top:20px;
+.registerForm {
+  padding-top: 20px;
 }
 
-.secondFormGroupButtonWrapper
-{
+.secondFormGroupButtonWrapper {
   display: flex;
   flex-direction: row;
   justify-content: space-between;
+}
 
+/* Password strength */
+.strength-bar { height: 10px; flex: 1; background-color: lightgray; }
+.strength-bar.weak   { background-color: red; }
+.strength-bar.medium { background-color: orange; }
+.strength-bar.strong { background-color: green; }
+
+.password-conditions { margin-bottom: 20px; }
+.password-conditions p { margin: 0; font-size: 14px; color: lightgray; }
+.password-conditions p.fulfilled   { color: green; font-weight: bold; }
+.password-conditions p.unfulfilled { color: lightgray; }
+
+.password-strength-status { font-size: 16px; font-weight: bold; margin-bottom: 5px; text-align: center; }
+.password-strength-status.weak   { color: red; }
+.password-strength-status.medium { color: orange; }
+.password-strength-status.strong { color: green; }
+
+
+/* ─── Step 3: Upload zona ────────────────────────────────────────────────── */
+
+.upload-area {
+  border: 2px dashed #FF6F00;
+  border-radius: 12px;
+  padding: 40px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  background-color: #fff9f5;
+}
+
+.upload-area:hover {
+  background-color: #fff0e6;
+}
+
+.upload-icon {
+  font-size: 48px;
+  width: 48px;
+  height: 48px;
+  color: #FF6F00;
+  margin-bottom: 12px;
+}
+
+.upload-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 6px;
+}
+
+.upload-hint {
+  font-size: 13px;
+  color: #888;
+  margin: 0 0 6px;
+}
+
+.upload-optional {
+  font-size: 12px;
+  color: #aaa;
+  margin: 0;
+  font-style: italic;
 }
 
 
+/* ─── Step 3: Crop zona ──────────────────────────────────────────────────── */
 
-.strength-bar {
-  height: 10px;
-  flex: 1;
-  background-color: lightgray;
+.crop-instructions {
+  font-size: 14px;
+  color: #555;
+  margin: 12px 0;
+  text-align: center;
 }
 
-.strength-bar.weak {
-  background-color: red;
+image-cropper {
+  max-height: 320px;
+  border-radius: 8px;
+  overflow: hidden;
 }
 
-.strength-bar.medium {
-  background-color: orange;
+.cropper-loading {
+  text-align: center;
+  color: #888;
+  padding: 20px;
+  font-size: 14px;
 }
 
-.strength-bar.strong {
-  background-color: green;
+.crop-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+  gap: 12px;
 }
 
-.password-conditions{
+.crop-actions button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+
+/* ─── Step 3: Potvrđen crop ──────────────────────────────────────────────── */
+
+.crop-confirmed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 0;
+}
+
+.confirmed-preview-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.confirmed-preview {
+  width: 140px;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid #4caf50;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.confirmed-badge {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: center;
+  color: #4caf50;
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+.confirmed-badge mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+
+/* ─── Step 4: Overview ───────────────────────────────────────────────────── */
+
+.overview-container {
+  padding: 8px 0;
+}
+
+.overview-avatar-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 28px;
+  margin-top: 8px;
+}
+
+.overview-avatar {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #FF6F00;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.overview-avatar-placeholder {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background-color: #f0ece6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed #ccc;
+}
+
+.overview-avatar-placeholder mat-icon {
+  font-size: 48px;
+  width: 48px;
+  height: 48px;
+  color: #bbb;
+}
+
+.overview-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: #333;
+  margin: 10px 0 0;
+}
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
   margin-bottom: 20px;
 }
 
-.password-conditions p {
-  margin: 0;
+.overview-section {
+  background-color: #fafafa;
+  border-radius: 8px;
+  padding: 16px;
+  border: 1px solid #eee;
+}
+
+.overview-section-title {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #FF6F00;
+  letter-spacing: 0.5px;
+  margin: 0 0 12px;
+}
+
+.overview-row {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 10px;
+}
+
+.overview-row:last-child {
+  margin-bottom: 0;
+}
+
+.overview-label {
+  font-size: 11px;
+  color: #999;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 2px;
+}
+
+.overview-value {
   font-size: 14px;
-  color: lightgray; /* Po defaultu je svetla boja */
+  color: #333;
+  font-weight: 500;
+  word-break: break-word;
 }
 
-.password-conditions p.fulfilled {
-  color: green; /* Kada je ispunjeno */
-  font-weight: bold;
+.overview-value--success {
+  color: #4caf50;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
-.password-conditions p.unfulfilled {
-  color: lightgray; /* Kada nije ispunjeno */
+.overview-value--muted {
+  color: #aaa;
+  font-style: italic;
 }
-.password-strength-status {
-  font-size: 16px;
-  font-weight: bold;
-  margin-bottom: 5px;
+
+.overview-note {
+  font-size: 13px;
+  color: #777;
   text-align: center;
-  color: lightgray; /* Po defaultu */
-  transition: color 0.3s ease;
+  background-color: #f5f5f5;
+  border-radius: 6px;
+  padding: 12px;
+  margin-bottom: 20px;
+  line-height: 1.5;
 }
 
-.password-strength-status.weak {
-  color: red;
-}
 
-.password-strength-status.medium {
-  color: orange;
-}
+/* ─── Responsive ─────────────────────────────────────────────────────────── */
 
-.password-strength-status.strong {
-  color: green;
-}
+@media (max-width: 600px) {
+  .overview-grid {
+    grid-template-columns: 1fr;
+  }
 
+  .formRow {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .form-wrapper {
+    max-width: 95%;
+  }
+}

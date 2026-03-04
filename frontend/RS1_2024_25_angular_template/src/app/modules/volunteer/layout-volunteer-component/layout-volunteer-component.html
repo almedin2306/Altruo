@@ -4,7 +4,8 @@
 
     <nav class="main-nav-list">
       <a class="nav-item" routerLink="/volunteer/home" [class.active-link]="isLinkActive('/volunteer/home')">
-        <div class="nav-item-content"> <mat-icon>home</mat-icon>
+        <div class="nav-item-content">
+          <mat-icon>home</mat-icon>
           <span>Početna</span>
         </div>
       </a>
@@ -45,7 +46,17 @@
         <button mat-icon-button aria-label="Notifications">
           <mat-icon>notifications</mat-icon>
         </button>
-        <img src="https://t4.ftcdn.net/jpg/03/64/21/11/360_F_364211147_1qgLVxv1Tcq0Ohz3FawUfrtONzz8nq3e.jpg" class="profile-pic" alt="Profile" (click)="toggleProfileMenu()">
+
+        <!--
+          IZMJENA: async pipe pretplaćuje se na BehaviorSubject i automatski
+          re-renderuje <img> čim getMe() HTTP poziv vrati odgovor.
+          Nema više race conditiona — default avatar se prikaže odmah,
+          a čim backend odgovori, async pipe zamijeni sa stvarnom slikom.
+        -->
+        <img [src]="profilePicUrl$ | async"
+             class="profile-pic"
+             alt="Profile"
+             (click)="toggleProfileMenu()">
       </div>
     </header>
 
@@ -69,7 +80,6 @@
         <h2>Prijavi problem</h2>
         <p>Pomozite nam da poboljšamo platformu.</p>
         <form (ngSubmit)="submitReport()">
-          <!-- Vrsta problema dropdown -->
           <mat-form-field appearance="outline">
             <mat-label>Vrsta problema</mat-label>
             <mat-select [ngModel]="selectedReportType" (ngModelChange)="selectedReportType = $event" name="reportType">
@@ -84,24 +94,23 @@
 
           <mat-form-field appearance="outline">
             <mat-label>Opis</mat-label>
-            <textarea matInput [ngModel]="reportDescription" (ngModelChange)="reportDescription = $event" name="reportDescription" rows="5" required></textarea>
+            <textarea matInput [ngModel]="reportDescription" (ngModelChange)="reportDescription = $event"
+                      name="reportDescription" rows="5" required></textarea>
           </mat-form-field>
 
-          <!-- Small note under Opis -->
           <p style="font-size: 13px; color: #666; margin-top: -10px; margin-bottom: 15px;">
             Daljnja komunikacija će se odvijati putem emaila koji ste koristili za registraciju.
           </p>
 
-          <!-- Submit button with custom color -->
           <button mat-raised-button type="submit"
                   style="background-color:#f97828; color:white; width: 100px; margin-left:400px;">
             Pošalji
           </button>
-
         </form>
       </div>
     </div>
   </div>
+
   <div class="custom-snackbar" *ngIf="showNotification">
     {{ notificationMessage }}
   </div>

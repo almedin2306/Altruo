@@ -13,8 +13,9 @@ import { AccountService } from '../../../_services/account.service';
 })
 export class SettingsComponent implements OnInit {
 
-  selectedTabIndex = 0;
-  isLoading = false;
+  isLoading  = true;
+  isSaving   = false;
+  isEditing  = false;
 
   // ── Profil podaci ────────────────────────────────────────
   userProfile = {
@@ -28,8 +29,10 @@ export class SettingsComponent implements OnInit {
     city:        '',
   };
 
-  validationErrors: { [key: string]: string } = {};
+  // Snapshot za cancel
+  private profileSnapshot = { ...this.userProfile };
 
+  validationErrors: { [key: string]: string } = {};
   genderOptions = ['Male', 'Female', 'Other'];
 
   // ── Profilna slika ───────────────────────────────────────
@@ -44,6 +47,10 @@ export class SettingsComponent implements OnInit {
   croppedImageDataUrl = '';
   croppedImageBase64  = '';
 
+  // ── Brisanje – modal ─────────────────────────────────────
+  showDeleteModal   = false;
+  deleteConfirmText = '';
+
   constructor(
     private snackBar:         MatSnackBar,
     private volunteerService: VolunteerService,
@@ -56,20 +63,23 @@ export class SettingsComponent implements OnInit {
     this.loadProfile();
   }
 
-  // ── Učitavanje profila ───────────────────────────────────
+  // ── Učitavanje ───────────────────────────────────────────
 
   loadProfile(): void {
     this.isLoading = true;
     this.volunteerService.getMyProfile().subscribe({
       next: (data) => {
-        this.userProfile.firstName   = data.firstName;
-        this.userProfile.lastName    = data.lastName;
-        this.userProfile.email       = data.email;
-        this.userProfile.phoneNumber = data.phoneNumber;
-        this.userProfile.city        = data.city;
-        this.userProfile.country     = data.country;
-        this.userProfile.gender      = data.gender;
-        this.userProfile.dateOfBirth = data.dateOfBirth ? new Date(data.dateOfBirth) : null;
+        this.userProfile = {
+          firstName:   data.firstName,
+          lastName:    data.lastName,
+          email:       data.email,
+          phoneNumber: data.phoneNumber,
+          city:        data.city,
+          country:     data.country,
+          gender:      data.gender,
+          dateOfBirth: data.dateOfBirth ? new Date(data.dateOfBirth) : null,
+        };
+        this.profileSnapshot = { ...this.userProfile };
         if (data.profilePicture) {
           this.profilePictureUrl = 'data:image/jpeg;base64,' + data.profilePicture;
         }
@@ -82,6 +92,19 @@ export class SettingsComponent implements OnInit {
         this.cdr.detectChanges();
       }
     });
+  }
+
+  // ── Edit toggle ──────────────────────────────────────────
+
+  toggleEdit(): void {
+    this.isEditing = !this.isEditing;
+    if (!this.isEditing) {
+      // Cancel — vrati snapshot
+      this.userProfile = { ...this.profileSnapshot };
+      this.croppedImageBase64  = '';
+      this.croppedImageDataUrl = '';
+      this.validationErrors    = {};
+    }
   }
 
   // ── Validacija ───────────────────────────────────────────
@@ -118,13 +141,15 @@ export class SettingsComponent implements OnInit {
     return Object.keys(this.validationErrors).length === 0;
   }
 
-  // ── Snimanje profila ─────────────────────────────────────
+  // ── Snimanje ─────────────────────────────────────────────
 
   onSaveProfile(): void {
     if (!this.validateProfile()) {
       this.snackBar.open('Molimo ispravite greške u formi', 'Zatvori', { duration: 3000 });
       return;
     }
+
+    this.isSaving = true;
 
     const dto: UpdateVolunteerRequest = {
       firstName:      this.userProfile.firstName.trim(),
@@ -145,8 +170,12 @@ export class SettingsComponent implements OnInit {
         if (this.croppedImageDataUrl) {
           this.profilePictureUrl = this.croppedImageDataUrl;
         }
+        this.profileSnapshot     = { ...this.userProfile };
         this.croppedImageBase64  = '';
         this.croppedImageDataUrl = '';
+        this.isEditing           = false;
+        this.isSaving            = false;
+        this.cdr.detectChanges();
         this.snackBar.open('Profil uspješno ažuriran!', 'Zatvori', {
           duration: 3000,
           panelClass: ['success-snackbar']
@@ -155,15 +184,13 @@ export class SettingsComponent implements OnInit {
       error: (err) => {
         const msg = typeof err?.error === 'string' ? err.error : 'Greška pri ažuriranju profila';
         this.snackBar.open(msg, 'Zatvori', { duration: 3000, panelClass: ['error-snackbar'] });
+        this.isSaving = false;
+        this.cdr.detectChanges();
       }
     });
   }
 
   // ── Crop profilne slike ──────────────────────────────────
-
-  openFilePicker(fileInput: HTMLInputElement): void {
-    fileInput.click();
-  }
 
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -231,16 +258,26 @@ export class SettingsComponent implements OnInit {
     this.croppedImageDataUrl = '';
   }
 
-  // ── Brisanje profila ─────────────────────────────────────
+  // ── Delete modal ─────────────────────────────────────────
 
-  onDeleteProfile(): void {
-    if (!confirm('Da li ste sigurni da želite obrisati profil? Ova akcija je nepovratna.')) return;
+  openDeleteModal(): void {
+    this.showDeleteModal   = true;
+    this.deleteConfirmText = '';
+  }
+
+  closeDeleteModal(): void {
+    this.showDeleteModal   = false;
+    this.deleteConfirmText = '';
+  }
+
+  confirmDelete(): void {
+    if (this.deleteConfirmText !== 'OBRIŠI') return;
 
     this.volunteerService.deleteProfile().subscribe({
       next: () => {
-        this.accountService.logout();
-        this.router.navigate(['/login']);
         this.snackBar.open('Profil uspješno obrisan', 'Zatvori', { duration: 3000 });
+        this.accountService.logout();
+        this.router.navigate(['/landingpage']);
       },
       error: () => {
         this.snackBar.open('Greška pri brisanju profila', 'Zatvori', {
@@ -249,5 +286,17 @@ export class SettingsComponent implements OnInit {
         });
       }
     });
+  }
+
+  // ── Helpers ──────────────────────────────────────────────
+
+  get displayName(): string {
+    const f = this.userProfile.firstName;
+    const l = this.userProfile.lastName;
+    return (f || l) ? `${f} ${l}`.trim() : 'Volonter';
+  }
+
+  clearError(field: string): void {
+    this.validationErrors[field] = '';
   }
 }

@@ -1,10 +1,12 @@
-import { Component, ChangeDetectorRef, OnInit, ViewEncapsulation } from '@angular/core';
+import { Component, ChangeDetectorRef, OnInit, OnDestroy, ViewEncapsulation } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { ImageCroppedEvent, LoadedImage } from 'ngx-image-cropper';
 import { VolunteerService, UpdateVolunteerRequest } from '../../../_services/volunteer.service';
 import { AccountService } from '../../../_services/account.service';
 import { ThemeService } from '../../../_services/theme.service';
+import { LangService } from '../../../_services/lang.service';
 
 @Component({
   selector: 'app-settings',
@@ -13,11 +15,11 @@ import { ThemeService } from '../../../_services/theme.service';
   styleUrl: './settings.component.css',
   encapsulation: ViewEncapsulation.None,
 })
-export class SettingsComponent implements OnInit {
+export class SettingsComponent implements OnInit, OnDestroy {
 
-  isLoading  = true;
-  isSaving   = false;
-  isEditing  = false;
+  isLoading = true;
+  isSaving  = false;
+  isEditing = false;
 
   // ── Profil podaci ────────────────────────────────────────
   userProfile = {
@@ -31,7 +33,6 @@ export class SettingsComponent implements OnInit {
     city:        '',
   };
 
-  // Snapshot za cancel
   private profileSnapshot = { ...this.userProfile };
 
   validationErrors: { [key: string]: string } = {};
@@ -41,7 +42,6 @@ export class SettingsComponent implements OnInit {
   readonly DEFAULT_AVATAR = 'https://t4.ftcdn.net/jpg/03/64/21/11/360_F_364211147_1qgLVxv1Tcq0Ohz3FawUfrtONzz8nq3e.jpg';
   profilePictureUrl = this.DEFAULT_AVATAR;
 
-  // Crop state
   showCropOverlay     = false;
   imageFile: File | undefined = undefined;
   imageLoaded         = false;
@@ -49,11 +49,15 @@ export class SettingsComponent implements OnInit {
   croppedImageDataUrl = '';
   croppedImageBase64  = '';
 
-  // ── Brisanje – modal ─────────────────────────────────────
+  // ── Delete modal ─────────────────────────────────────────
   showDeleteModal   = false;
   deleteConfirmText = '';
 
-  isDark$!: typeof this.themeService.isDark$;
+  // ── Streams ──────────────────────────────────────────────
+  isDark$!:   typeof this.themeService.isDark$;
+  current$!:  typeof this.langService.current$;
+
+  private langSub!: Subscription;
 
   constructor(
     private snackBar:         MatSnackBar,
@@ -62,12 +66,27 @@ export class SettingsComponent implements OnInit {
     private router:           Router,
     private cdr:              ChangeDetectorRef,
     public  themeService:     ThemeService,
+    public  langService:      LangService,
   ) {
-    this.isDark$ = this.themeService.isDark$;
+    this.isDark$  = this.themeService.isDark$;
+    this.current$ = this.langService.current$;
   }
 
   ngOnInit(): void {
+    // Re-render kada se prijevodi učitaju/promijene
+    this.langSub = this.langService.translations$.subscribe(() => {
+      this.cdr.detectChanges();
+    });
     this.loadProfile();
+  }
+
+  ngOnDestroy(): void {
+    this.langSub?.unsubscribe();
+  }
+
+  // ── Prijevod helper ──────────────────────────────────────
+  t(key: string): string {
+    return this.langService.instant(key);
   }
 
   // ── Učitavanje ───────────────────────────────────────────
@@ -94,7 +113,7 @@ export class SettingsComponent implements OnInit {
         this.cdr.detectChanges();
       },
       error: () => {
-        this.snackBar.open('Greška pri učitavanju profila', 'Zatvori', { duration: 3000 });
+        this.snackBar.open(this.t('settings.snackbar.loadError'), this.t('settings.snackbar.close'), { duration: 3000 });
         this.isLoading = false;
         this.cdr.detectChanges();
       }
@@ -106,8 +125,7 @@ export class SettingsComponent implements OnInit {
   toggleEdit(): void {
     this.isEditing = !this.isEditing;
     if (!this.isEditing) {
-      // Cancel — vrati snapshot
-      this.userProfile = { ...this.profileSnapshot };
+      this.userProfile         = { ...this.profileSnapshot };
       this.croppedImageBase64  = '';
       this.croppedImageDataUrl = '';
       this.validationErrors    = {};
@@ -120,30 +138,30 @@ export class SettingsComponent implements OnInit {
     this.validationErrors = {};
 
     if (!this.userProfile.firstName?.trim())
-      this.validationErrors['firstName'] = 'Ime je obavezno';
+      this.validationErrors['firstName'] = this.t('settings.validation.firstNameRequired');
 
     if (!this.userProfile.lastName?.trim())
-      this.validationErrors['lastName'] = 'Prezime je obavezno';
+      this.validationErrors['lastName'] = this.t('settings.validation.lastNameRequired');
 
     if (!this.userProfile.email?.trim())
-      this.validationErrors['email'] = 'Email je obavezan';
+      this.validationErrors['email'] = this.t('settings.validation.emailRequired');
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.userProfile.email))
-      this.validationErrors['email'] = 'Email adresa nije ispravna';
+      this.validationErrors['email'] = this.t('settings.validation.emailInvalid');
 
     if (!this.userProfile.phoneNumber?.trim())
-      this.validationErrors['phoneNumber'] = 'Broj telefona je obavezan';
+      this.validationErrors['phoneNumber'] = this.t('settings.validation.phoneRequired');
 
     if (!this.userProfile.dateOfBirth)
-      this.validationErrors['dateOfBirth'] = 'Datum rođenja je obavezan';
+      this.validationErrors['dateOfBirth'] = this.t('settings.validation.dobRequired');
 
     if (!this.userProfile.gender)
-      this.validationErrors['gender'] = 'Spol je obavezan';
+      this.validationErrors['gender'] = this.t('settings.validation.genderRequired');
 
     if (!this.userProfile.country?.trim())
-      this.validationErrors['country'] = 'Država je obavezna';
+      this.validationErrors['country'] = this.t('settings.validation.countryRequired');
 
     if (!this.userProfile.city?.trim())
-      this.validationErrors['city'] = 'Grad je obavezan';
+      this.validationErrors['city'] = this.t('settings.validation.cityRequired');
 
     return Object.keys(this.validationErrors).length === 0;
   }
@@ -152,7 +170,7 @@ export class SettingsComponent implements OnInit {
 
   onSaveProfile(): void {
     if (!this.validateProfile()) {
-      this.snackBar.open('Molimo ispravite greške u formi', 'Zatvori', { duration: 3000 });
+      this.snackBar.open(this.t('settings.snackbar.formErrors'), this.t('settings.snackbar.close'), { duration: 3000 });
       return;
     }
 
@@ -183,21 +201,20 @@ export class SettingsComponent implements OnInit {
         this.isEditing           = false;
         this.isSaving            = false;
         this.cdr.detectChanges();
-        this.snackBar.open('Profil uspješno ažuriran!', 'Zatvori', {
-          duration: 3000,
-          panelClass: ['success-snackbar']
+        this.snackBar.open(this.t('settings.snackbar.saveSuccess'), this.t('settings.snackbar.close'), {
+          duration: 3000, panelClass: ['success-snackbar']
         });
       },
       error: (err) => {
-        const msg = typeof err?.error === 'string' ? err.error : 'Greška pri ažuriranju profila';
-        this.snackBar.open(msg, 'Zatvori', { duration: 3000, panelClass: ['error-snackbar'] });
+        const msg = typeof err?.error === 'string' ? err.error : this.t('settings.snackbar.saveError');
+        this.snackBar.open(msg, this.t('settings.snackbar.close'), { duration: 3000, panelClass: ['error-snackbar'] });
         this.isSaving = false;
         this.cdr.detectChanges();
       }
     });
   }
 
-  // ── Crop profilne slike ──────────────────────────────────
+  // ── Crop ─────────────────────────────────────────────────
 
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -205,7 +222,7 @@ export class SettingsComponent implements OnInit {
 
     const file = input.files[0];
     if (!file.type.startsWith('image/')) {
-      this.snackBar.open('Molimo odaberite sliku', 'Zatvori', { duration: 3000 });
+      this.snackBar.open(this.t('settings.snackbar.notImage'), this.t('settings.snackbar.close'), { duration: 3000 });
       return;
     }
 
@@ -247,7 +264,7 @@ export class SettingsComponent implements OnInit {
   }
 
   onLoadImageFailed(): void {
-    this.snackBar.open('Odabrana datoteka nije ispravna slika.', 'Zatvori', { duration: 3000 });
+    this.snackBar.open(this.t('settings.snackbar.badImage'), this.t('settings.snackbar.close'), { duration: 3000 });
     this.closeCropOverlay();
   }
 
@@ -265,7 +282,7 @@ export class SettingsComponent implements OnInit {
     this.croppedImageDataUrl = '';
   }
 
-  // ── Delete modal ─────────────────────────────────────────
+  // ── Delete ───────────────────────────────────────────────
 
   openDeleteModal(): void {
     this.showDeleteModal   = true;
@@ -277,19 +294,22 @@ export class SettingsComponent implements OnInit {
     this.deleteConfirmText = '';
   }
 
+  get deleteConfirmWord(): string {
+    return this.t('settings.deleteModal.confirmWord');
+  }
+
   confirmDelete(): void {
-    if (this.deleteConfirmText !== 'OBRIŠI') return;
+    if (this.deleteConfirmText !== this.deleteConfirmWord) return;
 
     this.volunteerService.deleteProfile().subscribe({
       next: () => {
-        this.snackBar.open('Profil uspješno obrisan', 'Zatvori', { duration: 3000 });
+        this.snackBar.open(this.t('settings.snackbar.deleteSuccess'), this.t('settings.snackbar.close'), { duration: 3000 });
         this.accountService.logout();
         this.router.navigate(['/landingpage']);
       },
       error: () => {
-        this.snackBar.open('Greška pri brisanju profila', 'Zatvori', {
-          duration: 3000,
-          panelClass: ['error-snackbar']
+        this.snackBar.open(this.t('settings.snackbar.deleteError'), this.t('settings.snackbar.close'), {
+          duration: 3000, panelClass: ['error-snackbar']
         });
       }
     });
@@ -305,5 +325,9 @@ export class SettingsComponent implements OnInit {
 
   clearError(field: string): void {
     this.validationErrors[field] = '';
+  }
+
+  get currentLangFlag(): string {
+    return this.langService.languages.find(l => l.code === this.langService.current)?.flag ?? '🌐';
   }
 }

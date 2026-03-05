@@ -687,3 +687,55 @@
 .theme-toggle.active .toggle-thumb {
   transform: translateX(24px);
 }
+
+/* ===== LANGUAGE DROPDOWN ===== */
+.lang-select-row {
+  display: flex;
+  align-items: center;
+}
+
+.lang-select-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 220px;
+}
+
+.lang-current-flag {
+  position: absolute;
+  left: 14px;
+  font-size: 20px;
+  pointer-events: none;
+  z-index: 1;
+  line-height: 1;
+}
+
+.lang-select {
+  width: 100%;
+  padding: 12px 42px 12px 46px;
+  border: 2px solid #e5e7eb;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #1a1a2e;
+  background: #ffffff;
+  appearance: none;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lang-select:focus {
+  border-color: #f97828;
+  box-shadow: 0 0 0 3px rgba(249,120,40,0.12);
+}
+
+.lang-chevron {
+  position: absolute;
+  right: 12px;
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  color: #9ca3af;
+  pointer-events: none;
+}

@@ -5,12 +5,12 @@
 <!-- ═══════════════════════════ CROP OVERLAY ══════════════════════════ -->
 <div class="modal-overlay" *ngIf="showCropOverlay">
   <div class="crop-dialog" (click)="$event.stopPropagation()">
-    <h3 class="crop-title">Uredi profilnu sliku</h3>
+    <h3 class="crop-title">{{ t('settings.cropModal.title') }}</h3>
 
     <div class="cropper-wrapper">
       <div *ngIf="!imageLoaded" class="cropper-loading">
         <div class="spinner-dark"></div>
-        Učitavanje slike...
+        {{ t('settings.cropModal.title') }}...
       </div>
       <image-cropper
         [imageFile]="imageFile"
@@ -29,19 +29,19 @@
     </div>
 
     <div class="crop-preview-row" *ngIf="croppedImageDataUrl">
-      <span class="crop-preview-label">Pregled:</span>
+      <span class="crop-preview-label">{{ t('settings.cropModal.preview') }}</span>
       <img [src]="croppedImageDataUrl" class="crop-preview-img" alt="Preview">
     </div>
 
     <div class="crop-actions">
       <button class="btn-modal-cancel" type="button" (click)="closeCropOverlay()">
-        Otkaži
+        {{ t('settings.cropModal.cancel') }}
       </button>
       <button class="btn-save" type="button"
               [disabled]="!croppedImageBase64"
               (click)="confirmCrop()">
         <mat-icon>check</mat-icon>
-        Potvrdi
+        {{ t('settings.cropModal.confirm') }}
       </button>
     </div>
   </div>
@@ -69,10 +69,9 @@
 <!-- ═══════════════════════════ MAIN CONTENT ══════════════════════════ -->
 <div class="settings-container" *ngIf="!isLoading">
 
-  <!-- Page Header -->
   <div class="page-header">
-    <h1>Postavke računa</h1>
-    <p>Upravljajte vašim profilom i podacima računa</p>
+    <h1>{{ t('settings.pageTitle') }}</h1>
+    <p>{{ t('settings.pageSubtitle') }}</p>
   </div>
 
   <!-- ── Profile Header Card ─────────────────────────────── -->
@@ -86,7 +85,7 @@
                alt="Profilna slika" class="avatar-img">
           <button *ngIf="isEditing" class="avatar-edit-btn"
                   type="button" (click)="fileInput.click()"
-                  title="Promijeni sliku">
+                  title="{{ t('settings.cropModal.title') }}">
             <mat-icon>camera_alt</mat-icon>
           </button>
         </div>
@@ -100,18 +99,18 @@
         </p>
         <div class="status-badge" *ngIf="croppedImageDataUrl">
           <mat-icon class="status-icon">image</mat-icon>
-          Nova slika čeka na snimanje
+          {{ t('settings.pendingImage') }}
         </div>
       </div>
 
       <div class="profile-actions">
         <button *ngIf="!isEditing" class="btn-edit" type="button" (click)="toggleEdit()">
           <mat-icon>edit</mat-icon>
-          Uredi profil
+          {{ t('settings.editProfile') }}
         </button>
         <button *ngIf="isEditing" class="btn-cancel" type="button" (click)="toggleEdit()">
           <mat-icon>close</mat-icon>
-          Otkaži
+          {{ t('settings.cancelEdit') }}
         </button>
       </div>
     </div>
@@ -121,152 +120,119 @@
   <div class="settings-card form-card">
     <div class="card-section-header">
       <mat-icon>person</mat-icon>
-      <h3>Lični podaci</h3>
+      <h3>{{ t('settings.personalInfo') }}</h3>
     </div>
 
     <div class="form-grid">
-      <!-- Ime -->
       <div class="form-group">
-        <label>Ime <span class="required" *ngIf="isEditing">*</span></label>
+        <label>{{ t('settings.firstName') }} <span class="required" *ngIf="isEditing">*</span></label>
         <div class="input-wrapper">
           <mat-icon class="input-icon">badge</mat-icon>
           <input type="text" [(ngModel)]="userProfile.firstName"
-                 [disabled]="!isEditing"
-                 [class.readonly]="!isEditing"
+                 [disabled]="!isEditing" [class.readonly]="!isEditing"
                  (ngModelChange)="clearError('firstName')"
-                 placeholder="Unesite ime">
+                 [placeholder]="t('settings.enterFirstName')">
         </div>
-        <span class="error-text" *ngIf="validationErrors['firstName']">
-          {{ validationErrors['firstName'] }}
-        </span>
+        <span class="error-text" *ngIf="validationErrors['firstName']">{{ validationErrors['firstName'] }}</span>
       </div>
 
-      <!-- Prezime -->
       <div class="form-group">
-        <label>Prezime <span class="required" *ngIf="isEditing">*</span></label>
+        <label>{{ t('settings.lastName') }} <span class="required" *ngIf="isEditing">*</span></label>
         <div class="input-wrapper">
           <mat-icon class="input-icon">badge</mat-icon>
           <input type="text" [(ngModel)]="userProfile.lastName"
-                 [disabled]="!isEditing"
-                 [class.readonly]="!isEditing"
+                 [disabled]="!isEditing" [class.readonly]="!isEditing"
                  (ngModelChange)="clearError('lastName')"
-                 placeholder="Unesite prezime">
+                 [placeholder]="t('settings.enterLastName')">
         </div>
-        <span class="error-text" *ngIf="validationErrors['lastName']">
-          {{ validationErrors['lastName'] }}
-        </span>
+        <span class="error-text" *ngIf="validationErrors['lastName']">{{ validationErrors['lastName'] }}</span>
       </div>
 
-      <!-- Email -->
       <div class="form-group">
-        <label>Email adresa <span class="required" *ngIf="isEditing">*</span></label>
+        <label>{{ t('settings.email') }} <span class="required" *ngIf="isEditing">*</span></label>
         <div class="input-wrapper">
           <mat-icon class="input-icon">email</mat-icon>
           <input type="email" [(ngModel)]="userProfile.email"
-                 [disabled]="!isEditing"
-                 [class.readonly]="!isEditing"
+                 [disabled]="!isEditing" [class.readonly]="!isEditing"
                  (ngModelChange)="clearError('email')"
-                 placeholder="Unesite email">
+                 [placeholder]="t('settings.enterEmail')">
         </div>
-        <span class="error-text" *ngIf="validationErrors['email']">
-          {{ validationErrors['email'] }}
-        </span>
+        <span class="error-text" *ngIf="validationErrors['email']">{{ validationErrors['email'] }}</span>
       </div>
 
-      <!-- Telefon -->
       <div class="form-group">
-        <label>Broj telefona <span class="required" *ngIf="isEditing">*</span></label>
+        <label>{{ t('settings.phone') }} <span class="required" *ngIf="isEditing">*</span></label>
         <div class="input-wrapper">
           <mat-icon class="input-icon">phone</mat-icon>
           <input type="tel" [(ngModel)]="userProfile.phoneNumber"
-                 [disabled]="!isEditing"
-                 [class.readonly]="!isEditing"
+                 [disabled]="!isEditing" [class.readonly]="!isEditing"
                  (ngModelChange)="clearError('phoneNumber')"
-                 placeholder="Unesite broj telefona">
+                 [placeholder]="t('settings.enterPhone')">
         </div>
-        <span class="error-text" *ngIf="validationErrors['phoneNumber']">
-          {{ validationErrors['phoneNumber'] }}
-        </span>
+        <span class="error-text" *ngIf="validationErrors['phoneNumber']">{{ validationErrors['phoneNumber'] }}</span>
       </div>
 
-      <!-- Datum rođenja -->
       <div class="form-group">
-        <label>Datum rođenja <span class="required" *ngIf="isEditing">*</span></label>
+        <label>{{ t('settings.dob') }} <span class="required" *ngIf="isEditing">*</span></label>
         <div class="input-wrapper">
           <mat-icon class="input-icon">cake</mat-icon>
           <input type="text" [matDatepicker]="dobPicker"
                  [(ngModel)]="userProfile.dateOfBirth"
-                 [disabled]="!isEditing"
-                 [class.readonly]="!isEditing"
+                 [disabled]="!isEditing" [class.readonly]="!isEditing"
                  (ngModelChange)="clearError('dateOfBirth')"
-                 placeholder="Odaberite datum"
+                 [placeholder]="t('settings.selectDate')"
                  (click)="isEditing && dobPicker.open()">
           <mat-datepicker-toggle *ngIf="isEditing" matSuffix [for]="dobPicker"
                                  class="datepicker-toggle"></mat-datepicker-toggle>
           <mat-datepicker #dobPicker></mat-datepicker>
         </div>
-        <span class="error-text" *ngIf="validationErrors['dateOfBirth']">
-          {{ validationErrors['dateOfBirth'] }}
-        </span>
+        <span class="error-text" *ngIf="validationErrors['dateOfBirth']">{{ validationErrors['dateOfBirth'] }}</span>
       </div>
 
-      <!-- Spol -->
       <div class="form-group">
-        <label>Spol <span class="required" *ngIf="isEditing">*</span></label>
+        <label>{{ t('settings.gender') }} <span class="required" *ngIf="isEditing">*</span></label>
         <div class="input-wrapper select-wrapper">
           <mat-icon class="input-icon">wc</mat-icon>
           <select [(ngModel)]="userProfile.gender"
-                  [disabled]="!isEditing"
-                  [class.readonly]="!isEditing"
+                  [disabled]="!isEditing" [class.readonly]="!isEditing"
                   (ngModelChange)="clearError('gender')">
-            <option value="" disabled>Odaberite spol</option>
+            <option value="" disabled>{{ t('settings.selectGender') }}</option>
             <option *ngFor="let g of genderOptions" [value]="g">{{ g }}</option>
           </select>
         </div>
-        <span class="error-text" *ngIf="validationErrors['gender']">
-          {{ validationErrors['gender'] }}
-        </span>
+        <span class="error-text" *ngIf="validationErrors['gender']">{{ validationErrors['gender'] }}</span>
       </div>
 
-      <!-- Država -->
       <div class="form-group">
-        <label>Država <span class="required" *ngIf="isEditing">*</span></label>
+        <label>{{ t('settings.country') }} <span class="required" *ngIf="isEditing">*</span></label>
         <div class="input-wrapper">
           <mat-icon class="input-icon">public</mat-icon>
           <input type="text" [(ngModel)]="userProfile.country"
-                 [disabled]="!isEditing"
-                 [class.readonly]="!isEditing"
+                 [disabled]="!isEditing" [class.readonly]="!isEditing"
                  (ngModelChange)="clearError('country')"
-                 placeholder="Unesite državu">
+                 [placeholder]="t('settings.enterCountry')">
         </div>
-        <span class="error-text" *ngIf="validationErrors['country']">
-          {{ validationErrors['country'] }}
-        </span>
+        <span class="error-text" *ngIf="validationErrors['country']">{{ validationErrors['country'] }}</span>
       </div>
 
-      <!-- Grad -->
       <div class="form-group">
-        <label>Grad <span class="required" *ngIf="isEditing">*</span></label>
+        <label>{{ t('settings.city') }} <span class="required" *ngIf="isEditing">*</span></label>
         <div class="input-wrapper">
           <mat-icon class="input-icon">location_city</mat-icon>
           <input type="text" [(ngModel)]="userProfile.city"
-                 [disabled]="!isEditing"
-                 [class.readonly]="!isEditing"
+                 [disabled]="!isEditing" [class.readonly]="!isEditing"
                  (ngModelChange)="clearError('city')"
-                 placeholder="Unesite grad">
+                 [placeholder]="t('settings.enterCity')">
         </div>
-        <span class="error-text" *ngIf="validationErrors['city']">
-          {{ validationErrors['city'] }}
-        </span>
+        <span class="error-text" *ngIf="validationErrors['city']">{{ validationErrors['city'] }}</span>
       </div>
     </div>
 
-    <!-- Save button -->
     <div class="form-actions" *ngIf="isEditing">
       <button type="button" class="btn-save" [disabled]="isSaving" (click)="onSaveProfile()">
         <mat-icon *ngIf="!isSaving">save</mat-icon>
         <span *ngIf="isSaving" class="spinner"></span>
-        {{ isSaving ? 'Snimanje...' : 'Sačuvaj izmjene' }}
+        {{ isSaving ? (t('settings.saving')) : (t('settings.saveChanges')) }}
       </button>
     </div>
   </div>
@@ -275,15 +241,17 @@
   <div class="settings-card form-card">
     <div class="card-section-header">
       <mat-icon>palette</mat-icon>
-      <h3>Izgled</h3>
+      <h3>{{ t('settings.appearance') }}</h3>
     </div>
 
     <div class="theme-row">
       <div class="theme-info">
         <mat-icon class="theme-icon">{{ (isDark$ | async) ? 'dark_mode' : 'light_mode' }}</mat-icon>
         <div>
-          <p class="theme-label">{{ (isDark$ | async) ? 'Tamni način rada' : 'Svijetli način rada' }}</p>
-          <p class="theme-desc">Promijeni izgled aplikacije</p>
+          <p class="theme-label">
+            {{ t((isDark$ | async) ? 'settings.darkMode' : 'settings.lightMode') }}
+          </p>
+          <p class="theme-desc">{{ t('settings.changeAppearance') }}</p>
         </div>
       </div>
       <button class="theme-toggle" [class.active]="isDark$ | async"
@@ -293,19 +261,39 @@
     </div>
   </div>
 
+  <!-- ── Jezik ─────────────────────────────────────────────── -->
+  <div class="settings-card form-card">
+    <div class="card-section-header">
+      <mat-icon>language</mat-icon>
+      <h3>{{ t('settings.language') }}</h3>
+    </div>
+
+    <div class="lang-select-row">
+      <div class="lang-select-wrapper">
+        <span class="lang-current-flag">{{ currentLangFlag }}</span>
+        <select class="lang-select"
+                [value]="langService.current"
+                (change)="langService.use($any($event.target).value)">
+          <option *ngFor="let lang of langService.languages"
+                  [value]="lang.code">
+            {{ lang.flag }} {{ lang.label }}
+          </option>
+        </select>
+        <mat-icon class="lang-chevron">expand_more</mat-icon>
+      </div>
+    </div>
+  </div>
+
   <!-- ── Danger Zone ──────────────────────────────────────── -->
   <div class="settings-card danger-card">
     <div class="card-section-header danger">
       <mat-icon>warning</mat-icon>
-      <h3>Opasna zona</h3>
+      <h3>{{ t('settings.dangerZone') }}</h3>
     </div>
-    <p class="danger-description">
-      Nakon brisanja računa, nema povratka. Svi vaši podaci, historija volontiranja i
-      informacije o profilu bit će trajno uklonjeni sa platforme.
-    </p>
+    <p class="danger-description">{{ t('settings.dangerDesc') }}</p>
     <button class="btn-delete" type="button" (click)="openDeleteModal()">
       <mat-icon>delete_forever</mat-icon>
-      Obriši račun
+      {{ t('settings.deleteAccount') }}
     </button>
   </div>
 
@@ -317,27 +305,27 @@
     <div class="modal-icon-wrapper">
       <mat-icon class="modal-warning-icon">warning</mat-icon>
     </div>
-    <h2>Obrisati vaš račun?</h2>
-    <p>
-      Ova akcija je <strong>permanentna i nepovratna</strong>. Svi vaši podaci,
-      aktivnosti i informacije o profilu bit će zauvijek izbrisani.
-    </p>
+    <h2>{{ t('settings.deleteModal.title') }}</h2>
+    <p>{{ t('settings.deleteModal.body') }}</p>
     <div class="confirm-input-section">
-      <label>Upišite <strong>OBRIŠI</strong> za potvrdu:</label>
+      <label>
+        {{ t('settings.deleteModal.confirmLabel') }}
+        <strong>{{ t('settings.deleteModal.confirmWord') }}</strong>
+        {{ t('settings.required') }}:
+      </label>
       <input type="text" [(ngModel)]="deleteConfirmText"
-             placeholder="Upišite OBRIŠI ovdje"
-             class="confirm-input"
-             autocomplete="off">
+             [placeholder]="t('settings.deleteModal.confirmPlaceholder')"
+             class="confirm-input" autocomplete="off">
     </div>
     <div class="modal-actions">
       <button class="btn-modal-cancel" (click)="closeDeleteModal()">
-        Otkaži
+        {{ t('settings.deleteModal.cancel') }}
       </button>
       <button class="btn-modal-delete"
-              [disabled]="deleteConfirmText !== 'OBRIŠI'"
+              [disabled]="deleteConfirmText !== deleteConfirmWord"
               (click)="confirmDelete()">
         <mat-icon>delete_forever</mat-icon>
-        Trajno obriši
+        {{ t('settings.deleteModal.confirm') }}
       </button>
     </div>
   </div>

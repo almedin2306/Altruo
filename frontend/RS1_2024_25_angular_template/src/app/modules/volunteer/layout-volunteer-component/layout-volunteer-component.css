@@ -313,3 +313,168 @@ mat-form-field {
 }
 
 
+
+/* ===== DARK MODE ===== */
+.dark-mode .main-content-area {
+  background-color: #0f0f1a;
+}
+
+.dark-mode .topbar {
+  background-color: #1a1a2e;
+  border-bottom: 1px solid #2d2d44;
+}
+
+.dark-mode .custom-sidebar {
+  background-color: #1a1a2e;
+  border-right: 1px solid #2d2d44;
+}
+
+.dark-mode .logo-sidebar {
+  color: #f97828;
+}
+
+.dark-mode .nav-item {
+  color: #d1d5db;
+}
+
+.dark-mode .nav-item:hover {
+  background-color: rgba(249, 120, 40, 0.15);
+}
+
+.dark-mode .nav-item.active-link {
+  background-color: rgba(249, 120, 40, 0.25);
+  color: #ffffff;
+}
+
+.dark-mode .profile-menu-container {
+  background-color: #1e1e30;
+  border: 1px solid #2d2d44;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+}
+
+.dark-mode .profile-menu .menu-item {
+  color: #d1d5db;
+}
+
+.dark-mode .profile-menu .menu-item:hover {
+  background-color: #2d2d44;
+}
+
+.dark-mode .profile-menu .divider {
+  background-color: #2d2d44;
+}
+
+/* ===== DARK MODE — settings page ===== */
+.dark-mode .page-header h1 { color: #f3f4f6; }
+.dark-mode .page-header p  { color: #9ca3af; }
+
+.dark-mode .settings-card {
+  background: #1e1e30;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3), 0 4px 16px rgba(0,0,0,0.2);
+}
+
+.dark-mode .settings-card:hover {
+  box-shadow: 0 2px 6px rgba(0,0,0,0.4), 0 8px 24px rgba(0,0,0,0.3);
+}
+
+.dark-mode .profile-banner {
+  background: linear-gradient(135deg, #c05e18 0%, #d4783a 50%, #c8873a 100%);
+}
+
+.dark-mode .profile-info h2        { color: #f3f4f6; }
+.dark-mode .email-display          { color: #9ca3af; }
+.dark-mode .card-section-header h3 { color: #f3f4f6; }
+.dark-mode .card-section-header    { border-bottom-color: #2d2d44; }
+.dark-mode .form-group label       { color: #d1d5db; }
+
+.dark-mode .input-wrapper input,
+.dark-mode .input-wrapper select {
+  background: #16213e;
+  border-color: #2d2d44;
+  color: #f3f4f6;
+}
+
+.dark-mode .input-wrapper input:focus,
+.dark-mode .input-wrapper select:focus {
+  border-color: #f97828;
+  box-shadow: 0 0 0 3px rgba(249,120,40,0.2);
+}
+
+.dark-mode .input-wrapper input:disabled,
+.dark-mode .input-wrapper select:disabled,
+.dark-mode .input-wrapper input.readonly,
+.dark-mode .input-wrapper select.readonly {
+  background: #12122a;
+  border-color: #2d2d44;
+  color: #6b7280;
+}
+
+.dark-mode .input-icon       { color: #6b7280; }
+.dark-mode .theme-label      { color: #f3f4f6; }
+.dark-mode .theme-desc       { color: #9ca3af; }
+.dark-mode .danger-card      { background: #1f1010; border-color: #7f1d1d; }
+.dark-mode .danger-description { color: #9ca3af; }
+
+.dark-mode .modal-content,
+.dark-mode .crop-dialog {
+  background: #1e1e30;
+}
+.dark-mode .modal-content h2        { color: #f3f4f6; }
+.dark-mode .modal-content > p       { color: #9ca3af; }
+.dark-mode .confirm-input-section label { color: #d1d5db; }
+.dark-mode .confirm-input {
+  background: #16213e;
+  border-color: #2d2d44;
+  color: #f3f4f6;
+}
+.dark-mode .crop-title        { color: #f3f4f6; }
+.dark-mode .crop-preview-label { color: #9ca3af; }
+
+.dark-mode .btn-cancel,
+.dark-mode .btn-modal-cancel {
+  background: #2d2d44;
+  color: #d1d5db;
+}
+.dark-mode .btn-cancel:hover,
+.dark-mode .btn-modal-cancel:hover { background: #3a3a5c; }
+
+.dark-mode .skeleton-circle,
+.dark-mode .skeleton-line {
+  background: linear-gradient(90deg, #1e1e30 25%, #2d2d44 50%, #1e1e30 75%);
+  background-size: 200% 100%;
+}
+
+.dark-mode .modal-icon-wrapper { background: #2d1515; }
+
+/* ===== DARK MODE — settings补充 (previously blocked by encapsulation) ===== */
+.dark-mode .info-chip {
+  background: rgba(249,120,40,0.1);
+  color: #f97828;
+}
+
+.dark-mode .readonly-info-section {
+  border-top-color: #2d2d44;
+}
+
+.dark-mode .cropper-loading {
+  color: #9ca3af;
+  background: #16213e;
+}
+
+.dark-mode .cropper-wrapper {
+  border-color: #2d2d44;
+}
+
+.dark-mode .confirm-input:focus {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220,38,38,0.15);
+}
+
+.dark-mode .modal-icon-wrapper {
+  background: #2d1515;
+}
+
+.dark-mode .profile-actions .btn-edit {
+  background: #f97828;
+  color: #fff;
+}

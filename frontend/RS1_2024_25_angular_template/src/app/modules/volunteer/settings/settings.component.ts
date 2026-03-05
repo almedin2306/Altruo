@@ -1,15 +1,17 @@
-import { Component, ChangeDetectorRef, OnInit } from '@angular/core';
+import { Component, ChangeDetectorRef, OnInit, ViewEncapsulation } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { ImageCroppedEvent, LoadedImage } from 'ngx-image-cropper';
 import { VolunteerService, UpdateVolunteerRequest } from '../../../_services/volunteer.service';
 import { AccountService } from '../../../_services/account.service';
+import { ThemeService } from '../../../_services/theme.service';
 
 @Component({
   selector: 'app-settings',
   standalone: false,
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.css',
+  encapsulation: ViewEncapsulation.None,
 })
 export class SettingsComponent implements OnInit {
 
@@ -51,13 +53,18 @@ export class SettingsComponent implements OnInit {
   showDeleteModal   = false;
   deleteConfirmText = '';
 
+  isDark$!: typeof this.themeService.isDark$;
+
   constructor(
     private snackBar:         MatSnackBar,
     private volunteerService: VolunteerService,
     private accountService:   AccountService,
     private router:           Router,
     private cdr:              ChangeDetectorRef,
-  ) {}
+    public  themeService:     ThemeService,
+  ) {
+    this.isDark$ = this.themeService.isDark$;
+  }
 
   ngOnInit(): void {
     this.loadProfile();

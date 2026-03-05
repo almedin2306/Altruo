@@ -271,6 +271,28 @@
     </div>
   </div>
 
+  <!-- ── Izgled ────────────────────────────────────────────── -->
+  <div class="settings-card form-card">
+    <div class="card-section-header">
+      <mat-icon>palette</mat-icon>
+      <h3>Izgled</h3>
+    </div>
+
+    <div class="theme-row">
+      <div class="theme-info">
+        <mat-icon class="theme-icon">{{ (isDark$ | async) ? 'dark_mode' : 'light_mode' }}</mat-icon>
+        <div>
+          <p class="theme-label">{{ (isDark$ | async) ? 'Tamni način rada' : 'Svijetli način rada' }}</p>
+          <p class="theme-desc">Promijeni izgled aplikacije</p>
+        </div>
+      </div>
+      <button class="theme-toggle" [class.active]="isDark$ | async"
+              type="button" (click)="themeService.toggle()">
+        <span class="toggle-thumb"></span>
+      </button>
+    </div>
+  </div>
+
   <!-- ── Danger Zone ──────────────────────────────────────── -->
   <div class="settings-card danger-card">
     <div class="card-section-header danger">

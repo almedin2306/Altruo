@@ -1,0 +1,219 @@
+<div class="settings-container">
+
+  <!-- Hidden file input -->
+  <input #fileInput type="file" accept="image/*" style="display:none"
+         (change)="onFileSelected($event)">
+
+  <!-- ═══════════════════════════════════════════════════════
+       CROP OVERLAY
+  ════════════════════════════════════════════════════════ -->
+  <div class="crop-overlay" *ngIf="showCropOverlay">
+    <div class="crop-dialog">
+      <h3 class="crop-title">Uredi profilnu sliku</h3>
+
+      <div class="cropper-wrapper">
+        <div *ngIf="!imageLoaded" class="cropper-loading">
+          Učitavanje slike...
+        </div>
+        <image-cropper
+          [imageFile]="imageFile"
+          [maintainAspectRatio]="true"
+          [aspectRatio]="1"
+          [roundCropper]="true"
+          [resizeToWidth]="400"
+          [resizeToHeight]="400"
+          format="jpeg"
+          backgroundColor="#ffffff"
+          (imageCropped)="onImageCropped($event)"
+          (imageLoaded)="onImageLoaded($event)"
+          (cropperReady)="onCropperReady()"
+          (loadImageFailed)="onLoadImageFailed()">
+        </image-cropper>
+      </div>
+
+      <div class="crop-preview-row" *ngIf="croppedImageDataUrl">
+        <span class="crop-preview-label">Pregled:</span>
+        <img [src]="croppedImageDataUrl" class="crop-preview-img" alt="Preview">
+      </div>
+
+      <div class="crop-actions">
+        <button mat-stroked-button type="button" (click)="closeCropOverlay()">
+          Otkaži
+        </button>
+        <button mat-raised-button color="primary" type="button"
+                [disabled]="!croppedImageBase64"
+                (click)="confirmCrop()">
+          Potvrdi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabovi -->
+  <mat-tab-group [(selectedIndex)]="selectedTabIndex" mat-align-tabs="start">
+    <mat-tab label="Uredi profil"></mat-tab>
+    <mat-tab label="Postavke"></mat-tab>
+    <mat-tab label="Sigurnost"></mat-tab>
+  </mat-tab-group>
+
+  <div class="tab-content">
+
+    <!-- ═══════════════════════════════════════════════════════
+         TAB 1 — UREDI PROFIL
+    ════════════════════════════════════════════════════════ -->
+    <div *ngIf="selectedTabIndex === 0" class="profile-editing-tab">
+
+      <div *ngIf="isLoading" class="loading-indicator">
+        Učitavanje...
+      </div>
+
+      <div *ngIf="!isLoading" class="profile-content-wrapper">
+
+        <!-- Profilna slika -->
+        <div class="profile-picture-section">
+          <div class="profile-picture-and-button-wrapper">
+            <div class="profile-picture-container" (click)="openFilePicker(fileInput)"
+                 title="Klikni za promjenu slike" style="cursor:pointer">
+              <!-- Prikaži pending crop preview ako postoji, inače aktuelnu sliku -->
+              <img [src]="croppedImageDataUrl || profilePictureUrl"
+                   alt="Profilna slika" class="profile-picture">
+              <div class="crop-pending-badge" *ngIf="croppedImageDataUrl">
+                <mat-icon>check_circle</mat-icon>
+                <span>Nova slika — sačuvaj da primijeniš</span>
+              </div>
+            </div>
+            <button mat-mini-fab color="primary" class="edit-picture-button"
+                    (click)="openFilePicker(fileInput)" type="button">
+              <mat-icon>edit</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Forma -->
+        <form class="profile-form" (ngSubmit)="onSaveProfile()">
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Ime</mat-label>
+              <input matInput [(ngModel)]="userProfile.firstName" name="firstName"
+                     (ngModelChange)="validationErrors['firstName'] = ''">
+              <mat-error *ngIf="validationErrors['firstName']">
+                {{ validationErrors['firstName'] }}
+              </mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Prezime</mat-label>
+              <input matInput [(ngModel)]="userProfile.lastName" name="lastName"
+                     (ngModelChange)="validationErrors['lastName'] = ''">
+              <mat-error *ngIf="validationErrors['lastName']">
+                {{ validationErrors['lastName'] }}
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Email adresa</mat-label>
+              <input matInput type="email" [(ngModel)]="userProfile.email" name="email"
+                     (ngModelChange)="validationErrors['email'] = ''">
+              <mat-error *ngIf="validationErrors['email']">
+                {{ validationErrors['email'] }}
+              </mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Broj telefona</mat-label>
+              <input matInput type="tel" [(ngModel)]="userProfile.phoneNumber" name="phoneNumber"
+                     (ngModelChange)="validationErrors['phoneNumber'] = ''">
+              <mat-error *ngIf="validationErrors['phoneNumber']">
+                {{ validationErrors['phoneNumber'] }}
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Datum rođenja</mat-label>
+              <input matInput [matDatepicker]="dobPicker"
+                     [(ngModel)]="userProfile.dateOfBirth" name="dateOfBirth"
+                     (ngModelChange)="validationErrors['dateOfBirth'] = ''">
+              <mat-datepicker-toggle matSuffix [for]="dobPicker"></mat-datepicker-toggle>
+              <mat-datepicker #dobPicker></mat-datepicker>
+              <mat-error *ngIf="validationErrors['dateOfBirth']">
+                {{ validationErrors['dateOfBirth'] }}
+              </mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Spol</mat-label>
+              <mat-select [(ngModel)]="userProfile.gender" name="gender"
+                          (ngModelChange)="validationErrors['gender'] = ''">
+                <mat-option *ngFor="let g of genderOptions" [value]="g">{{ g }}</mat-option>
+              </mat-select>
+              <mat-error *ngIf="validationErrors['gender']">
+                {{ validationErrors['gender'] }}
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Država</mat-label>
+              <input matInput [(ngModel)]="userProfile.country" name="country"
+                     (ngModelChange)="validationErrors['country'] = ''">
+              <mat-error *ngIf="validationErrors['country']">
+                {{ validationErrors['country'] }}
+              </mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="form-field">
+              <mat-label>Grad</mat-label>
+              <input matInput [(ngModel)]="userProfile.city" name="city"
+                     (ngModelChange)="validationErrors['city'] = ''">
+              <mat-error *ngIf="validationErrors['city']">
+                {{ validationErrors['city'] }}
+              </mat-error>
+            </mat-form-field>
+          </div>
+        </form>
+      </div>
+
+      <div class="form-actions" *ngIf="!isLoading">
+        <button mat-raised-button color="primary" class="save-button" (click)="onSaveProfile()">
+          Sačuvaj
+        </button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════
+         TAB 2 — POSTAVKE (placeholder)
+    ════════════════════════════════════════════════════════ -->
+    <div *ngIf="selectedTabIndex === 1" class="preference-tab">
+      <div class="placeholder-message">
+        <mat-icon>tune</mat-icon>
+        <p>Postavke će biti dodane uskoro.</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════
+         TAB 3 — SIGURNOST
+    ════════════════════════════════════════════════════════ -->
+    <div *ngIf="selectedTabIndex === 2" class="security-tab">
+
+      <div class="placeholder-message">
+        <mat-icon>lock_outline</mat-icon>
+        <p>Promjena lozinke će biti dostupna uskoro.</p>
+      </div>
+
+      <!-- Brisanje profila -->
+      <div class="delete-profile-section">
+        <h3 class="section-title danger-title">Brisanje profila</h3>
+        <p class="delete-description">
+          Trajno brisanje vašeg računa. Ova akcija se ne može poništiti.
+        </p>
+        <button mat-raised-button color="warn" class="delete-button"
+                type="button" (click)="onDeleteProfile()">
+          <mat-icon>delete_forever</mat-icon>
+          Obriši profil
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

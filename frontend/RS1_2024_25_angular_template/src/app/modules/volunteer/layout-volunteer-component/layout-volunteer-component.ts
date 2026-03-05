@@ -7,6 +7,7 @@ import { BehaviorSubject } from 'rxjs';
 import { AccountService } from '../../../_services/account.service';
 import { MyAuthService } from '../../../services/auth-services/my-auth.service';
 import { ThemeService } from '../../../_services/theme.service';
+import { LangService } from '../../../_services/lang.service';
 
 const DEFAULT_AVATAR = 'https://t4.ftcdn.net/jpg/03/64/21/11/360_F_364211147_1qgLVxv1Tcq0Ohz3FawUfrtONzz8nq3e.jpg';
 
@@ -20,7 +21,7 @@ export class LayoutVolunteerComponent implements OnInit {
 
   showProfileMenu = false;
   showReportProblemModal = false;
-  
+
   profilePicUrl$ = new BehaviorSubject<string | SafeUrl>(DEFAULT_AVATAR);
   isDark$!: typeof this.themeService.isDark$;
 
@@ -43,8 +44,13 @@ export class LayoutVolunteerComponent implements OnInit {
       private sanitizer: DomSanitizer,
       private authService: MyAuthService,
       public themeService: ThemeService,
+      public langService: LangService,
   ) {
     this.isDark$ = this.themeService.isDark$;
+  }
+
+  t(key: string): string {
+    return this.langService.instant(key);
   }
 
   ngOnInit(): void {

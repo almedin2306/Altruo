@@ -478,3 +478,19 @@ mat-form-field {
   background: #f97828;
   color: #fff;
 }
+
+/* ===== DARK MODE — language dropdown ===== */
+.dark-mode .lang-select {
+  background: #16213e;
+  border-color: #2d2d44;
+  color: #f3f4f6;
+}
+
+.dark-mode .lang-select:focus {
+  border-color: #f97828;
+  box-shadow: 0 0 0 3px rgba(249,120,40,0.2);
+}
+
+.dark-mode .lang-chevron {
+  color: #6b7280;
+}

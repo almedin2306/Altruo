@@ -6,25 +6,25 @@
             <a class="nav-item" routerLink="/volunteer/home" [class.active-link]="isLinkActive('/volunteer/home')">
                 <div class="nav-item-content">
                     <mat-icon>home</mat-icon>
-                    <span>Početna</span>
+                    <span>{{ t('nav.home') }}</span>
                 </div>
             </a>
             <a class="nav-item" routerLink="/volunteer/events" routerLinkActive="active-link">
                 <div class="nav-item-content">
                     <mat-icon>event</mat-icon>
-                    <span>Događaji</span>
+                    <span>{{ t('nav.events') }}</span>
                 </div>
             </a>
             <a class="nav-item" routerLink="/volunteer/my-events" routerLinkActive="active-link">
                 <div class="nav-item-content">
                     <mat-icon>event_available</mat-icon>
-                    <span>Moji događaji</span>
+                    <span>{{ t('nav.myEvents') }}</span>
                 </div>
             </a>
             <a class="nav-item" routerLink="/volunteer/report" routerLinkActive="active-link">
                 <div class="nav-item-content">
                     <mat-icon>assignment</mat-icon>
-                    <span>Izvještaj</span>
+                    <span>{{ t('nav.report') }}</span>
                 </div>
             </a>
         </nav>
@@ -33,7 +33,7 @@
             <a class="nav-item" routerLink="/volunteer/settings" routerLinkActive="active-link">
                 <div class="nav-item-content">
                     <mat-icon>settings</mat-icon>
-                    <span>Podešavanja</span>
+                    <span>{{ t('nav.settings') }}</span>
                 </div>
             </a>
         </nav>
@@ -67,9 +67,9 @@
         <!-- Profile Menu Popup -->
         <div *ngIf="showProfileMenu" class="profile-menu-container">
             <div class="profile-menu">
-                <button class="menu-item" (click)="showReportModal()">Prijavi problem</button>
+                <button class="menu-item" (click)="showReportModal()">{{ t('topbar.reportProblem') }}</button>
                 <div class="divider"></div>
-                <button class="menu-item" (click)="logout()">Odjavi se</button>
+                <button class="menu-item" (click)="logout()">{{ t('topbar.logout') }}</button>
             </div>
         </div>
 
@@ -77,34 +77,34 @@
         <div *ngIf="showReportProblemModal" class="modal-overlay">
             <div class="modal-content">
                 <button class="modal-close-button" (click)="closeReportModal()">×</button>
-                <h2>Prijavi problem</h2>
-                <p>Pomozite nam da poboljšamo platformu.</p>
+                <h2>{{ t('reportModal.title') }}</h2>
+                <p>{{ t('reportModal.subtitle') }}</p>
                 <form (ngSubmit)="submitReport()">
                     <mat-form-field appearance="outline">
-                        <mat-label>Vrsta problema</mat-label>
+                        <mat-label>{{ t('reportModal.type') }}</mat-label>
                         <mat-select [ngModel]="selectedReportType" (ngModelChange)="selectedReportType = $event" name="reportType">
                             <mat-option *ngFor="let type of reportTypes" [value]="type">{{ type }}</mat-option>
                         </mat-select>
                     </mat-form-field>
 
                     <mat-form-field appearance="outline">
-                        <mat-label>Naslov</mat-label>
+                        <mat-label>{{ t('reportModal.titleField') }}</mat-label>
                         <input matInput [ngModel]="reportTitle" (ngModelChange)="reportTitle = $event" name="reportTitle" required>
                     </mat-form-field>
 
                     <mat-form-field appearance="outline">
-                        <mat-label>Opis</mat-label>
+                        <mat-label>{{ t('reportModal.description') }}</mat-label>
                         <textarea matInput [ngModel]="reportDescription" (ngModelChange)="reportDescription = $event"
                                   name="reportDescription" rows="5" required></textarea>
                     </mat-form-field>
 
                     <p style="font-size: 13px; color: #666; margin-top: -10px; margin-bottom: 15px;">
-                        Daljnja komunikacija će se odvijati putem emaila koji ste koristili za registraciju.
+                        {{ t('reportModal.emailNote') }}
                     </p>
 
                     <button mat-raised-button type="submit"
                             style="background-color:#f97828; color:white; width: 100px; margin-left:400px;">
-                        Pošalji
+                        {{ t('reportModal.submit') }}
                     </button>
                 </form>
             </div>

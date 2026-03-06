@@ -8,22 +8,22 @@ namespace RS1_2024_25.API.Data.Models;
 public class UserRating : IMyBaseEntity
 {
     [Key]
-    public int ID { get; set; } 
+    public int ID { get; set; }
 
-    [ForeignKey(nameof(User))]
-    public int VolunteerId { get; set; } 
-    public User? Volunteer { get; set; }
+    [ForeignKey(nameof(Volunteer))]
+    public int VolunteerId { get; set; }
+    public AppUser? Volunteer { get; set; }
 
     [ForeignKey(nameof(Event))]
-    public int EventId { get; set; } 
+    public int EventId { get; set; }
     public Event? Event { get; set; }
 
     [Required]
     [Range(1, 5)]
-    public int Rating { get; set; } // Numeric rating (1 to 5)
+    public int Rating { get; set; }
 
     [MaxLength(500)]
-    public string? Comment { get; set; } // Comment for the rating
+    public string? Comment { get; set; }
 
     [Required]
     public DateTime RatedAt { get; set; }

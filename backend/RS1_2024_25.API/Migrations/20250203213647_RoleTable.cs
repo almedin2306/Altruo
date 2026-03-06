@@ -22,14 +22,16 @@ namespace RS1_2024_25.API.Migrations
                 name: "Role",
                 newName: "Roles");
 
-            migrationBuilder.AlterColumn<byte[]>(
+            // AlterColumn ne radi nvarchar->varbinary, moramo drop+add
+            migrationBuilder.DropColumn(
+                name: "ProfilePicture",
+                table: "AppUsers");
+
+            migrationBuilder.AddColumn<byte[]>(
                 name: "ProfilePicture",
                 table: "AppUsers",
                 type: "varbinary(max)",
-                nullable: true,
-                oldClrType: typeof(string),
-                oldType: "nvarchar(max)",
-                oldNullable: true);
+                nullable: true);
 
             migrationBuilder.AddPrimaryKey(
                 name: "PK_Roles",
@@ -59,14 +61,15 @@ namespace RS1_2024_25.API.Migrations
                 name: "Roles",
                 newName: "Role");
 
-            migrationBuilder.AlterColumn<string>(
+            migrationBuilder.DropColumn(
+                name: "ProfilePicture",
+                table: "AppUsers");
+
+            migrationBuilder.AddColumn<string>(
                 name: "ProfilePicture",
                 table: "AppUsers",
                 type: "nvarchar(max)",
-                nullable: true,
-                oldClrType: typeof(byte[]),
-                oldType: "varbinary(max)",
-                oldNullable: true);
+                nullable: true);
 
             migrationBuilder.AddPrimaryKey(
                 name: "PK_Role",

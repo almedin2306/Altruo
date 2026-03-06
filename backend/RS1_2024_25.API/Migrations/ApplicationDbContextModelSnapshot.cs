@@ -17,7 +17,7 @@ namespace RS1_2024_25.API.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.0")
+                .HasAnnotation("ProductVersion", "9.0.3")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -427,55 +427,6 @@ namespace RS1_2024_25.API.Migrations
                     b.ToTable("Roles");
                 });
 
-            modelBuilder.Entity("RS1_2024_25.API.Data.Models.User", b =>
-                {
-                    b.Property<int>("ID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ID"));
-
-                    b.Property<string>("Email")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("FirstName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("LastName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("MyTaskID")
-                        .HasColumnType("int");
-
-                    b.Property<string>("PasswordHash")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PhoneNumber")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Role")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("TwoFactorEnabled")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("Username")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("ID");
-
-                    b.HasIndex("MyTaskID");
-
-                    b.ToTable("User");
-                });
-
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.UserEvent", b =>
                 {
                     b.Property<int>("ID")
@@ -638,13 +589,13 @@ namespace RS1_2024_25.API.Migrations
 
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.Achievement", b =>
                 {
-                    b.HasOne("RS1_2024_25.API.Data.Models.User", "User")
+                    b.HasOne("RS1_2024_25.API.Data.Models.AppUser", "AppUser")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
-                    b.Navigation("User");
+                    b.Navigation("AppUser");
                 });
 
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.AppUser", b =>
@@ -707,7 +658,7 @@ namespace RS1_2024_25.API.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
-                    b.HasOne("RS1_2024_25.API.Data.Models.User", "Volunteer")
+                    b.HasOne("RS1_2024_25.API.Data.Models.AppUser", "Volunteer")
                         .WithMany()
                         .HasForeignKey("VolunteerId")
                         .OnDelete(DeleteBehavior.NoAction)
@@ -725,15 +676,15 @@ namespace RS1_2024_25.API.Migrations
                         .HasForeignKey("EventId")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RS1_2024_25.API.Data.Models.User", "User")
+                    b.HasOne("RS1_2024_25.API.Data.Models.AppUser", "AppUser")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
-                    b.Navigation("Event");
+                    b.Navigation("AppUser");
 
-                    b.Navigation("User");
+                    b.Navigation("Event");
                 });
 
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.MyTask", b =>
@@ -754,15 +705,15 @@ namespace RS1_2024_25.API.Migrations
                         .HasForeignKey("EventId")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("RS1_2024_25.API.Data.Models.User", "User")
+                    b.HasOne("RS1_2024_25.API.Data.Models.AppUser", "AppUser")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
-                    b.Navigation("Event");
+                    b.Navigation("AppUser");
 
-                    b.Navigation("User");
+                    b.Navigation("Event");
                 });
 
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.Recommendation", b =>
@@ -773,7 +724,7 @@ namespace RS1_2024_25.API.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
-                    b.HasOne("RS1_2024_25.API.Data.Models.User", "Volunteer")
+                    b.HasOne("RS1_2024_25.API.Data.Models.AppUser", "Volunteer")
                         .WithMany()
                         .HasForeignKey("VolunteerId")
                         .OnDelete(DeleteBehavior.NoAction)
@@ -784,14 +735,6 @@ namespace RS1_2024_25.API.Migrations
                     b.Navigation("Volunteer");
                 });
 
-            modelBuilder.Entity("RS1_2024_25.API.Data.Models.User", b =>
-                {
-                    b.HasOne("RS1_2024_25.API.Data.Models.MyTask", null)
-                        .WithMany("AssignedVolunteers")
-                        .HasForeignKey("MyTaskID")
-                        .OnDelete(DeleteBehavior.NoAction);
-                });
-
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.UserEvent", b =>
                 {
                     b.HasOne("RS1_2024_25.API.Data.Models.Event", "Event")
@@ -800,15 +743,15 @@ namespace RS1_2024_25.API.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
-                    b.HasOne("RS1_2024_25.API.Data.Models.User", "User")
+                    b.HasOne("RS1_2024_25.API.Data.Models.AppUser", "AppUser")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
-                    b.Navigation("Event");
+                    b.Navigation("AppUser");
 
-                    b.Navigation("User");
+                    b.Navigation("Event");
                 });
 
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.UserRating", b =>
@@ -819,7 +762,7 @@ namespace RS1_2024_25.API.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
-                    b.HasOne("RS1_2024_25.API.Data.Models.User", "Volunteer")
+                    b.HasOne("RS1_2024_25.API.Data.Models.AppUser", "Volunteer")
                         .WithMany()
                         .HasForeignKey("VolunteerId")
                         .OnDelete(DeleteBehavior.NoAction)
@@ -849,20 +792,15 @@ namespace RS1_2024_25.API.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
-                    b.HasOne("RS1_2024_25.API.Data.Models.User", "User")
+                    b.HasOne("RS1_2024_25.API.Data.Models.AppUser", "AppUser")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
+                    b.Navigation("AppUser");
+
                     b.Navigation("EventCategory");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("RS1_2024_25.API.Data.Models.MyTask", b =>
-                {
-                    b.Navigation("AssignedVolunteers");
                 });
 #pragma warning restore 612, 618
         }

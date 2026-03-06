@@ -85,14 +85,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 var app = builder.Build();
 
-// ============ SEED DATABASE ============
-using (var scope = app.Services.CreateScope())
-{
-    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    // Opciono: automatski primijeni migracije (zakomentiši ako ne želiš)
-    // db.Database.Migrate();
-    await SeedData.Initialize(db);
-}
+// Seed se ne pokreće automatski. Koristi POST /api/seed/run u Swaggeru.
 
 // ============ MIDDLEWARE PIPELINE ============
 app.UseSwagger();

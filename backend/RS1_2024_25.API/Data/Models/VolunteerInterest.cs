@@ -7,13 +7,13 @@ namespace RS1_2024_25.API.Data.Models;
 public class VolunteerInterest : IMyBaseEntity
 {
     [Key]
-    public int ID { get; set; } // Primary Key
+    public int ID { get; set; }
 
-    [ForeignKey(nameof(User))]
-    public int UserId { get; set; } // Foreign Key reference to User (Volunteer)
-    public User? User { get; set; }
+    [ForeignKey(nameof(AppUser))]
+    public int UserId { get; set; }
+    public AppUser? AppUser { get; set; }
 
     [ForeignKey(nameof(Category))]
-    public int CategoryId { get; set; } // Foreign Key reference to EventCategory
+    public int CategoryId { get; set; }
     public Category? EventCategory { get; set; }
 }

@@ -8,15 +8,15 @@ namespace RS1_2024_25.API.Data.Models;
 public class Achievement : IMyBaseEntity
 {
     [Key]
-    public int ID { get; set; } // Primary Key
+    public int ID { get; set; }
 
-    [ForeignKey(nameof(User))]
-    public int UserId { get; set; } // Foreign Key reference to User
-    public User? User { get; set; }
-
-    [Required]
-    public int TotalHours { get; set; } // Total hours of volunteer work
+    [ForeignKey(nameof(AppUser))]
+    public int UserId { get; set; }
+    public AppUser? AppUser { get; set; }
 
     [Required]
-    public DateTime LastUpdated { get; set; } // Date of last update
+    public int TotalHours { get; set; }
+
+    [Required]
+    public DateTime LastUpdated { get; set; }
 }

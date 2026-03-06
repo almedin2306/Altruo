@@ -7,17 +7,17 @@ namespace RS1_2024_25.API.Data.Models;
 public class UserEvent : IMyBaseEntity
 {
     [Key]
-    public int ID { get; set; } // Primary Key
+    public int ID { get; set; }
 
-    [ForeignKey(nameof(User))]
-    public int UserId { get; set; } // Foreign Key reference to User
-    public User? User { get; set; }
+    [ForeignKey(nameof(AppUser))]
+    public int UserId { get; set; }
+    public AppUser? AppUser { get; set; }
 
     [ForeignKey(nameof(Event))]
-    public int EventId { get; set; } // Foreign Key reference to Event
+    public int EventId { get; set; }
     public Event? Event { get; set; }
 
     [Required]
     [MaxLength(20)]
-    public string Status { get; set; } // e.g., "signed_up", "cancelled", "assigned"
+    public string Status { get; set; } // "signed_up", "cancelled", "assigned"
 }

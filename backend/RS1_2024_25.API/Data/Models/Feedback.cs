@@ -8,20 +8,20 @@ namespace RS1_2024_25.API.Data.Models;
 public class Feedback : IMyBaseEntity
 {
     [Key]
-    public int ID { get; set; } // Primary Key
+    public int ID { get; set; }
 
-    [ForeignKey(nameof(User))]
-    public int UserId { get; set; } // Foreign Key reference to User (Volunteer)
-    public User? User { get; set; }
+    [ForeignKey(nameof(AppUser))]
+    public int UserId { get; set; }
+    public AppUser? AppUser { get; set; }
 
     [ForeignKey(nameof(Event))]
-    public int? EventId { get; set; } // Foreign Key reference to Event (optional)
+    public int? EventId { get; set; }
     public Event? Event { get; set; }
 
     [Required]
     [MaxLength(1000)]
-    public string Content { get; set; } // Content of the feedback
+    public string Content { get; set; }
 
     [Required]
-    public DateTime CreatedAt { get; set; } // Date of feedback creation
+    public DateTime CreatedAt { get; set; }
 }

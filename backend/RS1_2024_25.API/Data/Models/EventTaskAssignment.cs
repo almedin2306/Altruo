@@ -8,15 +8,15 @@ namespace RS1_2024_25.API.Data.Models;
 public class EventTaskAssignment : IMyBaseEntity
 {
     [Key]
-    public int ID { get; set; } 
+    public int ID { get; set; }
 
     [ForeignKey(nameof(Task))]
-    public int TaskId { get; set; } 
+    public int TaskId { get; set; }
     public MyTask? Task { get; set; }
 
-    [ForeignKey(nameof(User))]
-    public int VolunteerId { get; set; } 
-    public User? Volunteer { get; set; }
+    [ForeignKey(nameof(Volunteer))]
+    public int VolunteerId { get; set; }
+    public AppUser? Volunteer { get; set; }
 
     [Required]
     public DateTime AssignedAt { get; set; }

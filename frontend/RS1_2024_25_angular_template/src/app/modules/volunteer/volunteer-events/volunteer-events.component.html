@@ -1,0 +1,128 @@
+<div class="events-page">
+
+  <!-- ── PAGE HEADER ─────────────────────────────────────────── -->
+  <div class="page-header">
+    <div class="page-header-text">
+      <h1>Dostupni događaji</h1>
+      <p>Pronađi događaj koji ti odgovara i prijavi se kao volonter</p>
+    </div>
+    <div class="event-count" *ngIf="!isLoading">
+      <span class="count-badge">{{ events.length }}</span>
+      <span class="count-label">{{ events.length === 1 ? 'događaj' : 'događaja' }}</span>
+    </div>
+  </div>
+
+  <!-- ── FILTER BAR ───────────────────────────────────────────── -->
+  <div class="filter-bar">
+
+    <!-- Search -->
+    <div class="search-box">
+      <mat-icon class="search-icon">search</mat-icon>
+      <input
+        class="search-input"
+        type="text"
+        placeholder="Pretraži naziv, organizaciju ili lokaciju..."
+        [ngModel]="searchTerm"
+        (ngModelChange)="onSearchInput($event)"
+      />
+      <button *ngIf="searchTerm" class="icon-btn" (click)="onSearchInput('')">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <div class="filters-right">
+
+      <!-- Category -->
+      <div class="custom-select-wrapper">
+        <mat-icon class="select-icon">category</mat-icon>
+        <select class="custom-select" [(ngModel)]="selectedCategory" (ngModelChange)="onFilterChange()">
+          <option [value]="0">Sve kategorije</option>
+          <option *ngFor="let cat of categories" [value]="cat.id">
+            {{ getCategoryIcon(cat.name) }} {{ cat.name }}
+          </option>
+        </select>
+        <mat-icon class="chevron-icon">expand_more</mat-icon>
+      </div>
+
+      <!-- City -->
+      <div class="custom-select-wrapper">
+        <mat-icon class="select-icon">location_on</mat-icon>
+        <select class="custom-select" [(ngModel)]="selectedCity" (ngModelChange)="onFilterChange()">
+          <option value="">Svi gradovi</option>
+          <option *ngFor="let city of cities" [value]="city">{{ city }}</option>
+        </select>
+        <mat-icon class="chevron-icon">expand_more</mat-icon>
+      </div>
+
+      <!-- Sort -->
+      <div class="custom-select-wrapper sort-select">
+        <mat-icon class="select-icon">swap_vert</mat-icon>
+        <select class="custom-select" [(ngModel)]="sortBy" (ngModelChange)="onFilterChange()">
+          <option *ngFor="let opt of sortOptions" [value]="opt.value">{{ opt.label }}</option>
+        </select>
+        <mat-icon class="chevron-icon">expand_more</mat-icon>
+      </div>
+
+      <!-- Reset -->
+      <button class="reset-btn" *ngIf="hasActiveFilters" (click)="clearFilters()">
+        <mat-icon>filter_alt_off</mat-icon>
+        Resetuj
+      </button>
+
+    </div>
+  </div>
+
+  <!-- Active filter chips -->
+  <div class="active-filters" *ngIf="hasActiveFilters">
+    <span class="chip" *ngIf="searchTerm">
+      🔍 "{{ searchTerm }}"
+      <button (click)="onSearchInput('')"><mat-icon>close</mat-icon></button>
+    </span>
+    <span class="chip" *ngIf="selectedCategory">
+      {{ getCategoryIcon(getCategoryName(selectedCategory)) }} {{ getCategoryName(selectedCategory) }}
+      <button (click)="selectedCategory = 0; onFilterChange()"><mat-icon>close</mat-icon></button>
+    </span>
+    <span class="chip" *ngIf="selectedCity">
+      📍 {{ selectedCity }}
+      <button (click)="selectedCity = ''; onFilterChange()"><mat-icon>close</mat-icon></button>
+    </span>
+  </div>
+
+  <!-- ── LOADING ── -->
+  <div class="state-container" *ngIf="isLoading">
+    <div class="loading-spinner">
+      <div class="spinner-ring"></div>
+      <p>Učitavanje događaja...</p>
+    </div>
+  </div>
+
+  <!-- ── ERROR ── -->
+  <div class="state-container" *ngIf="hasError && !isLoading">
+    <div class="empty-state">
+      <mat-icon>error_outline</mat-icon>
+      <h3>Greška pri učitavanju</h3>
+      <p>Nije moguće dohvatiti događaje. Pokušaj ponovo.</p>
+      <button class="retry-btn" (click)="onFilterChange()">Pokušaj ponovo</button>
+    </div>
+  </div>
+
+  <!-- ── EMPTY ── -->
+  <div class="state-container" *ngIf="!isLoading && !hasError && events.length === 0">
+    <div class="empty-state">
+      <mat-icon>event_busy</mat-icon>
+      <h3>Nema dostupnih događaja</h3>
+      <p *ngIf="hasActiveFilters">Nijedan događaj ne odgovara tvojim filterima.</p>
+      <p *ngIf="!hasActiveFilters">Trenutno nema aktivnih događaja. Provjeri opet uskoro!</p>
+      <button class="retry-btn" *ngIf="hasActiveFilters" (click)="clearFilters()">Ukloni filtere</button>
+    </div>
+  </div>
+
+  <!-- ── EVENTS GRID ── -->
+  <div class="events-grid" *ngIf="!isLoading && !hasError && events.length > 0">
+    <app-event-card
+      *ngFor="let event of events"
+      [event]="event">
+    </app-event-card>
+  </div>
+
+</div>

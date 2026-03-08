@@ -1,33 +1,38 @@
 <div class="card">
 
-  <!-- Header sa slikom u pozadini — binding na event.imageUrl -->
+  <!-- Header sa slikom u pozadini -->
   <div class="card-header" [style.background]="'url(' + event.imageUrl + ') no-repeat center/cover'">
 
-    <!-- Datum badge -->
-    <div class="date-badge" style="position: relative; z-index: 2;">
-      <span>{{ event.day }}</span>
-      <span>{{ event.month }}</span>
+    <div class="card-header-top">
+      <!-- Datum badge -->
+      <div class="date-badge">
+        <span class="date-day">{{ event.day }}</span>
+        <span class="date-month">{{ event.month }}</span>
+      </div>
+
+      <!-- Category badge (ako postoji) -->
+      <div class="category-badge" *ngIf="event.categoryName">
+        <span>{{ event.categoryIcon }} {{ event.categoryName }}</span>
+      </div>
     </div>
 
-    <!-- Naziv i lokacija događaja -->
-    <h3 style="position: relative; z-index: 2;">{{ event.title }}</h3>
-    <p style="position: relative; z-index: 2;">{{ event.location }}</p>
+    <!-- Naziv i lokacija -->
+    <div class="card-header-bottom">
+      <h3>{{ event.title }}</h3>
+      <p><span>📍</span> {{ event.location }}</p>
+    </div>
   </div>
 
-  <!-- Sadržaj: vrijeme i slobodna mjesta -->
+  <!-- Sadržaj -->
   <div class="card-content">
-    <p>⏰ {{ event.timeRange }} &nbsp;&nbsp; | &nbsp;&nbsp; {{ event.remainingPlaces }}</p>
+    <p class="time-row">⏰ {{ event.timeRange }} &nbsp;·&nbsp; {{ event.remainingPlaces }}</p>
   </div>
 
-  <!-- Footer: logo organizatora i ime -->
+  <!-- Footer: organizator -->
   <div class="card-footer">
     <div class="info">
       <img [src]="event.organizerLogoUrl" alt="Organizator">
       <span>{{ event.organizerName }}</span>
     </div>
-    <!--
-      Ako treba dugme (npr. "Otkaži prijavu"), dodaj ovdje i uncommentaj Output u .ts:
-      <button (click)="onCancelClick()">Otkaži prijavu</button>
-    -->
   </div>
 </div>

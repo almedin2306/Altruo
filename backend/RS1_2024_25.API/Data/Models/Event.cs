@@ -8,7 +8,7 @@ namespace RS1_2024_25.API.Data.Models;
 public class Event : IMyBaseEntity
 {
     [Key]
-    public int ID { get; set; } 
+    public int ID { get; set; }
 
     [Required]
     [MaxLength(100)]
@@ -28,7 +28,7 @@ public class Event : IMyBaseEntity
     public DateTime EndDate { get; set; }
 
     [ForeignKey(nameof(Organizer))]
-    public int OrganizerId { get; set; } 
+    public int OrganizerId { get; set; }
     public Organizer? Organizer { get; set; }
 
     [Required]
@@ -39,6 +39,8 @@ public class Event : IMyBaseEntity
     public string Status { get; set; } // "active", "completed", "cancelled"
 
     [ForeignKey(nameof(Category))]
-    public int CategoryId { get; set; } 
+    public int CategoryId { get; set; }
     public Category? EventCategory { get; set; }
+
+    public List<MyTask>? Tasks { get; set; }
 }

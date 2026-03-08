@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { MyConfig } from '../my-config';
 import { Observable } from 'rxjs';
 
@@ -29,6 +29,35 @@ export interface UpdateVolunteerRequest {
   profilePicture?: string; // čisti base64 bez prefiksa
 }
 
+
+export interface AvailableEventDto {
+  id: number;
+  name: string;
+  description?: string;
+  location: string;
+  city: string;
+  startDate: string;
+  endDate: string;
+  status: string;
+  categoryName: string;
+  categoryId: number;
+  organizerName: string;
+  taskCount: number;
+  totalVolunteersNeeded: number;
+}
+
+export interface CategoryDto {
+  id: number;
+  name: string;
+}
+
+export interface EventFilterParams {
+  search?: string;
+  categoryId?: number;
+  city?: string;
+  sortBy?: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class VolunteerService {
   private http = inject(HttpClient);
@@ -45,4 +74,22 @@ export class VolunteerService {
   deleteProfile(): Observable<void> {
     return this.http.delete<void>(this.baseUrl + 'delete');
   }
+
+  getAvailableEvents(params: EventFilterParams): Observable<AvailableEventDto[]> {
+    let httpParams = new HttpParams();
+    if (params.search)     httpParams = httpParams.set('search', params.search);
+    if (params.categoryId) httpParams = httpParams.set('categoryId', params.categoryId.toString());
+    if (params.city)       httpParams = httpParams.set('city', params.city);
+    if (params.sortBy)     httpParams = httpParams.set('sortBy', params.sortBy);
+    return this.http.get<AvailableEventDto[]>(this.baseUrl + 'events', { params: httpParams });
+  }
+
+  getEventCategories(): Observable<CategoryDto[]> {
+    return this.http.get<CategoryDto[]>(this.baseUrl + 'events/categories');
+  }
+
+  getEventCities(): Observable<string[]> {
+    return this.http.get<string[]>(this.baseUrl + 'events/cities');
+  }
+
 }

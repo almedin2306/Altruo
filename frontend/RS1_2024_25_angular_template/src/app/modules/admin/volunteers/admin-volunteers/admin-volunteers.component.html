@@ -9,13 +9,10 @@
       <div>
         <h1 class="page-title">Volonteri</h1>
         <p class="page-subtitle">
-          Ukupno registrovanih:
-          <span class="count-badge">{{ allVolunteers.length }}</span>
+          Ukupno registrovanih: <span class="count-badge">{{ allVolunteers.length }}</span>
         </p>
       </div>
     </div>
-
-    <!-- Stats chips -->
     <div class="header-stats">
       <div class="stat-chip male">
         <mat-icon>male</mat-icon>
@@ -55,12 +52,8 @@
       <option *ngFor="let c of uniqueCountries" [value]="c">{{ c }}</option>
     </select>
 
-    <button
-      *ngIf="searchTerm || genderFilter || countryFilter"
-      class="reset-filters-btn"
-      (click)="clearFilters()">
-      <mat-icon>filter_alt_off</mat-icon>
-      Resetuj
+    <button *ngIf="searchTerm || genderFilter || countryFilter" class="reset-filters-btn" (click)="clearFilters()">
+      <mat-icon>filter_alt_off</mat-icon> Resetuj
     </button>
   </div>
 
@@ -88,86 +81,115 @@
     <table class="volunteers-table">
       <thead>
       <tr>
-        <th class="col-volunteer">Volonter</th>
-        <th class="col-contact">Kontakt</th>
-        <th class="col-location">Lokacija</th>
-        <th class="col-gender">Spol</th>
-        <th class="col-age">Starost</th>
-        <th class="col-date">Registracija</th>
-        <th class="col-actions">Akcije</th>
+        <th>Volonter</th>
+        <th>Email</th>
+        <th>Telefon</th>
+        <th>Grad / Država</th>
+        <th>Spol</th>
+        <th>Datum rođenja</th>
+        <th>Registracija</th>
+        <th class="col-actions-header">Akcije</th>
       </tr>
       </thead>
       <tbody>
-      <tr *ngFor="let v of pagedVolunteers; let i = index" class="volunteer-row">
+      <tr
+        *ngFor="let v of pagedVolunteers"
+        class="volunteer-row"
+        [class.editing-row]="v.editing">
 
-        <!-- Avatar + Ime -->
-        <td class="col-volunteer">
+        <!-- ── Avatar + Ime + Prezime (editabilno) ── -->
+        <td>
           <div class="volunteer-identity">
             <div class="avatar" [style.background-color]="getAvatarColor(v)">
-              <img
-                *ngIf="v.profilePicture"
-                [src]="'data:image/jpeg;base64,' + v.profilePicture"
-                alt="Profilna slika" />
+              <img *ngIf="v.profilePicture" [src]="'data:image/jpeg;base64,' + v.profilePicture" alt="Slika" />
               <span *ngIf="!v.profilePicture">{{ getInitials(v) }}</span>
             </div>
-            <div class="volunteer-name-block">
+            <div class="name-fields" *ngIf="!v.editing">
               <span class="full-name">{{ v.firstName }} {{ v.lastName }}</span>
               <span class="volunteer-id">#{{ v.id }}</span>
             </div>
+            <div class="name-fields" *ngIf="v.editing">
+              <input class="edit-input name-input" [(ngModel)]="v.firstName" placeholder="Ime" />
+              <input class="edit-input name-input" [(ngModel)]="v.lastName" placeholder="Prezime" />
+            </div>
           </div>
         </td>
 
-        <!-- Kontakt -->
-        <td class="col-contact">
-          <div class="contact-block">
-              <span class="contact-email">
-                <mat-icon class="inline-icon">mail_outline</mat-icon>
-                {{ v.email }}
-              </span>
-            <span class="contact-phone" *ngIf="v.phoneNumber">
-                <mat-icon class="inline-icon">phone</mat-icon>
-              {{ v.phoneNumber }}
-              </span>
-          </div>
+        <!-- ── Email ── -->
+        <td>
+          <span *ngIf="!v.editing" class="cell-text">{{ v.email }}</span>
+          <input *ngIf="v.editing" class="edit-input" [(ngModel)]="v.email" placeholder="Email" type="email" />
         </td>
 
-        <!-- Lokacija -->
-        <td class="col-location">
-          <div class="location-block">
+        <!-- ── Telefon ── -->
+        <td>
+          <span *ngIf="!v.editing" class="cell-text muted">{{ v.phoneNumber || '—' }}</span>
+          <input *ngIf="v.editing" class="edit-input" [(ngModel)]="v.phoneNumber" placeholder="Telefon" />
+        </td>
+
+        <!-- ── Grad / Država ── -->
+        <td>
+          <div *ngIf="!v.editing" class="location-block">
             <mat-icon class="inline-icon loc-icon">location_on</mat-icon>
             <span>{{ v.city || '—' }}<ng-container *ngIf="v.city && v.country">, </ng-container>{{ v.country || '' }}</span>
           </div>
+          <div *ngIf="v.editing" class="edit-location">
+            <input class="edit-input" [(ngModel)]="v.city" placeholder="Grad" />
+            <input class="edit-input" [(ngModel)]="v.country" placeholder="Država" />
+          </div>
         </td>
 
-        <!-- Spol badge -->
-        <td class="col-gender">
-            <span
-              class="gender-badge"
-              [class.male]="v.gender === 'Muški'"
-              [class.female]="v.gender === 'Ženski'"
-              [class.other]="v.gender !== 'Muški' && v.gender !== 'Ženski'">
+        <!-- ── Spol ── -->
+        <td>
+            <span *ngIf="!v.editing"
+                  class="gender-badge"
+                  [class.male]="v.gender === 'Muški'"
+                  [class.female]="v.gender === 'Ženski'"
+                  [class.other]="v.gender !== 'Muški' && v.gender !== 'Ženski'">
               {{ v.gender || '—' }}
             </span>
+          <select *ngIf="v.editing" class="edit-select" [(ngModel)]="v.gender">
+            <option *ngFor="let g of genderOptions" [value]="g">{{ g }}</option>
+          </select>
         </td>
 
-        <!-- Starost -->
-        <td class="col-age">
-          <span class="age-display">{{ getAge(v.dateOfBirth) }} god.</span>
+        <!-- ── Datum rodjenja ── -->
+        <td>
+            <span *ngIf="!v.editing" class="cell-text muted">
+              {{ formatDate(v.dateOfBirth) }}
+              <span class="age-tag">{{ getAge(v.dateOfBirth) }} god.</span>
+            </span>
+          <input *ngIf="v.editing" class="edit-input" type="date"
+                 [ngModel]="toInputDate(v.dateOfBirth)"
+                 (ngModelChange)="v.dateOfBirth = $event" />
         </td>
 
-        <!-- Datum registracije -->
-        <td class="col-date">
-          <span class="date-display">{{ formatDate(v.dateOfRegistration) }}</span>
+        <!-- ── Datum registracije (read-only) ── -->
+        <td>
+          <span class="cell-text muted">{{ formatDate(v.dateOfRegistration) }}</span>
         </td>
 
-        <!-- Akcije -->
+        <!-- ── Akcije ── -->
         <td class="col-actions">
-          <button
-            class="delete-btn"
-            (click)="deleteVolunteer(v)"
-            matTooltip="Obriši volontera">
-            <mat-icon>delete_outline</mat-icon>
-          </button>
+          <!-- VIEW MODE -->
+          <ng-container *ngIf="!v.editing">
+            <button class="action-btn edit-btn" (click)="startEdit(v)" matTooltip="Uredi volontera">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button class="action-btn delete-btn" (click)="deleteVolunteer(v)" matTooltip="Obriši volontera">
+              <mat-icon>delete_outline</mat-icon>
+            </button>
+          </ng-container>
+
+          <!-- EDIT MODE -->
+          <ng-container *ngIf="v.editing">
+            <button class="action-btn save-btn" (click)="saveEdit(v)" [disabled]="v.saving" matTooltip="Sačuvaj izmjene">
+              <mat-icon>{{ v.saving ? 'hourglass_empty' : 'check' }}</mat-icon>
+            </button>
+            <button class="action-btn cancel-btn" (click)="cancelEdit(v)" [disabled]="v.saving" matTooltip="Otkaži">
+              <mat-icon>close</mat-icon>
+            </button>
+          </ng-container>
         </td>
 
       </tr>
@@ -177,32 +199,16 @@
 
   <!-- ── PAGINATION ── -->
   <div class="pagination" *ngIf="!isLoading && totalPages > 1">
-    <button
-      class="page-btn"
-      [class.disabled]="currentPage === 1"
-      (click)="onPageChange(currentPage - 1)">
+    <button class="page-btn" [class.disabled]="currentPage === 1" (click)="onPageChange(currentPage - 1)">
       <mat-icon>chevron_left</mat-icon>
     </button>
-
-    <button
-      *ngFor="let p of pages"
-      class="page-btn"
-      [class.active]="p === currentPage"
-      (click)="onPageChange(p)">
+    <button *ngFor="let p of pages" class="page-btn" [class.active]="p === currentPage" (click)="onPageChange(p)">
       {{ p }}
     </button>
-
-    <button
-      class="page-btn"
-      [class.disabled]="currentPage === totalPages"
-      (click)="onPageChange(currentPage + 1)">
+    <button class="page-btn" [class.disabled]="currentPage === totalPages" (click)="onPageChange(currentPage + 1)">
       <mat-icon>chevron_right</mat-icon>
     </button>
-
-    <span class="page-info">
-      Stranica {{ currentPage }} od {{ totalPages }}
-      ({{ filteredVolunteers.length }} rezultata)
-    </span>
+    <span class="page-info">Stranica {{ currentPage }} od {{ totalPages }} ({{ filteredVolunteers.length }} rezultata)</span>
   </div>
 
 </div>

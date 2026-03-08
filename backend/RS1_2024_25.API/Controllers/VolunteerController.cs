@@ -18,13 +18,30 @@ namespace RS1_2024_25.API.Controllers
         // Samo Admin može vidjeti sve volontere
         [Authorize(Roles = "Admin")]
         [HttpGet("all")]
-        public async Task<ActionResult<List<Volunteer>>> GetAllVolunteers(CancellationToken cancellationToken)
+        public async Task<ActionResult<List<VolunteerDetailsDto>>> GetAllVolunteers(CancellationToken cancellationToken)
         {
             var volunteers = await dbContext.AppUsers
                 .OfType<Volunteer>()
                 .ToListAsync(cancellationToken);
 
-            return Ok(volunteers);
+            var result = volunteers.Select(v => new VolunteerDetailsDto
+            {
+                Id = v.Id,
+                Email = v.Email,
+                FirstName = v.FirstName,
+                LastName = v.LastName,
+                PhoneNumber = v.PhoneNumber,
+                City = v.City,
+                Country = v.Country,
+                DateOfBirth = v.DateOfBirth,
+                Gender = v.Gender,
+                ProfilePicture = v.ProfilePicture != null && v.ProfilePicture.Length > 0
+                                        ? Convert.ToBase64String(v.ProfilePicture)
+                                        : null,
+                DateOfRegistration = v.DateOfRegistration
+            }).ToList();
+
+            return Ok(result);
         }
 
         // Dohvata profil trenutno ulogovanog volontera
@@ -261,6 +278,112 @@ namespace RS1_2024_25.API.Controllers
                 .ToList();
 
             return Ok(cities);
+        }
+
+
+        // ─────────────────────────────────────────────────────────────────
+        // Admin: Ažurira podatke bilo kojeg volontera po ID-u
+        // PUT /api/Volunteer/admin/{id}
+        // ─────────────────────────────────────────────────────────────────
+        [Authorize(Roles = "Admin")]
+        [HttpPut("admin/{id}")]
+        public async Task<ActionResult<VolunteerDetailsDto>> AdminUpdateVolunteer(
+            int id, [FromBody] AdminUpdateVolunteerDto dto, CancellationToken cancellationToken)
+        {
+            var volunteer = await dbContext.AppUsers
+                .OfType<Volunteer>()
+                .FirstOrDefaultAsync(v => v.Id == id, cancellationToken);
+
+            if (volunteer == null)
+                return NotFound("Volonter nije pronađen");
+
+            // Provjera da novi email nije zauzet
+            if (!string.IsNullOrEmpty(dto.Email) && dto.Email != volunteer.Email)
+            {
+                var emailTaken = await dbContext.AppUsers
+                    .AnyAsync(u => u.Email == dto.Email && u.Id != id, cancellationToken);
+                if (emailTaken)
+                    return BadRequest("Email adresa je već u upotrebi");
+            }
+
+            if (!string.IsNullOrEmpty(dto.Email)) volunteer.Email = dto.Email;
+            if (!string.IsNullOrEmpty(dto.FirstName)) volunteer.FirstName = dto.FirstName;
+            if (!string.IsNullOrEmpty(dto.LastName)) volunteer.LastName = dto.LastName;
+            if (!string.IsNullOrEmpty(dto.PhoneNumber)) volunteer.PhoneNumber = dto.PhoneNumber;
+            if (!string.IsNullOrEmpty(dto.City)) volunteer.City = dto.City;
+            if (!string.IsNullOrEmpty(dto.Country)) volunteer.Country = dto.Country;
+            if (!string.IsNullOrEmpty(dto.Gender)) volunteer.Gender = dto.Gender;
+            if (dto.DateOfBirth.HasValue) volunteer.DateOfBirth = dto.DateOfBirth.Value;
+
+            await dbContext.SaveChangesAsync(cancellationToken);
+
+            string? profilePictureBase64 = null;
+            if (volunteer.ProfilePicture != null && volunteer.ProfilePicture.Length > 0)
+                profilePictureBase64 = Convert.ToBase64String(volunteer.ProfilePicture);
+
+            return Ok(new VolunteerDetailsDto
+            {
+                Id = volunteer.Id,
+                Email = volunteer.Email,
+                FirstName = volunteer.FirstName,
+                LastName = volunteer.LastName,
+                PhoneNumber = volunteer.PhoneNumber,
+                City = volunteer.City,
+                Country = volunteer.Country,
+                DateOfBirth = volunteer.DateOfBirth,
+                Gender = volunteer.Gender,
+                ProfilePicture = profilePictureBase64,
+                DateOfRegistration = volunteer.DateOfRegistration
+            });
+        }
+
+        // ─────────────────────────────────────────────────────────────────
+        // Admin: Briše bilo kojeg volontera po ID-u
+        // DELETE /api/Volunteer/admin/{id}
+        // ─────────────────────────────────────────────────────────────────
+        [Authorize(Roles = "Admin")]
+        [HttpDelete("admin/{id}")]
+        public async Task<IActionResult> AdminDeleteVolunteer(int id, CancellationToken cancellationToken)
+        {
+            var volunteer = await dbContext.AppUsers
+                .OfType<Volunteer>()
+                .FirstOrDefaultAsync(v => v.Id == id, cancellationToken);
+
+            if (volunteer == null)
+                return NotFound("Volonter nije pronađen");
+
+            // Brišemo sve vezane zapise kako bi izbjegli FK constraint greške
+            var taskAssignments = dbContext.EventTaskAssignments.Where(e => e.VolunteerId == id);
+            dbContext.EventTaskAssignments.RemoveRange(taskAssignments);
+
+            var userEvents = dbContext.UserEvents.Where(e => e.UserId == id);
+            dbContext.UserEvents.RemoveRange(userEvents);
+
+            var userRatings = dbContext.UserRatings.Where(e => e.VolunteerId == id);
+            dbContext.UserRatings.RemoveRange(userRatings);
+
+            var recommendations = dbContext.Recommendations.Where(e => e.VolunteerId == id);
+            dbContext.Recommendations.RemoveRange(recommendations);
+
+            var feedbacks = dbContext.Feedbacks.Where(e => e.UserId == id);
+            dbContext.Feedbacks.RemoveRange(feedbacks);
+
+            var notifications = dbContext.Notifications.Where(e => e.UserId == id);
+            dbContext.Notifications.RemoveRange(notifications);
+
+            var achievements = dbContext.Achievements.Where(e => e.UserId == id);
+            dbContext.Achievements.RemoveRange(achievements);
+
+            var interests = dbContext.VolunteerInterests.Where(e => e.UserId == id);
+            dbContext.VolunteerInterests.RemoveRange(interests);
+
+            var refreshTokens = dbContext.RefreshTokens.Where(e => e.UserId == id);
+            dbContext.RefreshTokens.RemoveRange(refreshTokens);
+
+            dbContext.AppUsers.Remove(volunteer);
+            await dbContext.SaveChangesAsync(cancellationToken);
+
+            return NoContent();
         }
 
         private static string ExtractCity(string location)

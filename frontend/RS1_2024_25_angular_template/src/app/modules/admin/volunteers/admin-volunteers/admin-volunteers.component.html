@@ -1,0 +1,208 @@
+<div class="volunteers-page">
+
+  <!-- ── PAGE HEADER ── -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="page-icon">
+        <mat-icon>volunteer_activism</mat-icon>
+      </div>
+      <div>
+        <h1 class="page-title">Volonteri</h1>
+        <p class="page-subtitle">
+          Ukupno registrovanih:
+          <span class="count-badge">{{ allVolunteers.length }}</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- Stats chips -->
+    <div class="header-stats">
+      <div class="stat-chip male">
+        <mat-icon>male</mat-icon>
+        <span>{{ maleCount }} muških</span>
+      </div>
+      <div class="stat-chip female">
+        <mat-icon>female</mat-icon>
+        <span>{{ femaleCount }} ženskih</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── FILTER BAR ── -->
+  <div class="filter-bar">
+    <div class="search-wrapper">
+      <mat-icon class="search-icon">search</mat-icon>
+      <input
+        class="search-input"
+        type="text"
+        placeholder="Pretraži po imenu, emailu, gradu..."
+        [(ngModel)]="searchTerm"
+        (ngModelChange)="applyFilters()" />
+      <button *ngIf="searchTerm" class="clear-btn" (click)="searchTerm=''; applyFilters()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <select class="filter-select" [(ngModel)]="genderFilter" (ngModelChange)="applyFilters()">
+      <option value="">Svi spol</option>
+      <option value="Muški">Muški</option>
+      <option value="Ženski">Ženski</option>
+      <option value="Ostalo">Ostalo</option>
+    </select>
+
+    <select class="filter-select" [(ngModel)]="countryFilter" (ngModelChange)="applyFilters()">
+      <option value="">Sve države</option>
+      <option *ngFor="let c of uniqueCountries" [value]="c">{{ c }}</option>
+    </select>
+
+    <button
+      *ngIf="searchTerm || genderFilter || countryFilter"
+      class="reset-filters-btn"
+      (click)="clearFilters()">
+      <mat-icon>filter_alt_off</mat-icon>
+      Resetuj
+    </button>
+  </div>
+
+  <!-- ── LOADING STATE ── -->
+  <div class="state-card" *ngIf="isLoading">
+    <mat-icon class="spin-icon">sync</mat-icon>
+    <p>Učitavanje volontera...</p>
+  </div>
+
+  <!-- ── ERROR STATE ── -->
+  <div class="state-card error" *ngIf="!isLoading && errorMessage">
+    <mat-icon>error_outline</mat-icon>
+    <p>{{ errorMessage }}</p>
+  </div>
+
+  <!-- ── EMPTY STATE ── -->
+  <div class="state-card" *ngIf="!isLoading && !errorMessage && filteredVolunteers.length === 0">
+    <mat-icon>person_off</mat-icon>
+    <p>Nema volontera koji odgovaraju pretrazi.</p>
+    <button class="reset-filters-btn" (click)="clearFilters()">Prikaži sve</button>
+  </div>
+
+  <!-- ── TABLE ── -->
+  <div class="table-wrapper" *ngIf="!isLoading && !errorMessage && pagedVolunteers.length > 0">
+    <table class="volunteers-table">
+      <thead>
+      <tr>
+        <th class="col-volunteer">Volonter</th>
+        <th class="col-contact">Kontakt</th>
+        <th class="col-location">Lokacija</th>
+        <th class="col-gender">Spol</th>
+        <th class="col-age">Starost</th>
+        <th class="col-date">Registracija</th>
+        <th class="col-actions">Akcije</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let v of pagedVolunteers; let i = index" class="volunteer-row">
+
+        <!-- Avatar + Ime -->
+        <td class="col-volunteer">
+          <div class="volunteer-identity">
+            <div class="avatar" [style.background-color]="getAvatarColor(v)">
+              <img
+                *ngIf="v.profilePicture"
+                [src]="'data:image/jpeg;base64,' + v.profilePicture"
+                alt="Profilna slika" />
+              <span *ngIf="!v.profilePicture">{{ getInitials(v) }}</span>
+            </div>
+            <div class="volunteer-name-block">
+              <span class="full-name">{{ v.firstName }} {{ v.lastName }}</span>
+              <span class="volunteer-id">#{{ v.id }}</span>
+            </div>
+          </div>
+        </td>
+
+        <!-- Kontakt -->
+        <td class="col-contact">
+          <div class="contact-block">
+              <span class="contact-email">
+                <mat-icon class="inline-icon">mail_outline</mat-icon>
+                {{ v.email }}
+              </span>
+            <span class="contact-phone" *ngIf="v.phoneNumber">
+                <mat-icon class="inline-icon">phone</mat-icon>
+              {{ v.phoneNumber }}
+              </span>
+          </div>
+        </td>
+
+        <!-- Lokacija -->
+        <td class="col-location">
+          <div class="location-block">
+            <mat-icon class="inline-icon loc-icon">location_on</mat-icon>
+            <span>{{ v.city || '—' }}<ng-container *ngIf="v.city && v.country">, </ng-container>{{ v.country || '' }}</span>
+          </div>
+        </td>
+
+        <!-- Spol badge -->
+        <td class="col-gender">
+            <span
+              class="gender-badge"
+              [class.male]="v.gender === 'Muški'"
+              [class.female]="v.gender === 'Ženski'"
+              [class.other]="v.gender !== 'Muški' && v.gender !== 'Ženski'">
+              {{ v.gender || '—' }}
+            </span>
+        </td>
+
+        <!-- Starost -->
+        <td class="col-age">
+          <span class="age-display">{{ getAge(v.dateOfBirth) }} god.</span>
+        </td>
+
+        <!-- Datum registracije -->
+        <td class="col-date">
+          <span class="date-display">{{ formatDate(v.dateOfRegistration) }}</span>
+        </td>
+
+        <!-- Akcije -->
+        <td class="col-actions">
+          <button
+            class="delete-btn"
+            (click)="deleteVolunteer(v)"
+            matTooltip="Obriši volontera">
+            <mat-icon>delete_outline</mat-icon>
+          </button>
+        </td>
+
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── PAGINATION ── -->
+  <div class="pagination" *ngIf="!isLoading && totalPages > 1">
+    <button
+      class="page-btn"
+      [class.disabled]="currentPage === 1"
+      (click)="onPageChange(currentPage - 1)">
+      <mat-icon>chevron_left</mat-icon>
+    </button>
+
+    <button
+      *ngFor="let p of pages"
+      class="page-btn"
+      [class.active]="p === currentPage"
+      (click)="onPageChange(p)">
+      {{ p }}
+    </button>
+
+    <button
+      class="page-btn"
+      [class.disabled]="currentPage === totalPages"
+      (click)="onPageChange(currentPage + 1)">
+      <mat-icon>chevron_right</mat-icon>
+    </button>
+
+    <span class="page-info">
+      Stranica {{ currentPage }} od {{ totalPages }}
+      ({{ filteredVolunteers.length }} rezultata)
+    </span>
+  </div>
+
+</div>

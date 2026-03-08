@@ -19,8 +19,8 @@ import { ImageCropperComponent } from 'ngx-image-cropper';
 import { VolunteerMainPageComponent } from './volunteer-main-page/volunteer-main-page.component';
 import { LayoutVolunteerComponent } from './layout-volunteer-component/layout-volunteer-component';
 import { SettingsComponent } from './settings/settings.component';
-import { VolunteerEventsComponent } from './volunteer-events/volunteer-events.component';
 
+import {VolunteerEventsComponent} from './volunteer-events/volunteer-events.component';
 
 import { MyAuthService } from '../../services/auth-services/my-auth.service';
 

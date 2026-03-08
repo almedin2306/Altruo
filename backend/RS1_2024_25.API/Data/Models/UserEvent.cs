@@ -20,4 +20,6 @@ public class UserEvent : IMyBaseEntity
     [Required]
     [MaxLength(20)]
     public string Status { get; set; } // "signed_up", "cancelled", "assigned"
+
+    public bool IsPresent { get; set; } = false;
 }

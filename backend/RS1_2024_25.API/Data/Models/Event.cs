@@ -44,4 +44,6 @@ public class Event : IMyBaseEntity
 
     public List<MyTask>? Tasks { get; set; }
     public List<EventLocation>? EventLocations { get; set; }
+
+    public byte[]? Image { get; set; }
 }

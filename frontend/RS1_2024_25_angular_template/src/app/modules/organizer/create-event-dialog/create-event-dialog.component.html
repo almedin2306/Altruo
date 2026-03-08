@@ -1,0 +1,100 @@
+﻿<div class="dialog-header">
+  <h2 mat-dialog-title>{{ isEditing ? 'Uredi događaj' : 'Kreiraj novi događaj' }}</h2>
+  <button mat-icon-button (click)="onNoClick()">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<mat-horizontal-stepper [linear]="true" #stepper>
+
+  <!-- Step 1: Basic Info -->
+  <mat-step [stepControl]="basicInfoFormGroup">
+    <ng-template matStepLabel>Osnovne informacije</ng-template>
+    <form [formGroup]="basicInfoFormGroup">
+      <div class="dialog-content">
+        <label class="input-label">Naziv događaja</label>
+        <mat-form-field appearance="outline">
+          <input matInput formControlName="naziv">
+          <mat-error *ngIf="basicInfoFormGroup.get('naziv')?.invalid && basicInfoFormGroup.get('naziv')?.touched">
+            Naziv događaja je obavezan.
+          </mat-error>
+        </mat-form-field>
+
+        <label class="input-label">Datum održavanja</label>
+        <mat-form-field appearance="outline">
+          <mat-date-range-input [rangePicker]="picker" formGroupName="datum">
+            <input matStartDate formControlName="start">
+            <input matEndDate formControlName="end">
+          </mat-date-range-input>
+          <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-date-range-picker #picker></mat-date-range-picker>
+        </mat-form-field>
+
+        <div class="time-picker-group">
+          <div class="time-picker-item">
+            <label class="input-label">Vrijeme početka</label>
+            <mat-form-field appearance="outline">
+              <input matInput type="time" formControlName="pocetak">
+            </mat-form-field>
+          </div>
+          <div class="time-picker-item">
+            <label class="input-label">Vrijeme kraja</label>
+            <mat-form-field appearance="outline">
+              <input matInput type="time" formControlName="kraj">
+            </mat-form-field>
+          </div>
+        </div>
+
+        <label class="input-label">Mjesto održavanja</label>
+        <mat-form-field appearance="outline">
+          <input matInput formControlName="mjesto">
+        </mat-form-field>
+
+        <google-map height="300px" width="100%" [center]="center" [zoom]="zoom" (mapClick)="onMapClicked($event)">
+          <map-marker [position]="markerPosition" [options]="{ animation: google.maps.Animation.DROP }"></map-marker>
+        </google-map>
+      </div>
+    </form>
+    <div class="action-buttons-container single-button-step">
+      <button mat-button matStepperNext class="dugmeCrveno" [disabled]="basicInfoFormGroup.invalid">Dalje</button>
+    </div>
+  </mat-step>
+
+  <!-- Step 2: Details -->
+  <mat-step [stepControl]="detailsFormGroup">
+    <ng-template matStepLabel>Detalji</ng-template>
+    <form [formGroup]="detailsFormGroup">
+      <div class="dialog-content">
+        <label class="input-label">Opis događaja</label>
+        <mat-form-field appearance="outline">
+          <textarea matInput placeholder="Detaljan opis događaja..." formControlName="opis" rows="4"></textarea>
+        </mat-form-field>
+
+        <label class="input-label">Kategorija događaja</label>
+        <mat-form-field appearance="outline">
+          <mat-select formControlName="categoryId">
+            <mat-option *ngFor="let cat of categories" [value]="cat.id">{{ cat.name }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <label class="input-label">Profilna slika događaja</label>
+        <div class="custom-file-input-container">
+          <input type="file" #fileInput (change)="onFileSelected($event)" accept="image/*" class="hidden-file-input">
+          <button type="button" (click)="fileInput.click()" class="custom-file-button">Odaberi sliku</button>
+          <span class="file-name-display">{{ selectedFileName }}</span>
+        </div>
+
+        <div *ngIf="imagePreviewUrl" class="image-preview-container">
+          <img [src]="imagePreviewUrl" alt="Pregled slike" class="image-preview">
+        </div>
+      </div>
+    </form>
+    <div class="action-buttons-container">
+      <button mat-button matStepperPrevious class="dugmeSivo">Nazad</button>
+      <button mat-button class="dugmeCrveno" [disabled]="detailsFormGroup.invalid" (click)="submitFunction()">
+        {{ isEditing ? 'Spremi izmjene' : 'Kreiraj događaj' }}
+      </button>
+    </div>
+  </mat-step>
+
+</mat-horizontal-stepper>

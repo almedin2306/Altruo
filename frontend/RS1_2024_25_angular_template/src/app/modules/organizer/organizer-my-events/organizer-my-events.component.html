@@ -1,0 +1,472 @@
+﻿<div class="container">
+  <!-- ==================== LIST VIEW ==================== -->
+  <ng-container *ngIf="!showDetailsView">
+
+    <!-- Currently Active Events -->
+    <section *ngIf="activeEvents.length > 0">
+      <h2 class="section-title">Trenutno aktivni događaji</h2>
+      <div class="current-events">
+        <div class="card" *ngFor="let event of activeEvents" (click)="openEventDetails(event)">
+          <div class="card-header" [style.background-image]="'url(' + getEventImageUrl(event) + ')'">
+            <div class="date-badge" style="position: relative; z-index: 2;">
+              <span>{{ getMonthAbbr(event.startDate) }}</span>
+              <span>{{ getDay(event.startDate) }}</span>
+            </div>
+            <h3 style="position: relative; z-index: 2;">{{ event.name }}</h3>
+            <p style="position: relative; z-index: 2;">{{ event.location }}</p>
+          </div>
+          <div class="card-content">
+            <p>⏰ {{ formatTime(event.startDate) }} - {{ formatTime(event.endDate) }} &nbsp;&nbsp;|&nbsp;&nbsp;
+              {{ event.volunteerCount }} volontera prijavljeno</p>
+          </div>
+          <div class="card-footer">
+            <div class="info">
+              <img src="https://ui-avatars.com/api/?name={{ event.organizerName }}&background=2C3E50&color=fff&size=30" alt="Logo">
+              <span>{{ event.organizerName }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- My Upcoming Events -->
+    <section>
+      <h2 class="section-title">Moji događaji</h2>
+      <div class="my-events">
+        <div class="create-event-card" (click)="openCreateEventDialog()" style="cursor: pointer;">
+          <span class="plus-icon">✚</span>
+          <span>Kreiraj događaj</span>
+        </div>
+
+        <div class="card" *ngFor="let event of upcomingEvents" (click)="openEventDetails(event)">
+          <div class="card-header" [style.background-image]="'url(' + getEventImageUrl(event) + ')'">
+            <div class="date-badge" style="position: relative; z-index: 2;">
+              <span>{{ getMonthAbbr(event.startDate) }}</span>
+              <span>{{ getDay(event.startDate) }}</span>
+            </div>
+            <h3 style="position: relative; z-index: 2;">{{ event.name }}</h3>
+            <p style="position: relative; z-index: 2;">{{ event.location }}</p>
+          </div>
+          <div class="card-content">
+            <p>⏰ {{ formatTime(event.startDate) }} - {{ formatTime(event.endDate) }} &nbsp;&nbsp;|&nbsp;&nbsp;
+              {{ event.volunteerCount }} volontera prijavljeno</p>
+          </div>
+          <div class="card-footer">
+            <div class="info">
+              <img src="https://ui-avatars.com/api/?name={{ event.organizerName }}&background=2C3E50&color=fff&size=30" alt="Logo">
+              <span>{{ event.organizerName }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Past Events -->
+    <section *ngIf="pastEvents.length > 0">
+      <h2 class="section-title">Prošli događaji</h2>
+      <div class="my-events">
+        <div class="card" *ngFor="let event of pastEvents" (click)="openEventDetails(event)">
+          <div class="card-header" [style.background-image]="'url(' + getEventImageUrl(event) + ')'">
+            <div class="date-badge" style="position: relative; z-index: 2;">
+              <span>{{ getMonthAbbr(event.startDate) }}</span>
+              <span>{{ getDay(event.startDate) }}</span>
+            </div>
+            <h3 style="position: relative; z-index: 2;">{{ event.name }}</h3>
+            <p style="position: relative; z-index: 2;">{{ event.location }}</p>
+          </div>
+          <div class="card-content">
+            <p>⏰ {{ formatTime(event.startDate) }} - {{ formatTime(event.endDate) }} &nbsp;&nbsp;|&nbsp;&nbsp;
+              {{ event.volunteerCount }} volontera prijavljeno</p>
+          </div>
+          <div class="card-footer">
+            <div class="info">
+              <img src="https://ui-avatars.com/api/?name={{ event.organizerName }}&background=2C3E50&color=fff&size=30" alt="Logo">
+              <span>{{ event.organizerName }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Empty state -->
+    <p *ngIf="!loading && activeEvents.length === 0 && upcomingEvents.length === 0 && pastEvents.length === 0"
+       class="no-events-message">
+      Nemate nijedan događaj. Kliknite "Kreiraj događaj" da dodate novi.
+    </p>
+  </ng-container>
+
+  <!-- ==================== DETAIL VIEW ==================== -->
+  <div class="event-details-view" *ngIf="showDetailsView && selectedEvent">
+    <div class="details-header">
+      <button class="back-button" (click)="closeDetailsView()">
+        <mat-icon style="font-size: 25px;width:25px;height:25px;transform:translateY(8px)">keyboard_arrow_left</mat-icon>
+        Nazad
+      </button>
+
+      <div class="edit-details-button" (click)="openEditEventDialog()">
+        <mat-icon class="material-icons">edit</mat-icon>
+      </div>
+
+      <h2 class="details-title" style="margin-bottom: 10px;">{{ selectedEvent.name }}</h2>
+      <p class="details-subtitle">
+        {{ selectedEvent.organizerName }} |
+        {{ selectedEvent.startDate | date:'dd.MM.yyyy.' }} |
+        {{ formatTime(selectedEvent.startDate) }} - {{ formatTime(selectedEvent.endDate) }}
+      </p>
+    </div>
+
+    <!-- TABS -->
+    <div class="details-tabs" style="justify-content: left;">
+      <div class="tab" [class.active-tab]="activeTab === 'sve'" (click)="activeTab = 'sve'">Sve</div>
+      <div class="tab" [class.active-tab]="activeTab === 'zadaci'" (click)="activeTab = 'zadaci'">Zadaci</div>
+      <div class="tab" [class.active-tab]="activeTab === 'volonteri'" (click)="activeTab = 'volonteri'">Volonteri</div>
+      <div class="tab" [class.active-tab]="activeTab === 'rasporedjivanje'" (click)="activeTab = 'rasporedjivanje'">Raspoređivanje</div>
+    </div>
+
+    <!-- ==================== TAB: SVE (Overview) ==================== -->
+    <div class="tab-content sve-tab" *ngIf="activeTab === 'sve'">
+      <div style="display: flex;">
+        <div style="width: 64%">
+          <!-- Stats Grid -->
+          <div class="stats-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:15px;margin-bottom:20px;">
+            <!-- Total Volunteers -->
+            <div class="stat-card" style="border-radius:12px;box-shadow:0 4px 8px rgba(0,0,0,0.05);padding-top:0;padding-bottom:0;display:flex;flex-direction:column;justify-content:center;min-height:120px;background-color:#f7f3ed;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;width:100%;padding-left:10px;">
+                <div style="display:flex;flex-direction:column;align-items:flex-start;">
+                  <p class="stat-label" style="font-size:16px;color:#666;margin-bottom:8px;">Ukupno prijavljenih volontera</p>
+                  <p class="stat-value" style="font-size:36px;padding-top:20px;font-weight:600;color:#f97828;">{{ selectedEvent.totalVolunteers }}</p>
+                </div>
+                <div style="font-size:48px;width:48px;height:48px;color:rgba(249,120,40,0.5);align-self:flex-end;transform:translateY(-5px);">
+                  <mat-icon>group</mat-icon>
+                </div>
+              </div>
+            </div>
+            <!-- Present Volunteers -->
+            <div class="stat-card" style="border-radius:12px;box-shadow:0 4px 8px rgba(0,0,0,0.05);padding-top:0;padding-bottom:0;display:flex;flex-direction:column;justify-content:center;min-height:120px;background-color:#f7f3ed;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;width:100%;padding-left:10px;">
+                <div style="display:flex;flex-direction:column;align-items:flex-start;">
+                  <p class="stat-label" style="font-size:16px;color:#666;margin-bottom:8px;">Prisutnih volontera</p>
+                  <p class="stat-value" style="font-size:36px;padding-top:20px;font-weight:600;color:#f97828;">{{ selectedEvent.presentVolunteers }}</p>
+                </div>
+                <div style="font-size:48px;width:48px;height:48px;color:rgba(249,120,40,0.5);align-self:flex-end;transform:translateY(-5px);">
+                  <mat-icon>how_to_reg</mat-icon>
+                </div>
+              </div>
+            </div>
+            <!-- Total Tasks -->
+            <div class="stat-card" style="border-radius:12px;box-shadow:0 4px 8px rgba(0,0,0,0.05);padding-top:0;padding-bottom:0;display:flex;flex-direction:column;justify-content:center;min-height:120px;background-color:#f7f3ed;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;width:100%;padding-left:10px;">
+                <div style="display:flex;flex-direction:column;align-items:flex-start;">
+                  <p class="stat-label" style="font-size:16px;color:#666;margin-bottom:8px;">Ukupan broj zadataka</p>
+                  <p class="stat-value" style="font-size:36px;padding-top:20px;font-weight:600;color:#f97828;">{{ selectedEvent.totalTasks }}</p>
+                </div>
+                <div style="font-size:48px;width:48px;height:48px;color:rgba(249,120,40,0.5);align-self:flex-end;transform:translateY(-5px);">
+                  <mat-icon>task</mat-icon>
+                </div>
+              </div>
+            </div>
+            <!-- Pending Tasks -->
+            <div class="stat-card" style="border-radius:12px;box-shadow:0 4px 8px rgba(0,0,0,0.05);padding-top:0;padding-bottom:0;display:flex;flex-direction:column;justify-content:center;min-height:120px;background-color:#f7f3ed;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;width:100%;padding-left:10px;">
+                <div style="display:flex;flex-direction:column;align-items:flex-start;">
+                  <p class="stat-label" style="font-size:16px;color:#666;margin-bottom:8px;">Preostalih zadataka</p>
+                  <p class="stat-value" style="font-size:36px;padding-top:20px;font-weight:600;color:#f97828;">{{ selectedEvent.pendingTasks }}</p>
+                </div>
+                <div style="font-size:48px;width:48px;height:48px;color:rgba(249,120,40,0.5);align-self:flex-end;transform:translateY(-5px);">
+                  <mat-icon>pending_actions</mat-icon>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Activity Chart -->
+          <div class="activity-chart-wrapper" style="padding-top:18px;padding-bottom:35px;border-radius:12px;box-shadow:0 4px 8px rgba(0,0,0,0.05);background-color:#f7f3ed;">
+            <h3 class="chart-title">Aktivnost volontera <span class="chart-legend"><span></span>Broj aktivnih volontera po satima</span></h3>
+            <canvas #activityChart></canvas>
+          </div>
+        </div>
+
+        <!-- Chat -->
+        <div class="chat-container" style="width:33%;margin-left:3%">
+          <div class="chat-messages" #chatMessages>
+            <div class="message sent">
+              <div class="message-content"><p>Zdravo, treba li vam šta dodatno pojasniti?</p></div>
+            </div>
+            <div *ngFor="let message of messages" class="message sent">
+              <div class="message-content"><p>{{ message.content }}</p></div>
+            </div>
+          </div>
+          <div class="chat-input-area">
+            <input type="text" placeholder="Odgovori..." [(ngModel)]="newMessage" (keyup.enter)="sendMessage()">
+            <button (click)="sendMessage()">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB: ZADACI (Tasks) ==================== -->
+    <div class="tab-content zadaci-tab" *ngIf="activeTab === 'zadaci'" style="padding-top:0;">
+      <section>
+        <h2 class="section-title" style="margin-top:0;padding-bottom:5px;">Zadaci koji se izvršavaju</h2>
+        <div class="tasks-grid" style="padding-bottom:15px;">
+          <div class="task-card" *ngFor="let task of getExecutingTasks()">
+            <div class="task-card-header" style="display:flex;justify-content:space-between;align-items:center;">
+              <h4>{{ task.eventName }}</h4>
+            </div>
+            <div class="task-card-content">
+              <div class="task-info-row">
+                <span class="label">Volonteri</span>
+                <span class="value">{{ task.assignedVolunteersCount }}/{{ task.requiredVolunteers }}</span>
+              </div>
+              <div class="task-info-row">
+                <span class="label">Status</span>
+                <span class="value">U toku</span>
+              </div>
+            </div>
+            <div class="task-card-footer">
+              <div class="task-name-section">
+                <span class="label">Naziv zadatka</span>
+                <span class="task-title">{{ task.name }}</span>
+              </div>
+            </div>
+          </div>
+          <p *ngIf="getExecutingTasks().length === 0" class="no-events-message" style="padding:0;">Nema zadataka u izvršavanju.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-title" style="padding-bottom:5px;">Preostali zadaci</h2>
+        <div class="tasks-grid" style="padding-bottom:15px;">
+          <div class="create-task-card" (click)="openCreateTaskDialog()" style="cursor:pointer;">
+            <span class="plus-icon">✚</span>
+            <span>Kreiraj zadatak</span>
+          </div>
+          <div class="task-card" *ngFor="let task of getPendingTasks()">
+            <div class="task-card-header" style="display:flex;justify-content:space-between;align-items:center;">
+              <h4>{{ task.eventName }}</h4>
+              <mat-icon style="color:#FF0000;cursor:pointer;font-size:25px;" (click)="deleteTask(task.id)">delete</mat-icon>
+            </div>
+            <div class="task-card-content">
+              <div class="task-info-row">
+                <span class="label">Volonteri</span>
+                <span class="value">{{ task.assignedVolunteersCount }}/{{ task.requiredVolunteers }}</span>
+              </div>
+              <div class="task-info-row" *ngIf="task.description">
+                <span class="label">Opis</span>
+                <span class="value">{{ task.description }}</span>
+              </div>
+            </div>
+            <div class="task-card-footer">
+              <div class="task-name-section">
+                <span class="label">Naziv zadatka</span>
+                <span class="task-title">{{ task.name }}</span>
+              </div>
+            </div>
+          </div>
+          <p *ngIf="getPendingTasks().length === 0" class="no-events-message" style="padding:0;">Nema preostalih zadataka.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-title" style="padding-bottom:5px;">Završeni zadaci</h2>
+        <div class="tasks-grid">
+          <div class="task-card" *ngFor="let task of getCompletedTasks()">
+            <div class="task-card-header"><h4>{{ task.eventName }}</h4></div>
+            <div class="task-card-content">
+              <div class="task-info-row">
+                <span class="label">Volonteri</span>
+                <span class="value">{{ task.assignedVolunteersCount }}/{{ task.requiredVolunteers }}</span>
+              </div>
+            </div>
+            <div class="task-card-footer">
+              <div class="task-name-section">
+                <span class="label">Naziv zadatka</span>
+                <span class="task-title">{{ task.name }}</span>
+              </div>
+            </div>
+          </div>
+          <p *ngIf="getCompletedTasks().length === 0" class="no-events-message" style="padding:0;">Nema završenih zadataka.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB: VOLONTERI (Volunteers) ==================== -->
+    <div class="tab-content volonteri-tab" *ngIf="activeTab === 'volonteri'" style="padding-top:0;">
+      <div class="filter-search-bar">
+        <button mat-button color="warn" class="filter-button" [matMenuTriggerFor]="filterMenu">
+          <mat-icon>filter_alt</mat-icon>
+          <span>Filter</span>
+        </button>
+
+        <mat-menu #filterMenu="matMenu" class="filter-menu">
+          <div class="filter-section" (click)="$event.stopPropagation()">
+            <div class="filter-title">SORTIRAJ PO:</div>
+            <mat-radio-group [(ngModel)]="selectedSort" (change)="applySort()">
+              <mat-radio-button class="filter-radio" value="mostHours">Najviše sati</mat-radio-button>
+              <mat-radio-button class="filter-radio" value="leastHours">Najmanje sati</mat-radio-button>
+              <mat-radio-button class="filter-radio" value="mostProjects">Najviše učešća</mat-radio-button>
+              <mat-radio-button class="filter-radio" value="leastProjects">Najmanje učešća</mat-radio-button>
+            </mat-radio-group>
+          </div>
+          <mat-divider></mat-divider>
+          <div class="filter-section" (click)="$event.stopPropagation()">
+            <div class="filter-title">VOLONTERI:</div>
+            <mat-radio-group [(ngModel)]="selectedStatus" (change)="applyStatusFilter()">
+              <mat-radio-button class="filter-radio" value="Sve">Svi</mat-radio-button>
+              <mat-radio-button class="filter-radio" value="Prisutne">Prisutni</mat-radio-button>
+              <mat-radio-button class="filter-radio" value="Odsutne">Odsutni</mat-radio-button>
+            </mat-radio-group>
+          </div>
+        </mat-menu>
+
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Pretraži volontera po imenu ili emailu</mat-label>
+          <input matInput [(ngModel)]="searchTerm" (input)="applySearch()">
+          <button mat-icon-button matSuffix disabled>
+            <mat-icon style="font-size:30px;height:30px;width:30px;line-height:30px;">search</mat-icon>
+          </button>
+        </mat-form-field>
+      </div>
+
+      <table mat-table [dataSource]="dataSource" class="mat-elevation-z1 zebra-table" matSort>
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>IME I PREZIME</th>
+          <td mat-cell *matCellDef="let volunteer">
+            <div>{{ volunteer.fullName }}</div>
+            <div class="sub-email">{{ volunteer.email }}</div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="hours">
+          <th mat-header-cell *matHeaderCellDef style="padding-left:40px;">SATI</th>
+          <td mat-cell *matCellDef="let volunteer">
+            <div style="padding-left:30px;">{{ volunteer.totalHours }}</div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="participations">
+          <th mat-header-cell *matHeaderCellDef>UČEŠĆA</th>
+          <td mat-cell *matCellDef="let volunteer" style="padding-left:35px;">{{ volunteer.totalParticipations }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let volunteer" class="center-cell">
+            <button class="attendance-button"
+                    [ngClass]="{ 'present': volunteer.isPresent, 'not-present': !volunteer.isPresent }"
+                    (click)="toggleAttendance(volunteer)">
+              {{ volunteer.isPresent ? 'Poništi' : 'Potvrdi dolazak' }}
+            </button>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="more">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let volunteer" style="width:30px;">
+            <button mat-icon-button [matMenuTriggerFor]="volunteerMenu" (click)="$event.stopPropagation()">
+              <mat-icon style="font-size:30px;height:30px;width:30px;line-height:30px;">more_vert</mat-icon>
+            </button>
+            <mat-menu #volunteerMenu="matMenu">
+              <button mat-menu-item class="delete-button" (click)="confirmDeleteVolunteer(volunteer)">
+                Ukloni volontera
+                <mat-icon>delete_outline</mat-icon>
+              </button>
+            </mat-menu>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+      </table>
+
+      <mat-paginator [length]="dataSource.data.length" [pageSize]="20" [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons></mat-paginator>
+
+      <p *ngIf="dataSource.data.length === 0" class="no-events-message" style="text-align:center;margin-top:20px;">
+        Nema prijavljenih volontera za ovaj događaj.
+      </p>
+    </div>
+
+    <!-- ==================== TAB: RASPOREDJIVANJE (Assignment) ==================== -->
+    <div class="tab-content rasporedjivanje-tab" *ngIf="activeTab === 'rasporedjivanje'" style="padding-top:0;">
+      <div class="distribution-container">
+        <!-- Unassigned Volunteers -->
+        <div class="volunteers-list-container">
+          <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+            <h2>Neraspoređeni volonteri</h2>
+            <button (click)="automaticallyAssignVolunteers()" class="auto-assign-button">Automatsko raspoređivanje</button>
+          </div>
+          <div class="drop-list">
+            <div class="volunteer-box left-side" *ngFor="let volunteer of unassignedVolunteers">
+              <div class="gender-strip"
+                   [ngClass]="{'strip-male': volunteer.gender === 'male', 'strip-female': volunteer.gender === 'female'}"></div>
+              <div class="volunteer-info">
+                <div class="name-and-status">
+                  <span class="presence-indicator" [ngClass]="{'present': volunteer.isPresent, 'absent': !volunteer.isPresent}"></span>
+                  <span class="volunteer-name">{{ volunteer.fullName }}</span>
+                </div>
+                <span class="hours-text">{{ volunteer.totalHours }} sati</span>
+                <div class="interests-tags">
+                  <span *ngFor="let interest of volunteer.interests" class="tag">{{ interest }}</span>
+                </div>
+                <!-- Assign buttons -->
+                <div class="assign-buttons" *ngIf="allTasks.length > 0">
+                  <button *ngFor="let task of allTasks"
+                          class="assign-btn"
+                          [disabled]="task.assignedVolunteersCount >= task.requiredVolunteers"
+                          (click)="assignVolunteerToTask(volunteer.userId, task.id)"
+                          [title]="task.name">
+                    → {{ task.name | slice:0:15 }}{{ task.name.length > 15 ? '...' : '' }}
+                  </button>
+                </div>
+              </div>
+            </div>
+            <p *ngIf="unassignedVolunteers.length === 0" style="padding:10px;color:#999;">Svi volonteri su raspoređeni.</p>
+          </div>
+        </div>
+
+        <!-- Tasks with assigned volunteers -->
+        <div class="tasks-list-container">
+          <h2>Zadaci</h2>
+          <div *ngFor="let task of allTasks; let i = index" class="task-box"
+               [ngClass]="{
+                 'status-full': getAssignmentStatus(task) === 'full',
+                 'status-partial': getAssignmentStatus(task) === 'partial',
+                 'status-empty': getAssignmentStatus(task) === 'empty'
+               }">
+            <div class="task-header">
+              <h3 class="task-title">{{ task.name }}</h3>
+              <div class="task-status">
+                <p class="task-meta">{{ task.assignedVolunteersCount }} / {{ task.requiredVolunteers }}</p>
+              </div>
+            </div>
+            <div class="task-volunteers-list">
+              <div class="volunteer-box right-side" *ngFor="let vol of task.assignedVolunteers">
+                <div class="volunteer-content">
+                  <div class="gender-strip"
+                       [ngClass]="{'strip-male': vol.gender === 'male', 'strip-female': vol.gender === 'female'}"></div>
+                  <div class="name-and-status">
+                    <span class="volunteer-name">{{ vol.name }}</span>
+                  </div>
+                </div>
+                <button class="remove-volunteer-btn" (click)="removeVolunteerFromTask(vol.assignmentId)">X</button>
+              </div>
+              <p *ngIf="task.assignedVolunteers.length === 0" style="padding:5px 10px;color:#999;font-size:0.85rem;">
+                Nema raspoređenih volontera.
+              </p>
+            </div>
+          </div>
+          <p *ngIf="allTasks.length === 0" style="padding:10px;color:#999;">Nema zadataka. Kreirajte zadatke u tabu "Zadaci".</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Snackbar Notification -->
+<div class="snackbar-notification" [class.show]="showNotification">
+  {{ notificationMessage }}
+</div>

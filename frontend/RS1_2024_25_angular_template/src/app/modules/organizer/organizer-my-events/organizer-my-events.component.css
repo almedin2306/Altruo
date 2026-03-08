@@ -1,0 +1,1550 @@
+﻿/* Definiranje bazne veličine fonta za rem jedinice */
+html {
+  font-size: 16px; /* 1rem = 16px. Možete ovo prilagoditi ako želite drugačiju baznu veličinu */
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background-color: #f7f3ed;
+  margin: 0;
+  padding: 1.25rem; /* 20px -> 1.25rem */
+  color: #333;
+}
+
+.container {
+  /* 1200px -> 75rem (1200 / 16) - Ostavljeno kako ste tražili */
+  margin: 0 auto;
+  display: grid;
+  /* gap: 1.25rem; -- Uklonjeno jer justify-content: space-evenly preuzima raspored */
+}
+
+header {
+  display: flex;
+  justify-content: flex-start; /* Ostavljeno kako ste tražili */
+  gap: 1.875rem; /* 30px -> 1.875rem - Prilagođeno u rem */
+  align-items: center;
+  padding: 1.25rem 0; /* 20px -> 1.25rem */
+  height: 9.375rem; /* 150px -> 9.375rem */
+}
+
+.weather-info {
+  display: flex;
+  align-items: center;
+  gap: 0.9375rem; /* 15px -> 0.9375rem */
+  color: #555;
+  height: 100%;
+}
+
+.weather-info .icon.prognoza {
+  font-size: 8rem; /* 8em -> 8rem (ako je bazni font 16px) */
+  line-height: 1;
+}
+
+/* STILOVI ZA HEADER TEKSTOVE */
+header .time-date-group {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+}
+
+header .time-date-group h1 {
+  font-size: clamp(1.8rem, 5vw, 2.8rem); /* Responzivni font-size: min 1.8rem, preferirano 5vw, max 2.8rem */
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+  line-height: 1.1;
+}
+
+header .time-date-group h2 {
+  font-size: clamp(0.9rem, 2.5vw, 1.25rem); /* Responzivni font-size: min 0.9rem, preferirano 2.5vw, max 1.25rem */
+  font-weight: 400;
+  color: #555;
+  margin: 0;
+  line-height: 1.1;
+}
+
+.section-title {
+  font-size: 1.5rem; /* 1.5em -> 1.5rem */
+  font-weight: 500;
+  margin-bottom: 0.9375rem; /* 15px -> 0.9375rem */
+  color: #555;
+}
+
+/* Responzivni kontejneri za kartice */
+.current-events, .my-events {
+  display: flex;
+  flex-wrap: wrap; /* Omogućava prelamanje elemenata u novi red */
+  /* KLJUČNA PROMJENA: Koristimo justify-content: space-evenly */
+  justify-content: flex-start; /* Raspoređuje elemente s jednakim razmacima SVEUDA */
+  /* Uklanjamo gap, jer space-evenly preuzima upravljanje razmacima */
+  /* Ako ipak želite vertikalni razmak između redova, dodajte: */
+  row-gap: 1.25rem; /* 20px -> 1.25rem */
+  column-gap: 1.25rem;
+}
+
+/* Opći stil za sve kartice događaja */
+.card {
+  background-color: #fff;
+  border-radius: 0.9375rem; /* 15px -> 0.9375rem */
+  box-shadow: 0 0.25rem 0.375rem rgba(0, 0, 0, 0.1); /* 0 4px 6px -> 0 0.25rem 0.375rem */
+  overflow: hidden;
+  font-size: 0.875rem; /* 14px -> 0.875rem */
+  cursor: pointer;
+  flex: 0 1 27rem;
+  max-width: 27rem;
+
+  /* NOVO/IZMIJENJENO */
+  display: flex; /* Omogući Flexbox unutar kartice */
+  flex-direction: column; /* Sadržaj unutar kartice neka ide u stupce */
+  min-height: 15.625rem; /* Postavite minimalnu visinu za sve kartice */
+}
+
+.card-header {
+  position: relative;
+  height: 9.375rem; /* 150px -> 9.375rem */
+  background: url(https://shorturl.at/IXOmx) no-repeat center/cover;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.625rem; /* 10px -> 0.625rem */
+  z-index: 0; /* Osigurava da pseudo-element bude iznad pozadine, ali ispod teksta */
+}
+
+/* Sloj za zatamnjenje pozadinske slike */
+.card-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  /* Povećanje zatamnjenja (sa 0.4 na 0.6) i dodavanje blura */
+  background-color: rgba(0, 0, 0, 0.6); /* Povećano zatamnjenje */
+  filter: blur(0.250rem); /* Blagi blur, 2px */
+  z-index: 1;
+}
+
+.date-badge {
+  background-color: rgba(255, 255, 255, 0.9);
+  color: #db7c00;
+  font-weight: bold;
+  border-radius: 0.5rem; /* 8px -> 0.5rem */
+  padding: 0.3125rem 0.625rem; /* 5px 10px -> 0.3125rem 0.625rem */
+  text-align: center;
+  width: 3.125rem; /* 50px -> 3.125rem */
+  position: relative; /* Važno za z-index */
+  z-index: 2; /* Iznad sloja za zatamnjenje */
+}
+
+.date-badge span {
+  display: block;
+}
+
+.card-header h3 {
+  margin-top: 2rem;
+  margin-bottom: 0;
+  font-size: 1.50rem; /* Povećan font: 16px -> 1.25rem (20px) */
+  font-weight: bold;
+  color: white;
+  text-shadow: 0 0.0625rem 0.1875rem rgba(0, 0, 0, 0.7); /* 0 1px 3px -> 0 0.0625rem 0.1875rem */
+  position: relative; /* Važno za z-index */
+  z-index: 2; /* Iznad sloja za zatamnjenje */
+}
+
+.card-header p {
+  margin: 0;
+  font-size: 1rem; /* Povećan font: 13px -> 1rem (16px) */
+  text-shadow: 0 0.0625rem 0.1875rem rgba(0, 0, 0, 0.7); /* 0 1px 3px -> 0 0.0625rem 0.1875rem */
+  position: relative; /* Važno za z-index */
+  z-index: 2; /* Iznad sloja za zatamnjenje */
+}
+
+.card-content {
+  padding: 0.9375rem;
+  flex-grow: 1; /* Omogućava da se ovaj dio rastegne i popuni sav raspoloživi vertikalni prostor */
+  display: flex; /* Može biti flex da se sadržaj unutar njega lijepo poravna */
+  flex-direction: column;
+  justify-content: flex-end; /* Poravnaj sadržaj na dno ako je prazan prostor na vrhu */
+}
+
+.card-content p {
+  margin: 0;
+  font-size: 0.8125rem; /* 13px -> 0.8125rem */
+  color: #777;
+}
+
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.625rem 0.9375rem; /* 10px 15px -> 0.625rem 0.9375rem */
+  background-color: #f9f9f9;
+  border-top: 0.0625rem solid #eee; /* 1px -> 0.0625rem */
+}
+
+.card-footer .info {
+  display: flex;
+  align-items: center;
+  gap: 0.3125rem; /* 5px -> 0.3125rem */
+}
+
+.card-footer img {
+  width: 1.875rem; /* 30px -> 1.875rem */
+  height: 1.875rem; /* 30px -> 1.875rem */
+  border-radius: 50%;
+}
+
+.card-footer button {
+  background-color: #ff6347;
+  color: #fff;
+  border: none;
+  border-radius: 0.5rem; /* 8px -> 0.5rem */
+  padding: 0.5rem 0.75rem; /* 8px 12px -> 0.5rem 0.75rem */
+  cursor: pointer;
+  font-size: 0.875rem; /* 14px -> 0.875rem */
+  transition: background-color 0.3s;
+}
+
+.card-footer button:hover {
+  background-color: #e55340;
+}
+
+/* SPECIFIČNI STILOVI ZA KARTICU "KREIRAJ DOGAĐAJ" */
+.create-event-card {
+  background-color: #fce2da;
+  border: 0.125rem dashed #ff917f;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  color: #ff5733;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  /* UKLONJENA FIKSNA VISINA */
+  /* height: 15.625rem; */
+  min-height: 15.625rem; /* Postavite istu minimalnu visinu kao i za obične kartice */
+  border-radius: 0.9375rem;
+  box-shadow: 0 0.25rem 0.375rem rgba(0, 0, 0, 0.05);
+
+  flex: 0 1 27rem;
+  max-width: 27rem;
+}
+
+.create-task-card {
+  background-color: #fce2da;
+  border: 0.125rem dashed #ff917f;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  color: #ff5733;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  /* UKLONJENA FIKSNA VISINA */
+  /* height: 15.625rem; */
+  min-height: 15.625rem; /* Postavite istu minimalnu visinu kao i za obične kartice */
+  border-radius: 0.9375rem;
+  box-shadow: 0 0.25rem 0.375rem rgba(0, 0, 0, 0.05);
+}
+
+.create-task-card:hover {
+  background-color: #fdd4c8;
+}
+
+.create-task-card .plus-icon {
+  font-size: 3.5rem; /* 4em -> 4rem */
+  margin-bottom: 2rem; /* 10px -> 0.625rem */
+  color: #FF6347 !important;
+}
+
+.create-task-card span {
+  font-size: 1.25rem; /* 1.2em -> 1.25rem (20px) */
+  font-weight: 500;
+}
+
+.create-event-card:hover {
+  background-color: #fdd4c8;
+}
+
+.create-event-card .plus-icon {
+  font-size: 4rem; /* 4em -> 4rem */
+  margin-bottom: 2rem; /* 10px -> 0.625rem */
+  color: #FF6347 !important;
+
+}
+
+.create-event-card span {
+  font-size: 1.25rem; /* 1.2em -> 1.25rem (20px) */
+  font-weight: 500;
+}
+
+
+/* Stari .buttons stilovi, ako ih još koristite */
+.buttons {
+  position: absolute;
+  top: 60%;
+  transform: translateY(-50%);
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+}
+
+.buttons button {
+  background-color: #FA812F;
+  color: white;
+  border: none;
+  padding: 0.625rem; /* 10px -> 0.625rem */
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.125rem; /* 18px -> 1.125rem */
+  opacity: 0.8;
+  transition: opacity 0.3s;
+  width: 3.125rem; /* 50px -> 3.125rem */
+  height: 3.125rem; /* 50px -> 3.125rem */
+  margin: 0.625rem; /* 10px -> 0.625rem */
+}
+
+.buttons button:hover {
+  opacity: 1;
+}
+
+/* Media Queries za finije podešavanje na manjim ekranima */
+@media (max-width: 768px) {
+  html {
+    font-size: 14px; /* Smanjite bazni font na tabletima */
+  }
+
+  header {
+    flex-direction: column; /* Stavi elemente headera jedan ispod drugog */
+    align-items: flex-start; /* Poravnaj lijevo */
+    height: auto; /* Visina automatska */
+    gap: 1rem; /* Smanji razmak */
+    padding: 1rem 0;
+  }
+
+  .weather-info {
+    font-size: 1em; /* Smanji bazni font za weather info */
+  }
+
+  .weather-info .icon.prognoza {
+    font-size: 6rem; /* Smanji ikonu */
+  }
+
+  header .time-date-group h1 {
+    font-size: 2rem; /* Smanji font naslova */
+  }
+
+  header .time-date-group h2 {
+    font-size: 1rem; /* Smanji font podnaslova */
+  }
+
+  .container {
+    padding: 1rem; /* Smanji padding kontejnera */
+  }
+
+  /* Na manjim ekranima kartice se prilagođavaju da idu 2 ili 1 po redu */
+  .card, .create-event-card {
+    /* Za 768px i manje, želimo da se 2 kartice lijepo uklapaju.
+       Space-evenly će rasporediti razmake. flex-basis treba biti 50% minus malo
+       da bi se dopustilo space-evenly da radi svoj posao.
+       Ovo osigurava da kartice NE budu striktno 27rem, već se prilagođavaju.
+       Ako bi bile striktno 27rem, često bi stala samo jedna na red. */
+    flex: 0 1 calc(50% - 1.25rem); /* Neka bude prostora za space-evenly */
+    max-width: calc(50% - 1.25rem);
+  }
+
+  @media (max-width: 580px) {
+    /* Još manji ekrani, jedna kartica po redu */
+    .card, .create-event-card {
+      flex: 0 1 100%;
+      max-width: 100%;
+    }
+  }
+
+  .section-title {
+    font-size: 1.2rem; /* Smanji font naslova sekcije */
+  }
+}
+
+@media (max-width: 480px) {
+  html {
+    font-size: 12px; /* Još manje na jako malim ekranima */
+  }
+
+  .weather-info .icon.prognoza {
+    font-size: 5rem;
+  }
+
+  header .time-date-group h1 {
+    font-size: 1.8rem;
+  }
+
+  header .time-date-group h2 {
+    font-size: 0.9rem;
+  }
+}
+
+
+/* --- NOVI STILOVI ZA DETALJNI PRIKAZ DOGAĐAJA --- */
+.event-details-view {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+  background-color: #fff;
+  border-radius: 1rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  width: 100%;
+  box-sizing: border-box; /* Važno za responsive dizajn */
+}
+
+.details-header {
+  margin-bottom: 0.5rem;
+  position: relative;
+  text-align: center;
+}
+
+.back-button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background-color: transparent;
+  border: none;
+  color: #ff6347;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.3s;
+}
+
+.back-button:hover {
+  color: #e55340;
+}
+
+.details-title {
+  font-size: 2.25rem;
+  font-weight: 700;
+  color: #333;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.details-subtitle {
+  font-size: 1rem;
+  color: #777;
+  margin: 0;
+}
+
+.details-tabs {
+  display: flex;
+  justify-content: center;
+  border-bottom: 2px solid #eee;
+  margin-bottom: 1.5rem;
+}
+
+.tab {
+  padding: 0.75rem 1.5rem;
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: #777;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.tab:hover {
+  color: #ff6347;
+}
+
+.tab.active-tab {
+  color: #ff6347;
+  border-bottom: 2px solid #ff6347;
+}
+
+.tab-content {
+  padding-top: 1rem;
+}
+
+/* --- Stilovi za tab "Sve" --- */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18.75rem, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  background-color: #f7f3ed;
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.stat-card .content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.stat-value {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #ff6347;
+  margin: 0;
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 0.875rem;
+  color: #555;
+  margin-top: 0.5rem;
+}
+
+.stat-icon {
+  font-size: 3.5rem;
+  color: rgba(249, 120, 40, 0.5);
+}
+
+.no-events-message {
+  width: 100%;
+  text-align: center;
+  color: #777;
+  font-size: 1.125rem;
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border: 1px dashed #ccc;
+  border-radius: 0.5rem;
+  background-color: #fdfdfd;
+  margin-bottom: 10px;
+}
+
+/* Stilovi za Mat ikone (moraju biti dodani ručno) */
+.mat-icon {
+  height: 40px;
+  width: 40px;
+}
+
+.material-icons {
+  font-size: 40px;
+}
+
+/* Media Queries za responsive dizajn detaljnog prikaza */
+@media (max-width: 992px) {
+  .details-title {
+    font-size: 2rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .details-title {
+    font-size: 1.5rem;
+  }
+
+  .details-tabs {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .tab {
+    padding: 0.5rem 1rem;
+  }
+}
+
+/* Prilagođavanje vašem postojećem kodu za card-hover efekat (optional) */
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 0.5rem 0.75rem rgba(0, 0, 0, 0.15);
+}
+
+/* Stilovi za dugme za izmjenu detalja */
+.edit-details-button {
+  position: absolute;
+  top: 1rem; /* Prilagodite poziciju, 1rem je 16px */
+  right: 1.5rem; /* Prilagodite poziciju, 1.5rem je 24px */
+
+  color: red;
+
+
+  width: 2.5rem; /* 40px širina */
+  height: 2.5rem; /* 40px visina */
+
+  cursor: pointer;
+  z-index: 2; /* Osigurajte da je iznad ostalog sadržaja */
+
+
+}
+
+
+.edit-details-button .material-icons {
+  font-size: 2rem; /* 24px */
+}
+
+/* Prilagodba za responzivnost */
+@media (max-width: 576px) {
+  .edit-details-button {
+    top: 0.5rem;
+    right: 0.5rem;
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .edit-details-button .material-icons {
+    font-size: 1.25rem;
+  }
+}
+
+.activity-chart-wrapper {
+  background-color: #f7f3ed;
+  padding: 1.5rem;
+  border-radius: 1rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  max-height: 300px;
+  /* Postavljamo maksimalnu visinu /
+ overflow: hidden; / Sakrivamo sve što prelazi max-height */
+}
+
+.activity-chart-wrapper canvas {
+  height: 100% !important; /* Osiguravamo da canvas popunjava wrapper */
+}
+
+.chart-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #333;
+  margin-top: 0;
+  margin-bottom: 1rem;
+}
+
+.chart-legend {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: #777;
+  display: inline-flex;
+  align-items: center;
+  margin-left: 1rem;
+}
+
+.chart-legend span {
+  width: 1rem;
+  height: 0.5rem;
+  background-color: #ff6347;
+  display: inline-block;
+  margin-right: 0.5rem;
+}
+
+.chat-container {
+  display: flex;
+  flex-direction: column;
+  background-color: #f7f3ed;
+  border-radius: 1rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.chat-header {
+  padding: 1rem;
+  background-color: #fff;
+  border-top-left-radius: 1rem;
+  border-top-right-radius: 1rem;
+  border-bottom: 1px solid #eee;
+}
+
+.chat-messages {
+  flex-grow: 1;
+  padding: 1rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.message {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  max-width: 85%;
+}
+
+.message.received {
+  align-self: flex-start;
+}
+
+.message.sent {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+}
+
+.message-content {
+  background-color: #e6e6e6;
+  padding: 0.75rem 1rem;
+  border-radius: 1.25rem;
+  position: relative;
+}
+
+.message.sent .message-content {
+  background-color: #ff6347;
+  color: white;
+  border-bottom-right-radius: 0;
+}
+
+.message.received .message-content {
+  background-color: #fff;
+  border-bottom-left-radius: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.message-content p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.sender-name {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #777;
+  margin-bottom: 0.25rem;
+}
+
+.timestamp {
+  font-size: 0.65rem;
+  color: rgba(255, 255, 255, 0.8);
+  text-align: right;
+  margin-top: 0.25rem;
+}
+
+.chat-input-area {
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  border-top: 1px solid #eee;
+  background-color: #fff;
+  border-bottom-left-radius: 1rem;
+  border-bottom-right-radius: 1rem;
+}
+
+.chat-input-area input {
+  flex-grow: 1;
+  border: none;
+  background: none;
+  padding: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.chat-input-area input:focus {
+  outline: none;
+}
+
+.chat-input-area button {
+  background-color: #ff6347;
+  border: none;
+  border-radius: 50%;
+  width: 2.25rem;
+  height: 2.25rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.chat-input-area button svg {
+  color: #fff;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.chat-input-area button:hover {
+  background-color: #e55340;
+}
+
+/* --- Stilovi za tab "Zadaci" --- */
+
+.tasks-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+/* Prilagodbe za task-card unutar detaljnog prikaza */
+.tasks-grid .task-card {
+  width: auto;
+  min-width: auto;
+  max-width: none;
+  height: auto;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.tasks-grid .task-card-content {
+  flex-direction: row; /* Zadrži redove za "Mjesto", "Vrijeme", "Trajanje" */
+  flex-wrap: wrap; /* Omogući prelamanje ako nema mjesta */
+}
+
+/* Media Queries za responsive dizajn detaljnog prikaza */
+@media (max-width: 1200px) {
+  .activity-chat-container {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 992px) {
+  .details-title {
+    font-size: 2rem;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .tasks-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .stats-grid {
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .details-title {
+    font-size: 1.5rem;
+  }
+
+  .details-tabs {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .tab {
+    padding: 0.5rem 1rem;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mat-icon {
+  height: 40px;
+  width: 40px;
+
+}
+
+.material-icons {
+  font-size: 40px;
+}
+
+.task-card {
+  background-color: #fff;
+  border-radius: 0.9375rem; /* 15px */
+  box-shadow: 0 0.25rem 0.375rem rgba(0, 0, 0, 0.1); /* 0 4px 6px */
+  overflow: hidden;
+  font-size: 0.875rem; /* 14px */
+  cursor: pointer;
+  /* This is the key for making them fit in rows like the image */
+  flex: 0 1 calc((100% / 3) - 0.8333rem); /* For 3 cards per row, accounting for 1.25rem column-gap */
+  max-width: calc((100% / 3) - 0.8333rem);
+  min-width: 15rem; /* Ensure they don't get too small before wrapping */
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: auto; /* Allow height to adjust */
+}
+
+.task-card-header {
+  padding: 1.25rem; /* 20px */
+  background-color: #fff; /* White header as in image */
+  border-bottom: 0.0625rem solid #eee; /* 1px border */
+  flex-shrink: 0;
+}
+
+.task-card-header h4 {
+  margin: 0;
+  font-size: 1.125rem; /* 18px */
+  color: #333;
+  font-weight: 600;
+  text-align: left; /* Align organization name to the left */
+}
+
+.task-card-content {
+  padding: 1.25rem; /* 20px padding */
+  flex-grow: 1;
+  display: flex;
+  justify-content: space-between; /* Distribute "Mjesto", "Vrijeme", "Trajanje" horizontally */
+  align-items: flex-start; /* Align items to the top */
+  flex-wrap: nowrap; /* Prevent wrapping of these items within the content area if possible */
+  column-gap: 1.25rem; /* 20px gap between these info columns */
+}
+
+.task-card-content .task-info-row {
+  display: flex;
+  flex-direction: column; /* Stack label and value vertically */
+  align-items: flex-start; /* Align text to the left within its column */
+  margin-bottom: 0; /* No bottom margin for these rows */
+  flex: 1; /* Allow each info column to take equal space */
+  min-width: 4rem; /* Ensure they don't get too squished */
+}
+
+.task-card-content .task-info-row .label {
+  font-weight: 500;
+  color: #777;
+  font-size: 0.875rem; /* 14px */
+  margin-bottom: 0.25rem; /* 4px space between label and value */
+}
+
+.task-card-content .task-info-row .value {
+  color: #333;
+  font-weight: 600; /* Value is bolder */
+  font-size: 1rem; /* 16px */
+}
+
+.task-card-footer {
+  padding: 1.25rem; /* 20px */
+  background-color: #fff;
+  border-top: 0.0625rem solid #eee;
+  display: flex;
+  justify-content: space-between; /* Align task name to left, button to right */
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.task-card-footer button {
+  background-color: #ff6347;
+  color: #fff;
+  border: none;
+  border-radius: 0.5rem; /* 8px */
+  padding: 0.75rem 1.25rem; /* 12px 20px */
+  cursor: pointer;
+  font-size: 1rem; /* 16px */
+  transition: background-color 0.3s;
+  font-weight: 500;
+}
+
+.task-card-footer button:hover {
+  background-color: #e55340;
+}
+
+.task-name-section {
+  display: flex;
+  flex-direction: column; /* Stack label and task title vertically */
+  gap: 0.3125rem; /* 5px */
+}
+
+.name-and-status {
+  display: flex;
+  align-items: center;
+  gap: 5px; /* Manji razmak između imena i kružića */
+}
+
+.task-name-section .label {
+  font-size: 0.875rem; /* 14px */
+  color: #777;
+  font-weight: 500;
+}
+
+.task-name-section .task-title {
+  font-size: 1.125rem; /* 18px */
+  font-weight: 600;
+  color: #333;
+}
+
+
+/* --- Stilovi za tab "Volonteri" --- */
+.filter-search-bar {
+  display: flex;
+  gap: 1rem;
+  margin-top: 20px;
+  margin-bottom: 10px;
+  align-items: baseline;
+
+}
+
+/* Stil za dugme 'Filter' */
+.filter-button {
+  flex: 0 0 auto;
+  border-radius: 10px;
+  transform: translateY(7px);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+}
+
+.filter-button mat-icon {
+  font-size: 28px;
+  width: 28px;
+  height: 28px;
+  transform: translateY(2px);
+  margin-right: 8px;
+}
+
+/* Stil za polje za pretragu */
+.search-field {
+  flex: 1;
+}
+
+.search-field button {
+  padding-right: 6px;
+  margin-right: 16px;
+  padding-top: 5px;
+}
+
+/* Stilovi za `mat-menu` unutar 'Filter' dugmeta */
+.filter-menu {
+  padding: 12px 16px;
+  width: 240px;
+}
+
+.filter-section {
+  margin-bottom: 12px;
+}
+
+.filter-title {
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  color: #6c6c6c;
+}
+
+.filter-radio {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+
+
+/* Stilovi za "zebra" uzorak u tablici */
+.zebra-table tr:nth-child(even) td {
+  background-color: #f2f2f2;
+}
+
+.zebra-table tr:nth-child(odd) td {
+  background-color: #ffffff;
+}
+
+.mat-mdc-header-row {
+  background-color: #E0E0E0; /* Svijetlo siva */
+  font-weight: 500;
+  color: #333;
+  border-radius: 0 0 8px 8px;
+}
+
+/* Stil za podnožje tablice (paginator) */
+.mat-mdc-paginator {
+  background-color: #E0E0E0; /* Malo tamnija siva */
+  border-radius: 0 0 8px 8px; /* Zaobljeni rubovi samo na dnu */
+}
+
+
+/* Stil za email ispod imena */
+.sub-email {
+  font-size: 12px;
+  color: gray;
+}
+
+/* Stil za link 'Vidi više' */
+.link {
+  color: #3f51b5;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* Stilovi za oznake 'Aktivni' i 'Neaktivni' */
+.active {
+  background-color: #d5d5ed;
+  border-radius: 20px;
+  padding: 3px 10px;
+  color: #4a4bfe;
+}
+
+.inactive {
+  background-color: #f1d6d6;
+  border-radius: 20px;
+  padding: 3px 10px;
+  color: #e53935;
+}
+
+/* Novi stilovi za poravnanje i fiksnu širinu */
+.center-cell {
+  text-align: left;
+}
+
+.center-content {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+}
+
+/* Ažurirani stilovi za dugme */
+.attendance-button {
+  border: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: white;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+
+  /* Fiksna širina dugmeta */
+  width: 120px;
+}
+
+.attendance-button.not-present {
+  background-color: #28a745; /* Zelena boja za "Potvrdi dolazak" */
+}
+
+.attendance-button.not-present:hover {
+  background-color: #218838;
+}
+
+.attendance-button.present {
+  background-color: #dc3545; /* Crvena boja za "Poništi" */
+}
+
+.attendance-button.present:hover {
+  background-color: #c82333;
+}
+
+/* Stilizacija za kontejner Drag & Drop-a */
+/* Stilizacija za kontejner Drag & Drop-a */
+.distribution-container {
+  display: flex;
+  justify-content: space-between;
+  margin: 20px;
+}
+
+.volunteers-list-container,
+.tasks-list-container {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background-color: #f9f9f9;
+  margin-right: 20px;
+}
+
+.tasks-list-container {
+  margin-right: 0;
+  display: flex; /* KLJUČNA IZMJENA */
+  flex-direction: column; /* KLJUČNA IZMJENA */
+  gap: 15px;
+}
+
+.tasks-list-container h2 {
+  /* grid-column: 1 / -1; -- OVO JE UKLONJENO jer se koristi flex */
+}
+
+/* Stilizacija liste za povlačenje */
+/* Stilizacija za kontejner Drag & Drop-a */
+.distribution-container {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 20px;
+}
+
+.volunteers-list-container,
+.tasks-list-container {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background-color: #f9f9f9;
+  min-width: 0; /* Dodano da bi se spriječilo prelijevanje */
+}
+
+/* Stil za kontejner zadataka */
+.tasks-list-container {
+  display: flex; /* Koristimo flex */
+  flex-direction: column; /* Za vertikalno slaganje */
+  gap: 15px; /* Razmak između zadataka */
+}
+
+.tasks-list-container h2 {
+  /* Nema potrebe za grid-column */
+}
+
+/* Stilizacija liste za povlačenje */
+.drop-list {
+  min-height: 60px;
+  background-color: #fff;
+  border: 1px dashed #ccc;
+  border-radius: 4px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+}
+
+.volunteer-box {
+  display: flex; /* Koristi flexbox */
+  align-items: center; /* Vertikalno poravnaj elemente */
+  gap: 10px; /* Dodaj razmak između elemenata */
+  padding: 10px;
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin-bottom: 10px;
+  cursor: grab;
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.5;
+  background: #ccc;
+  border: 1px dashed #999;
+}
+
+.cdk-drag-animating {
+  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.drop-list.cdk-drop-list-dragging .volunteer-box:not(.cdk-drag-placeholder) {
+  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+/* Stilovi za zadatke */
+.task-box {
+  padding: 15px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background-color: #f5f5f5;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  /* Osigurava punu širinu unutar flex kontejnera */
+}
+
+.task-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+}
+
+.task-header:hover {
+  background-color: #f0e9e0;
+}
+
+.task-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: #333;
+  min-width: 0; /* Dodano da bi se spriječilo prelijevanje */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.task-meta {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 10px;
+}
+
+.task-drop-list {
+  min-height: 100px;
+}
+
+/* Stilovi za status */
+.status-full {
+  border-color: #4caf50;
+  background-color: #e8f5e9;
+}
+
+.status-partial {
+  border-color: #ffc107;
+  background-color: #fff8e1;
+}
+
+.status-empty {
+  border-color: #f44336;
+  background-color: #ffebee;
+}
+
+/* Opšti stil za volunteer-box */
+.volunteer-box {
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  border-radius: 8px;
+  background-color: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  margin-bottom: 8px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Stil za gender traku */
+.gender-strip {
+  width: 5px;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.strip-male {
+  background-color: #63A5E2; /* Plava boja */
+}
+
+.strip-female {
+  background-color: #FFC4E1; /* Roza boja */
+}
+
+/* Stil za lijevu stranu (neraspoređeni volonteri) */
+.volunteer-box.left-side {
+  width: auto;
+  min-width: 0;
+}
+
+.volunteer-box.left-side .volunteer-info {
+  display: flex;
+  flex-direction: row; /* Vraćeno na row */
+  align-items: center;
+  flex-grow: 1;
+  margin-left: 10px;
+}
+
+.volunteer-box.left-side .volunteer-name {
+  font-weight: 500;
+  flex-shrink: 0;
+  margin-right: 5px;
+
+}
+
+.volunteer-box.left-side .hours-text {
+  font-size: 12px;
+  color: #888;
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-right: 10px;
+}
+
+.volunteer-box.left-side .interests-tags {
+  display: flex;
+  flex-wrap: nowrap; /* Osigurava da su tagovi u jednom redu */
+  overflow: hidden;
+  text-overflow: ellipsis; /* Prikazuje tri tačkice ako se prelijeva */
+}
+
+.volunteer-box.left-side .tag {
+  background-color: #e9ecef;
+  color: #495057;
+  padding: 2px 6px;
+  border-radius: 12px;
+  font-size: 10px;
+  margin-right: 5px;
+  white-space: nowrap;
+  margin-bottom: 0;
+}
+
+/* Stil za desnu stranu (volonteri na zadacima) */
+.volunteer-box.right-side {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  /* Da zauzme punu širinu */
+}
+
+.volunteer-box.right-side .volunteer-content {
+  display: flex;
+  align-items: center;
+  flex-grow: 1;
+  margin-left: 10px;
+}
+
+.volunteer-box.right-side .volunteer-name {
+  font-weight: 500;
+  flex-shrink: 0;
+  margin-right: 5px;
+}
+
+.volunteer-box.right-side .hours-text {
+  font-size: 12px;
+  color: #888;
+  white-space: nowrap;
+  margin-right: 10px;
+}
+
+.volunteer-box.right-side .interests-tags {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.volunteer-box.right-side .tag {
+  background-color: #e9ecef;
+  color: #495057;
+  padding: 2px 6px;
+  border-radius: 12px;
+  font-size: 10px;
+  margin-right: 5px;
+  white-space: nowrap;
+}
+
+.remove-volunteer-btn {
+  background-color: transparent;
+  border: 1px solid #ccc;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  font-size: 14px;
+  color: #888;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.remove-volunteer-btn:hover {
+  background-color: #f8d7da;
+  border-color: #f5c6cb;
+  color: #dc3545;
+}
+
+.task-status {
+  display: flex;
+  align-items: center;
+}
+
+.task-meta {
+  margin: 0;
+  font-size: 14px;
+  color: #666;
+  margin-right: 10px;
+}
+
+/* Stil za strelicu */
+.expand-arrow {
+  transition: transform 0.2s ease-in-out;
+}
+
+.expand-arrow.expanded {
+  transform: rotate(180deg);
+}
+
+/* Kontejner za listu volontera */
+.task-volunteers-list {
+  padding: 10px;
+  border-top: 1px solid #ccc;
+}
+
+.auto-assign-button {
+  background-color: #ff6347;
+  color: #fff;
+  border: none;
+  border-radius: 0.5rem; /* 8px */
+  padding: 0.5rem 1rem; /* 12px 20px */
+  cursor: pointer;
+  font-size: 1rem; /* 16px */
+  transition: background-color 0.3s;
+  font-weight: 500;
+}
+
+.snackbar-notification {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background-color: #4CAF50; /* Zelena boja za uspjeh */
+  color: white;
+  padding: 1rem 2rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  z-index: 2000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s, transform 0.5s, visibility 0.5s;
+  font-size: 1rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+.snackbar-notification.show {
+  visibility: visible;
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.presence-indicator {
+  display: inline-block;
+  width: 8px; /* Veličina kružića */
+  height: 8px;
+  border-radius: 50%;
+  margin-left: 5px; /* Razmak od imena */
+  flex-shrink: 0;
+  margin-right: 5px;
+}
+
+/* Boja za prisutne volontere */
+.presence-indicator.present {
+  background-color: #4caf50; /* Zelena */
+}
+
+/* Boja za odsutne volontere */
+.presence-indicator.absent {
+  background-color: #f44336; /* Crvena */
+}
+
+.assign-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.assign-btn {
+  background-color: #ff6347;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  white-space: nowrap;
+}
+
+.assign-btn:hover:not(:disabled) {
+  background-color: #e55340;
+}
+
+.assign-btn:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+.recommendation-link {
+  color: #ff6347;
+  cursor: pointer;
+  text-decoration: underline;
+  font-size: 0.85rem;
+}
+
+.delete-button {
+  color: #dc3545 !important;
+}

@@ -1,0 +1,41 @@
+﻿<div class="dialog-header">
+  <h2 mat-dialog-title>{{ editMode ? 'Uređivanje zadatka' : 'Dodavanje novog zadatka' }}</h2>
+  <button mat-icon-button (click)="onNoClick()">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<form [formGroup]="taskForm">
+  <div class="dialog-content">
+
+    <label class="input-label">Naziv zadatka</label>
+    <mat-form-field appearance="outline">
+      <input matInput formControlName="name">
+      <mat-error *ngIf="taskForm.get('name')?.invalid && taskForm.get('name')?.touched">
+        Naziv zadatka je obavezan.
+      </mat-error>
+    </mat-form-field>
+
+    <label class="input-label">Broj potrebnih volontera</label>
+    <mat-form-field appearance="outline">
+      <input matInput type="number" formControlName="requiredVolunteers">
+      <mat-error *ngIf="taskForm.get('requiredVolunteers')?.invalid && taskForm.get('requiredVolunteers')?.touched">
+        Broj volontera je obavezan i mora biti veći od 0.
+      </mat-error>
+    </mat-form-field>
+
+    <label class="input-label">Opis zadatka</label>
+    <mat-form-field appearance="outline">
+      <textarea matInput placeholder="Detaljan opis zadatka..." formControlName="description" rows="4"></textarea>
+      <mat-error *ngIf="taskForm.get('description')?.invalid && taskForm.get('description')?.touched">
+        Opis zadatka je obavezan.
+      </mat-error>
+    </mat-form-field>
+
+    <div class="action-buttons-container">
+      <button mat-button class="dugmeCrveno" [disabled]="taskForm.invalid" (click)="submit()">
+        {{ editMode ? 'Spasi izmjene' : 'Kreiraj' }}
+      </button>
+    </div>
+  </div>
+</form>

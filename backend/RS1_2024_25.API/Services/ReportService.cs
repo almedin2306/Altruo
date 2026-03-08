@@ -17,7 +17,7 @@ namespace RS1_2024_25.API.Services
 
         // ==================== ORGANIZER REPORT ====================
 
-        public async Task<OrganizerReportDto> GetOrganizerReportAsync(int organizerId)
+        public virtual async Task<OrganizerReportDto> GetOrganizerReportAsync(int organizerId)
         {
             var report = new OrganizerReportDto();
 
@@ -117,7 +117,7 @@ namespace RS1_2024_25.API.Services
 
         // ==================== ADMIN PLATFORM REPORT ====================
 
-        public async Task<AdminReportDto> GetAdminReportAsync()
+        public virtual async Task<AdminReportDto> GetAdminReportAsync()
         {
             var report = new AdminReportDto();
 

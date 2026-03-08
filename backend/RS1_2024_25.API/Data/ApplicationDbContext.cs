@@ -27,19 +27,7 @@ namespace RS1_2024_25.API.Data
         public DbSet<UserRating> UserRatings { get; set; }
         public DbSet<VerificationRequest> VerificationRequests { get; set; }
         public DbSet<VolunteerInterest> VolunteerInterests { get; set; }
-
-
-
-
-
-
-
-
-
-
-
-
-
+        public DbSet<RefreshToken> RefreshTokens { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

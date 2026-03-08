@@ -1,126 +1,137 @@
-import {Injectable} from '@angular/core';
-import { jwtDecode } from "jwt-decode";
-import {HttpClient} from '@angular/common/http';
-import {Router} from '@angular/router';
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { jwtDecode } from 'jwt-decode';
+import { Router } from '@angular/router';
+import { Observable, tap } from 'rxjs';
+import { MyConfig } from '../../my-config';
 
-// Interfejs koji odgovara JWT claimovima
 export interface DecodedToken {
-  nameid: string;   // ClaimTypes.NameIdentifier = userId
-  email: string;    // ClaimTypes.Email
-  role: string;     // ClaimTypes.Role
-  exp: number;      // Expiration timestamp
+  nameid: string;
+  email:  string;
+  role:   string;
+  exp:    number;
 }
 
-// Interfejs koji odgovara LoginResponseDto sa backenda
 export interface LoginResponse {
-  id: number;
-  email: string;
-  token: string;
-  role: string;
+  id:                 number;
+  email:              string;
+  token:              string;
+  role:               string;
+  refreshToken:       string;
+  accessTokenExpiry:  string;
 }
 
 @Injectable({ providedIn: 'root' })
 export class MyAuthService {
 
-  constructor(private router: Router) {
+  private readonly USER_KEY = 'user';
+  private apiUrl = `${MyConfig.api_address}/api/Account`;
 
-  }
+  constructor(private router: Router, private http: HttpClient) {}
 
-  // ============ STORAGE ============
+  // ── STORAGE ──────────────────────────────────────────────────────────
 
-  /** Sprema login podatke u localStorage */
   login(data: LoginResponse): void {
-    localStorage.setItem('user', JSON.stringify(data));
+    localStorage.setItem(this.USER_KEY, JSON.stringify(data));
   }
 
-  /** Briše login podatke */
   logout(): void {
-    localStorage.removeItem('user');
-    this.router.navigate(['/landingpage']);
-  }
-
-  /** Dohvata spremljene login podatke */
-  getCurrentUser(): LoginResponse | null {
-    const userStr = localStorage.getItem('user');
-    if (!userStr) return null;
-    try {
-      return JSON.parse(userStr);
-    } catch {
-      return null;
+    // Pokušaj revokirati refresh token na backendu (best-effort)
+    const refreshToken = this.getRefreshToken();
+    if (refreshToken) {
+      this.http.post(`${this.apiUrl}/revoke`, { refreshToken }).subscribe({
+        error: () => {} // Ignoriši grešku — token je možda već revokovan
+      });
     }
+    localStorage.removeItem(this.USER_KEY);
+    this.router.navigate(['/landingpage/login']);
   }
 
-  /** Dohvata JWT token string */
+  getCurrentUser(): LoginResponse | null {
+    const str = localStorage.getItem(this.USER_KEY);
+    if (!str) return null;
+    try   { return JSON.parse(str); }
+    catch { return null; }
+  }
+
+  // ── TOKEN GETTERI ─────────────────────────────────────────────────────
+
   getToken(): string {
     return this.getCurrentUser()?.token ?? '';
   }
 
-  // ============ AUTH PROVJERE ============
+  getRefreshToken(): string {
+    return this.getCurrentUser()?.refreshToken ?? '';
+  }
 
-  /** Da li je korisnik ulogovan (i token nije istekao)? */
+  // ── AUTH PROVJERE ─────────────────────────────────────────────────────
+
   isLoggedIn(): boolean {
     const token = this.getToken();
     if (!token) return false;
     try {
       const decoded = jwtDecode<DecodedToken>(token);
-      // exp je u sekundama, Date.now() je u milisekundama
       return decoded.exp * 1000 > Date.now();
     } catch {
       return false;
     }
   }
 
-  /** Dohvata rolu iz JWT tokena */
+  // Provjeri da li access tokenu ističe za manje od 2 minute
+  isTokenExpiringSoon(): boolean {
+    const token = this.getToken();
+    if (!token) return true;
+    try {
+      const decoded = jwtDecode<DecodedToken>(token);
+      const msUntilExpiry = decoded.exp * 1000 - Date.now();
+      return msUntilExpiry < 2 * 60 * 1000; // manje od 2 minute
+    } catch {
+      return true;
+    }
+  }
+
+  // ── REFRESH ───────────────────────────────────────────────────────────
+
+  refreshToken(): Observable<LoginResponse> {
+    const refreshToken = this.getRefreshToken();
+    return this.http
+      .post<LoginResponse>(`${this.apiUrl}/refresh`, { refreshToken })
+      .pipe(
+        tap(response => {
+          // Sačuvaj novi access token + novi refresh token
+          const current = this.getCurrentUser();
+          if (current) {
+            this.login({ ...current, ...response });
+          }
+        })
+      );
+  }
+
+  // ── ROLE HELPERS ──────────────────────────────────────────────────────
+
   getRole(): string {
     const token = this.getToken();
     if (!token) return '';
-    try {
-      const decoded = jwtDecode<DecodedToken>(token);
-      return decoded.role ?? '';
-    } catch {
-      return '';
-    }
+    try   { return jwtDecode<DecodedToken>(token).role ?? ''; }
+    catch { return ''; }
   }
 
-  /** Dohvata user ID iz JWT tokena */
   getUserId(): number {
     const token = this.getToken();
     if (!token) return 0;
-    try {
-      const decoded = jwtDecode<DecodedToken>(token);
-      return parseInt(decoded.nameid, 10) || 0;
-    } catch {
-      return 0;
-    }
+    try   { return parseInt(jwtDecode<DecodedToken>(token).nameid, 10) || 0; }
+    catch { return 0; }
   }
 
-  /** Dohvata email iz JWT tokena */
   getEmail(): string {
     const token = this.getToken();
     if (!token) return '';
-    try {
-      const decoded = jwtDecode<DecodedToken>(token);
-      return decoded.email ?? '';
-    } catch {
-      return '';
-    }
+    try   { return jwtDecode<DecodedToken>(token).email ?? ''; }
+    catch { return ''; }
   }
 
-  // ============ ROLE HELPERS ============
-
-  hasRole(role: string): boolean {
-    return this.getRole() === role;
-  }
-
-  isAdmin(): boolean {
-    return this.hasRole('Admin');
-  }
-
-  isOrganizer(): boolean {
-    return this.hasRole('Organizer');
-  }
-
-  isVolunteer(): boolean {
-    return this.hasRole('Volunteer');
-  }
+  hasRole(role: string): boolean  { return this.getRole() === role; }
+  isAdmin():     boolean          { return this.hasRole('Admin');     }
+  isOrganizer(): boolean          { return this.hasRole('Organizer'); }
+  isVolunteer(): boolean          { return this.hasRole('Volunteer'); }
 }

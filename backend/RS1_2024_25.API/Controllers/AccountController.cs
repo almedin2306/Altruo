@@ -5,7 +5,7 @@ using RS1_2024_25.API.Data;
 using RS1_2024_25.API.Data.Models;
 using RS1_2024_25.API.DTOs;
 using RS1_2024_25.API.Interfaces;
-using System.Security.Claims;       
+using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -67,7 +67,7 @@ namespace RS1_2024_25.API.Controllers
                 Country = dto.Country,
                 DateOfBirth = dto.DateOfBirth,
                 Gender = dto.Gender,
-                ProfilePicture = profilePictureBytes,   
+                ProfilePicture = profilePictureBytes,
             };
 
             dbContext.AppUsers.Add(newVolunteer);
@@ -243,12 +243,32 @@ namespace RS1_2024_25.API.Controllers
             if (!computedHash.SequenceEqual(storedPasswordHash))
                 return Unauthorized("Invalid password");
 
+            // Kreiranje access + refresh tokena
+            var accessToken = tokenService.CreateToken(user);
+            var refreshToken = tokenService.CreateRefreshToken();
+
+            // Čuvanje refresh tokena u bazi (stari se revokuju)
+            var existingTokens = dbContext.RefreshTokens
+                .Where(rt => rt.UserId == user.Id && !rt.IsRevoked);
+            foreach (var old in existingTokens) old.IsRevoked = true;
+
+            dbContext.RefreshTokens.Add(new RefreshToken
+            {
+                Token = refreshToken,
+                UserId = user.Id,
+                CreatedAt = DateTime.UtcNow,
+                ExpiresAt = DateTime.UtcNow.AddDays(7)
+            });
+            await dbContext.SaveChangesAsync(cancellationToken);
+
             return Ok(new LoginResponseDto
             {
                 Id = user.Id,
                 Email = user.Email,
-                Token = tokenService.CreateToken(user),
-                Role = user.Role?.Name ?? string.Empty
+                Token = accessToken,
+                Role = user.Role?.Name ?? string.Empty,
+                RefreshToken = refreshToken,
+                AccessTokenExpiry = DateTime.UtcNow.AddMinutes(15)
             });
         }
 
@@ -361,6 +381,69 @@ namespace RS1_2024_25.API.Controllers
             await dbContext.SaveChangesAsync(cancellationToken);
 
             return Ok(new { message = "Account deleted successfully." });
+        }
+
+
+
+        // ===================== REFRESH TOKEN =====================
+        [AllowAnonymous]
+        [HttpPost("refresh")]
+        public async Task<ActionResult<LoginResponseDto>> Refresh(
+            [FromBody] RefreshRequestDto dto, CancellationToken cancellationToken = default)
+        {
+            // Pronađi aktivni refresh token u bazi
+            var stored = await dbContext.RefreshTokens
+                .Include(rt => rt.User)
+                    .ThenInclude(u => u!.Role)
+                .FirstOrDefaultAsync(rt => rt.Token == dto.RefreshToken, cancellationToken);
+
+            if (stored == null || !stored.IsActive)
+                return Unauthorized("Refresh token nije validan ili je istekao. Molimo prijavite se ponovo.");
+
+            var user = stored.User!;
+
+            // Rotacija — stari token se revokuje, novi se izdaje
+            stored.IsRevoked = true;
+
+            var newAccessToken = tokenService.CreateToken(user);
+            var newRefreshToken = tokenService.CreateRefreshToken();
+
+            dbContext.RefreshTokens.Add(new RefreshToken
+            {
+                Token = newRefreshToken,
+                UserId = user.Id,
+                CreatedAt = DateTime.UtcNow,
+                ExpiresAt = DateTime.UtcNow.AddDays(7)
+            });
+
+            await dbContext.SaveChangesAsync(cancellationToken);
+
+            return Ok(new LoginResponseDto
+            {
+                Id = user.Id,
+                Email = user.Email,
+                Token = newAccessToken,
+                Role = user.Role?.Name ?? string.Empty,
+                RefreshToken = newRefreshToken,
+                AccessTokenExpiry = DateTime.UtcNow.AddMinutes(15)
+            });
+        }
+
+        // ===================== REVOKE TOKEN (logout) =====================
+        [Authorize]
+        [HttpPost("revoke")]
+        public async Task<IActionResult> Revoke(
+            [FromBody] RefreshRequestDto dto, CancellationToken cancellationToken = default)
+        {
+            var stored = await dbContext.RefreshTokens
+                .FirstOrDefaultAsync(rt => rt.Token == dto.RefreshToken, cancellationToken);
+
+            if (stored == null || stored.IsRevoked)
+                return BadRequest("Token nije pronađen ili je već revokovan.");
+
+            stored.IsRevoked = true;
+            await dbContext.SaveChangesAsync(cancellationToken);
+            return Ok(new { message = "Token uspješno revokovan." });
         }
 
 

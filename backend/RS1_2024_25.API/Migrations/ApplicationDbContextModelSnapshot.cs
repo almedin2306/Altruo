@@ -410,6 +410,37 @@ namespace RS1_2024_25.API.Migrations
                     b.ToTable("Recommendations");
                 });
 
+            modelBuilder.Entity("RS1_2024_25.API.Data.Models.RefreshToken", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsRevoked")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("RefreshTokens");
+                });
+
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.Role", b =>
                 {
                     b.Property<int>("Id")
@@ -690,7 +721,7 @@ namespace RS1_2024_25.API.Migrations
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.MyTask", b =>
                 {
                     b.HasOne("RS1_2024_25.API.Data.Models.Event", "Event")
-                        .WithMany()
+                        .WithMany("Tasks")
                         .HasForeignKey("EventId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
@@ -733,6 +764,17 @@ namespace RS1_2024_25.API.Migrations
                     b.Navigation("Organizer");
 
                     b.Navigation("Volunteer");
+                });
+
+            modelBuilder.Entity("RS1_2024_25.API.Data.Models.RefreshToken", b =>
+                {
+                    b.HasOne("RS1_2024_25.API.Data.Models.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.UserEvent", b =>
@@ -801,6 +843,11 @@ namespace RS1_2024_25.API.Migrations
                     b.Navigation("AppUser");
 
                     b.Navigation("EventCategory");
+                });
+
+            modelBuilder.Entity("RS1_2024_25.API.Data.Models.Event", b =>
+                {
+                    b.Navigation("Tasks");
                 });
 #pragma warning restore 612, 618
         }

@@ -166,6 +166,7 @@ namespace RS1_2024_25.API.Controllers
                 .Include(e => e.EventCategory)
                 .Include(e => e.Organizer)
                 .Include(e => e.Tasks)
+                .Include(e => e.EventLocations)
                 .Where(e => e.Status == "active" && e.StartDate > DateTime.UtcNow)
                 .AsQueryable();
 
@@ -212,7 +213,17 @@ namespace RS1_2024_25.API.Controllers
                 CategoryId = e.CategoryId,
                 OrganizerName = e.Organizer?.OrganizerName ?? "",
                 TaskCount = e.Tasks?.Count ?? 0,
-                TotalVolunteersNeeded = e.Tasks?.Sum(t => t.RequiredVolunteers) ?? 0
+                TotalVolunteersNeeded = e.Tasks?.Sum(t => t.RequiredVolunteers) ?? 0,
+                EventLocation = e.EventLocations != null && e.EventLocations.Any()
+                    ? new EventLocationDto
+                    {
+                        Name = e.EventLocations.First().Name,
+                        Address = e.EventLocations.First().Address,
+                        Latitude = e.EventLocations.First().Latitude,
+                        Longitude = e.EventLocations.First().Longitude,
+                        Description = e.EventLocations.First().Description
+                    }
+                    : null
             }).ToList();
 
             return Ok(result);

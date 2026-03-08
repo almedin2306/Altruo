@@ -1,8 +1,11 @@
 import {
   Component, Input, Output, EventEmitter,
-  OnChanges, SimpleChanges, HostListener
+  OnChanges, SimpleChanges, HostListener,
+  AfterViewInit, ViewChild, ElementRef, OnDestroy
 } from '@angular/core';
 import { AvailableEventDto } from '../../../_services/volunteer.service';
+
+declare var google: any;
 
 const MONTHS = ['Januar','Februar','Mart','April','Maj','Juni','Juli','Avgust','Septembar','Oktobar','Novembar','Decembar'];
 
@@ -27,18 +30,21 @@ const CATEGORY_ICONS: Record<string, string> = {
   templateUrl: './event-detail-modal.component.html',
   styleUrl: './event-detail-modal.component.css',
 })
-export class EventDetailModalComponent implements OnChanges {
+export class EventDetailModalComponent implements OnChanges, AfterViewInit, OnDestroy {
 
   @Input()  event: AvailableEventDto | null = null;
   @Output() closed = new EventEmitter<void>();
 
-  imageUrl     = FALLBACK_IMAGE;
-  categoryIcon = '📌';
+  @ViewChild('mapContainer') mapContainer?: ElementRef<HTMLElement>;
 
-  startDateStr = '';
-  endDateStr   = '';
-  timeRange    = '';
+  imageUrl      = FALLBACK_IMAGE;
+  categoryIcon  = '📌';
   fullDateRange = '';
+  timeRange     = '';
+
+  private map: any    = null;
+  private marker: any = null;
+  private pollTimer: any = null;
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['event'] && this.event) {
@@ -48,34 +54,103 @@ export class EventDetailModalComponent implements OnChanges {
     }
   }
 
+  ngAfterViewInit(): void {
+    // Čekamo da se Google Maps JS API učita (async defer u index.html)
+    this.waitForGoogleThenInit();
+  }
+
+  ngOnDestroy(): void {
+    if (this.pollTimer) clearTimeout(this.pollTimer);
+    this.map    = null;
+    this.marker = null;
+  }
+
+  // ── Čeka na google objekt, pa inicijalizuje mapu ──────────────
+  private waitForGoogleThenInit(attempt = 0): void {
+    if (!this.event?.eventLocation) return;  // Nema koordinata, nema mape
+
+    if (typeof google !== 'undefined' && google?.maps) {
+      this.initMap();
+      return;
+    }
+
+    // Google Maps još nije učitan — probaj ponovo za 200ms (max 20 pokušaja = 4 sekunde)
+    if (attempt < 20) {
+      this.pollTimer = setTimeout(() => this.waitForGoogleThenInit(attempt + 1), 200);
+    } else {
+      console.warn('Google Maps nije učitan u roku od 4 sekunde.');
+    }
+  }
+
+  private initMap(): void {
+    if (!this.mapContainer?.nativeElement || !this.event?.eventLocation) return;
+
+    const loc = this.event.eventLocation;
+    const center = { lat: loc.latitude, lng: loc.longitude };
+
+    try {
+      this.map = new google.maps.Map(this.mapContainer.nativeElement, {
+        center,
+        zoom:      15,
+        mapTypeId: 'roadmap',
+        styles: [
+          { featureType: 'poi', elementType: 'labels', stylers: [{ visibility: 'off' }] }
+        ],
+        mapTypeControl:    false,
+        streetViewControl: false,
+        fullscreenControl: true,
+      });
+
+      this.marker = new google.maps.Marker({
+        position:  center,
+        map:       this.map,
+        title:     loc.name,
+        animation: google.maps.Animation.DROP,
+        icon: {
+          path:        google.maps.SymbolPath.CIRCLE,
+          scale:       12,
+          fillColor:   '#f97828',
+          fillOpacity: 1,
+          strokeColor: '#fff',
+          strokeWeight: 3,
+        }
+      });
+
+      // Info window
+      const infoWindow = new google.maps.InfoWindow({
+        content: `
+          <div style="padding:6px 8px;max-width:220px;">
+            <strong style="font-size:0.9rem;color:#333;">${loc.name}</strong><br/>
+            <span style="font-size:0.8rem;color:#666;">${loc.address}</span>
+            ${loc.description ? `<p style="font-size:0.78rem;color:#888;margin:4px 0 0;">${loc.description}</p>` : ''}
+          </div>`
+      });
+
+      this.marker.addListener('click', () => infoWindow.open(this.map, this.marker));
+      infoWindow.open(this.map, this.marker);
+
+    } catch (e) {
+      console.error('Google Maps greška:', e);
+    }
+  }
+
   private buildDates(): void {
     if (!this.event) return;
     const start = new Date(this.event.startDate);
     const end   = new Date(this.event.endDate);
     const pad   = (n: number) => String(n).padStart(2, '0');
 
-    this.startDateStr  = `${start.getDate()}. ${MONTHS[start.getMonth()]} ${start.getFullYear()}.`;
-    this.endDateStr    = `${end.getDate()}. ${MONTHS[end.getMonth()]} ${end.getFullYear()}.`;
+    const startStr = `${start.getDate()}. ${MONTHS[start.getMonth()]} ${start.getFullYear()}.`;
+    const endStr   = `${end.getDate()}. ${MONTHS[end.getMonth()]} ${end.getFullYear()}.`;
+
     this.timeRange     = `${pad(start.getHours())}:${pad(start.getMinutes())} – ${pad(end.getHours())}:${pad(end.getMinutes())}`;
-
-    if (this.startDateStr === this.endDateStr) {
-      this.fullDateRange = this.startDateStr;
-    } else {
-      this.fullDateRange = `${this.startDateStr} – ${this.endDateStr}`;
-    }
+    this.fullDateRange = startStr === endStr ? startStr : `${startStr} – ${endStr}`;
   }
 
-  encodeURIComponent(s: string): string {
-    return encodeURIComponent(s);
-  }
+  encodeURIComponent(s: string): string { return encodeURIComponent(s); }
 
-  close(): void {
-    this.closed.emit();
-  }
+  close(): void { this.closed.emit(); }
 
-  // Zatvori modal pritiskom na Escape
   @HostListener('document:keydown.escape')
-  onEscapeKey(): void {
-    if (this.event) this.close();
-  }
+  onEscapeKey(): void { if (this.event) this.close(); }
 }

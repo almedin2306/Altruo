@@ -1,8 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subscription } from 'rxjs';
 
 import { AccountService } from '../../../_services/account.service';
 import { MyAuthService } from '../../../services/auth-services/my-auth.service';
@@ -17,7 +17,7 @@ const DEFAULT_AVATAR = 'https://t4.ftcdn.net/jpg/03/64/21/11/360_F_364211147_1qg
   templateUrl: './layout-volunteer-component.html',
   styleUrl: './layout-volunteer-component.css',
 })
-export class LayoutVolunteerComponent implements OnInit {
+export class LayoutVolunteerComponent implements OnInit, OnDestroy {
 
   showProfileMenu = false;
   showReportProblemModal = false;
@@ -36,6 +36,7 @@ export class LayoutVolunteerComponent implements OnInit {
   reportDescription = '';
   showNotification = false;
   notificationMessage = '';
+  private subs: Subscription[] = [];
 
   constructor(
       public router: Router,
@@ -45,6 +46,7 @@ export class LayoutVolunteerComponent implements OnInit {
       private authService: MyAuthService,
       public themeService: ThemeService,
       public langService: LangService,
+      private cdr: ChangeDetectorRef,
   ) {
     this.isDark$ = this.themeService.isDark$;
   }
@@ -55,6 +57,19 @@ export class LayoutVolunteerComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadProfilePicture();
+
+    // NG0100 fix: kad se prijevodi učitaju async, ručno pokreni detekciju
+    const langSub = this.langService.translations$.subscribe(() => {
+      this.cdr.markForCheck();
+      // detectChanges osigurava da se vrijednosti u templatu osvježe
+      // bez da Angular baci grešku o promjeni nakon provjere
+      setTimeout(() => this.cdr.detectChanges(), 0);
+    });
+    this.subs.push(langSub);
+  }
+
+  ngOnDestroy(): void {
+    this.subs.forEach(s => s.unsubscribe());
   }
 
   private loadProfilePicture(): void {

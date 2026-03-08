@@ -1,36 +1,27 @@
-<!-- Overlay — klik van modala zatvara ga -->
 <div class="modal-overlay" (click)="close()">
-
-  <!-- Modal panel — stopPropagation sprječava zatvaranje na klik unutar panela -->
   <div class="modal-panel" (click)="$event.stopPropagation()">
 
     <!-- ── HERO SLIKA ─────────────────────────────────────────── -->
     <div class="modal-hero" [style.background-image]="'url(' + imageUrl + ')'">
       <div class="hero-overlay"></div>
 
-      <!-- Close dugme -->
-      <button class="close-btn" (click)="close()" title="Zatvori">
-        <span>✕</span>
-      </button>
+      <button class="close-btn" (click)="close()" title="Zatvori">✕</button>
 
-      <!-- Category badge -->
       <div class="hero-category">
         {{ categoryIcon }} {{ event?.categoryName }}
       </div>
 
-      <!-- Naslov + lokacija -->
       <div class="hero-info">
         <h2>{{ event?.name }}</h2>
         <p class="hero-location">📍 {{ event?.location }}</p>
       </div>
     </div>
 
-    <!-- ── SADRŽAJ ─────────────────────────────────────────────── -->
+    <!-- ── SADRŽAJ ────────────────────────────────────────────── -->
     <div class="modal-body">
 
-      <!-- Info grid — 4 polja -->
+      <!-- Info grid -->
       <div class="info-grid">
-
         <div class="info-tile">
           <span class="tile-icon">📅</span>
           <div>
@@ -38,7 +29,6 @@
             <strong>{{ fullDateRange }}</strong>
           </div>
         </div>
-
         <div class="info-tile">
           <span class="tile-icon">⏰</span>
           <div>
@@ -46,7 +36,6 @@
             <strong>{{ timeRange }}</strong>
           </div>
         </div>
-
         <div class="info-tile">
           <span class="tile-icon">👥</span>
           <div>
@@ -54,7 +43,6 @@
             <strong>{{ event?.totalVolunteersNeeded }}</strong>
           </div>
         </div>
-
         <div class="info-tile">
           <span class="tile-icon">✅</span>
           <div>
@@ -62,7 +50,6 @@
             <strong>{{ event?.taskCount }}</strong>
           </div>
         </div>
-
       </div>
 
       <!-- Opis -->
@@ -72,6 +59,44 @@
           Opis događaja
         </div>
         <p class="description-text">{{ event?.description }}</p>
+      </div>
+
+      <!-- ── GOOGLE MAPS ─────────────────────────────────────── -->
+      <div class="section" *ngIf="event?.eventLocation">
+        <div class="section-label">
+          <span class="section-bar"></span>
+          Lokacija događaja
+        </div>
+
+        <div class="location-address">
+          <span class="loc-icon">📍</span>
+          <div>
+            <strong>{{ event?.eventLocation?.name }}</strong>
+            <span>{{ event?.eventLocation?.address }}</span>
+          </div>
+        </div>
+
+        <!-- Mapa -->
+        <div class="map-container" #mapContainer></div>
+
+        <!-- Link za Google Maps u novom tabu -->
+        <a
+          class="maps-link"
+          [href]="'https://www.google.com/maps?q=' + event?.eventLocation?.latitude + ',' + event?.eventLocation?.longitude"
+          target="_blank"
+          rel="noopener noreferrer">
+          <span>🗺️</span> Otvori u Google Maps
+        </a>
+      </div>
+
+      <!-- Nema lokacije -->
+      <div class="section no-location" *ngIf="!event?.eventLocation">
+        <div class="section-label">
+          <span class="section-bar"></span>
+          Lokacija događaja
+        </div>
+        <p class="no-location-text">📍 {{ event?.location }}</p>
+        <p class="no-location-note">Tačne koordinate nisu dostupne za ovaj događaj.</p>
       </div>
 
       <!-- Organizator -->

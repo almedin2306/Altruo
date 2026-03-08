@@ -30,6 +30,14 @@ export interface UpdateVolunteerRequest {
 }
 
 
+export interface EventLocationDto {
+  name: string;
+  address: string;
+  latitude: number;
+  longitude: number;
+  description?: string;
+}
+
 export interface AvailableEventDto {
   id: number;
   name: string;
@@ -44,6 +52,7 @@ export interface AvailableEventDto {
   organizerName: string;
   taskCount: number;
   totalVolunteersNeeded: number;
+  eventLocation?: EventLocationDto;  // koordinate za Google Maps
 }
 
 export interface CategoryDto {

@@ -439,6 +439,194 @@ namespace RS1_2024_25.API.Data
                 Console.WriteLine($"Dodano {extra.Count} dodatnih događaja za testiranje filtera.");
             }
 
+
+            // ── EVENT LOCATIONS (koordinate za Google Maps) ──────────────────────
+            if (!await db.EventLocations.AnyAsync())
+            {
+                var allEvents = await db.Events.ToListAsync();
+
+                // Helper da pronađe event po imenu
+                EventLocation? Loc(string eventName, string locName, string address,
+                                   double lat, double lng, string? desc = null)
+                {
+                    var ev = allEvents.FirstOrDefault(e => e.Name == eventName);
+                    if (ev == null) return null;
+                    return new EventLocation
+                    {
+                        EventId = ev.ID,
+                        Name = locName,
+                        Address = address,
+                        Latitude = lat,
+                        Longitude = lng,
+                        Description = desc
+                    };
+                }
+
+                var locations = new List<EventLocation?>
+                {
+                    // ── ORIGINALNI DOGAĐAJI (ev1–ev8) ────────────────────────────
+
+                    Loc("Čišćenje rijeke Bosne – Zenica",
+                        "Obala rijeke Bosne – Kamberovića polje",
+                        "Kamberovića polje, 72000 Zenica",
+                        44.2038, 17.9078,
+                        "Pristupna tačka za čišćenje obale Bosne u centru Zenice."),
+
+                    Loc("Pružimo ruku starima – Sarajevo",
+                        "Dom za stare 'Otoka'",
+                        "Džemala Bijedića 185, 71000 Sarajevo",
+                        43.8419, 18.3745,
+                        "Dom za stare i iznemogle osobe na Otoci, Sarajevo."),
+
+                    Loc("Zimska humanitarna akcija – Tuzla",
+                        "Sportska hala Mejdan",
+                        "Mejdan bb, 75000 Tuzla",
+                        44.5344, 18.6753,
+                        "Sportska hala Mejdan u centru Tuzle."),
+
+                    Loc("Proljetna sadnja drveća – Sarajevo 2026",
+                        "Trebević – polazna tačka žičare",
+                        "Bistrik bb, 71000 Sarajevo",
+                        43.8472, 18.4353,
+                        "Polazna tačka žičare na Trebeviću, ulaz na stazu za sadnju."),
+
+                    Loc("Volonteri za školu – Tuzla",
+                        "OŠ 'Slavinovići'",
+                        "Slavinovići bb, 75000 Tuzla",
+                        44.5516, 18.6891,
+                        "Osnovna škola Slavinovići u tuzlanskom naselju Slavinovići."),
+
+                    Loc("Sarajevo Maraton Solidarnosti 2026",
+                        "Baščaršija – startna linija",
+                        "Baščaršija bb, 71000 Sarajevo",
+                        43.8594, 18.4312,
+                        "Start i cilj maratona na Baščaršiji, historijskom centru Sarajeva."),
+
+                    Loc("Ljetni kamp za djecu bez roditeljske skrbi",
+                        "Jablaničko jezero – Camping Jablanica",
+                        "Jablanica bb, 88420 Jablanica",
+                        43.6575, 17.7596,
+                        "Obala Jablaničkog jezera, kamp prostor pored Konjica."),
+
+                    Loc("Festival kulture i tradicije BiH – Mostar",
+                        "Stari grad Mostar – Stara čaršija",
+                        "Kujundžiluk bb, 88000 Mostar",
+                        43.3376, 17.8128,
+                        "Historijska čaršija u Starom gradu Mostara, pored Starog mosta."),
+
+                    // ── NOVI DOGAĐAJI SARAJEVO ───────────────────────────────────
+
+                    Loc("Akcija čišćenja Skenderije – Sarajevo",
+                        "Park Skenderija",
+                        "Terezije bb, 71000 Sarajevo",
+                        43.8569, 18.4145,
+                        "Park i rekreativna zona Skenderija u centru Sarajeva."),
+
+                    Loc("Donacija krvi – Sarajevo Maj",
+                        "Institut za transfuzijsku medicinu FBiH",
+                        "Kranjčevićeva 12, 71000 Sarajevo",
+                        43.8619, 18.4069,
+                        "Institut za transfuzijsku medicinu, jedina ustanova za dobrovoljno davanje krvi u FBiH."),
+
+                    Loc("Besplatne instrukcije – Sarajevo",
+                        "Prirodno-matematički fakultet UNSA",
+                        "Zmaja od Bosne 33-35, 71000 Sarajevo",
+                        43.8577, 18.3966,
+                        "PMF Sarajevo na Kampusu, ulaz s glavne ceste Zmaja od Bosne."),
+
+                    Loc("Sadnja drveća Ilidža – Sarajevo",
+                        "Ilidža – Butmir, zelena zona",
+                        "Butmirska cesta bb, 71210 Ilidža",
+                        43.8181, 18.2958,
+                        "Degradirane površine uz Butmirsku cestu na Ilidži, blizu aerodroma."),
+
+                    Loc("Humanitarni bazar – Sarajevo",
+                        "Vijećnica Sarajevo",
+                        "Obala Kulina bana 1, 71000 Sarajevo",
+                        43.8591, 18.4366,
+                        "Historijska zgrada Vijećnice na obali Miljacke, Baščaršija."),
+
+                    Loc("Sportski dan za djecu – Sarajevo",
+                        "Olimpijski stadion Koševo",
+                        "Ferhadija 30, 71000 Sarajevo",
+                        43.8698, 18.4027,
+                        "Olimpijski stadion Asim Ferhatović Hase na Koševu."),
+
+                    // ── NOVI DOGAĐAJI MOSTAR ─────────────────────────────────────
+
+                    Loc("Čišćenje obale Neretve – Mostar",
+                        "Obala Neretve – Bulevar",
+                        "Bulevar narodne revolucije bb, 88000 Mostar",
+                        43.3439, 17.8078,
+                        "Lijeva obala Neretve uz Bulevar, centralni Mostar."),
+
+                    Loc("Ljetna škola čitanja – Mostar",
+                        "Gradska biblioteka Mostar",
+                        "Kralja Tomislava 3, 88000 Mostar",
+                        43.3464, 17.8086,
+                        "Gradska biblioteka Mostar u centru grada."),
+
+                    Loc("Donacija krvi – Mostar Juni",
+                        "Klinička bolnica Mostar",
+                        "Bijeli Brijeg bb, 88000 Mostar",
+                        43.3358, 17.8244,
+                        "Klinička bolnica Mostar na Bijelom Brijegu."),
+
+                    // ── NOVI DOGAĐAJI TUZLA ──────────────────────────────────────
+
+                    Loc("Zelena Tuzla – sadnja i uređenje parkova",
+                        "Park Slana Banja",
+                        "Slana Banja bb, 75000 Tuzla",
+                        44.5338, 18.6717,
+                        "Park Slana Banja, prirodno slatinasto jezero u centru Tuzle."),
+
+                    Loc("Volonteri za starije – Tuzla",
+                        "Centar za socijalni rad Tuzla",
+                        "Albina Herljevića 2, 75000 Tuzla",
+                        44.5384, 18.6722,
+                        "Centar za socijalni rad Tuzlanskog kantona."),
+
+                    Loc("Tuzlanski polumaraton solidarnosti",
+                        "Trg slobode – startna linija",
+                        "Trg slobode 1, 75000 Tuzla",
+                        44.5384, 18.6762,
+                        "Glavni gradski trg Tuzle, centralna tačka polumaratona."),
+
+                    // ── NOVI DOGAĐAJI ZENICA ─────────────────────────────────────
+
+                    Loc("Čišćenje rijeke Bosne – Zenica Proljeće",
+                        "Kamberovića polje – obala Bosne",
+                        "Kamberovića polje bb, 72000 Zenica",
+                        44.2038, 17.9078,
+                        "Ista lokacija kao i jesenska edicija – Kamberovića polje uz Bosnu."),
+
+                    Loc("Edukativna radionica za djecu – Zenica",
+                        "Dom kulture Zenica",
+                        "Trg BiH 5, 72000 Zenica",
+                        44.2028, 17.9075,
+                        "Dom kulture Zenica na centralnom gradskom trgu."),
+
+                    // ── NOVI DOGAĐAJI BANJA LUKA ─────────────────────────────────
+
+                    Loc("Ekološki maraton – Banja Luka",
+                        "Obala Vrbasa – Gradski park",
+                        "Bulevar vojvode Živojina Mišića bb, 78000 Banja Luka",
+                        44.7720, 17.1851,
+                        "Gradski park uz obalu rijeke Vrbas, centralni dio Banje Luke."),
+
+                    Loc("Kulturno veče – Banja Luka",
+                        "Kastel tvrđava",
+                        "Kastel bb, 78000 Banja Luka",
+                        44.7752, 17.1908,
+                        "Historijska tvrđava Kastel na obali Vrbasa u centru Banje Luke."),
+                };
+
+                var validLocations = locations.Where(l => l != null).Cast<EventLocation>().ToList();
+                await db.EventLocations.AddRangeAsync(validLocations);
+                await db.SaveChangesAsync();
+                Console.WriteLine($"Seeded {validLocations.Count} event locations.");
+            }
+
             Console.WriteLine("Seed completed successfully.");
         }
 

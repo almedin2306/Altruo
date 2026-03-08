@@ -121,8 +121,17 @@
   <div class="events-grid" *ngIf="!isLoading && !hasError && events.length > 0">
     <app-event-card
       *ngFor="let event of events"
-      [event]="event">
+      [event]="event"
+      (cardClicked)="openModal($event)">
     </app-event-card>
   </div>
+
+
+  <!-- ── EVENT DETAIL MODAL ── -->
+  <app-event-detail-modal
+    *ngIf="selectedEvent"
+    [event]="selectedEvent"
+    (closed)="closeModal()">
+  </app-event-detail-modal>
 
 </div>

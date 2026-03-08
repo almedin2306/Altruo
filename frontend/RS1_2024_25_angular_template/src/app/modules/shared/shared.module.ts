@@ -10,6 +10,7 @@ import { MatButtonModule } from '@angular/material/button';
 
 import { EventCardComponent } from './event-card/event-card.component';
 import { TaskCardComponent } from './task-card/task-card.component';
+import { EventDetailModalComponent } from './event-detail-modal/event-detail-modal.component';
 
 
 @NgModule({
@@ -18,6 +19,7 @@ import { TaskCardComponent } from './task-card/task-card.component';
     ConfirmDialogComponent,
     EventCardComponent,
     TaskCardComponent,
+    EventDetailModalComponent,
   ],
   imports: [
     CommonModule,
@@ -35,6 +37,7 @@ import { TaskCardComponent } from './task-card/task-card.component';
     ConfirmDialogComponent,
     EventCardComponent,
     TaskCardComponent,
+    EventDetailModalComponent,
   ]
 })
 export class SharedModule {

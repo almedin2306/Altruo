@@ -6,6 +6,7 @@
   font-size: 0.875rem;
   width: 100%;
   min-width: 260px;
+  cursor: pointer;
   transition: transform 0.2s, box-shadow 0.2s;
 }
 
@@ -157,4 +158,19 @@
 /* Responsive */
 @media (max-width: 768px) {
   .card { width: 100%; }
+}
+
+/* Hint tekst u footer-u */
+.details-hint {
+  font-size: 0.78rem;
+  color: #f97828;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.card:hover .details-hint {
+  opacity: 1;
+  transform: translateX(0);
 }

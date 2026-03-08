@@ -252,6 +252,8 @@ namespace RS1_2024_25.API.Controllers
                 .Where(rt => rt.UserId == user.Id && !rt.IsRevoked);
             foreach (var old in existingTokens) old.IsRevoked = true;
 
+            dbContext.RefreshTokens.RemoveRange(existingTokens);
+
             dbContext.RefreshTokens.Add(new RefreshToken
             {
                 Token = refreshToken,

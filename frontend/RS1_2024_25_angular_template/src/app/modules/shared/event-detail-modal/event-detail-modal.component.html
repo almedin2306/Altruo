@@ -1,0 +1,102 @@
+<!-- Overlay — klik van modala zatvara ga -->
+<div class="modal-overlay" (click)="close()">
+
+  <!-- Modal panel — stopPropagation sprječava zatvaranje na klik unutar panela -->
+  <div class="modal-panel" (click)="$event.stopPropagation()">
+
+    <!-- ── HERO SLIKA ─────────────────────────────────────────── -->
+    <div class="modal-hero" [style.background-image]="'url(' + imageUrl + ')'">
+      <div class="hero-overlay"></div>
+
+      <!-- Close dugme -->
+      <button class="close-btn" (click)="close()" title="Zatvori">
+        <span>✕</span>
+      </button>
+
+      <!-- Category badge -->
+      <div class="hero-category">
+        {{ categoryIcon }} {{ event?.categoryName }}
+      </div>
+
+      <!-- Naslov + lokacija -->
+      <div class="hero-info">
+        <h2>{{ event?.name }}</h2>
+        <p class="hero-location">📍 {{ event?.location }}</p>
+      </div>
+    </div>
+
+    <!-- ── SADRŽAJ ─────────────────────────────────────────────── -->
+    <div class="modal-body">
+
+      <!-- Info grid — 4 polja -->
+      <div class="info-grid">
+
+        <div class="info-tile">
+          <span class="tile-icon">📅</span>
+          <div>
+            <label>Datum</label>
+            <strong>{{ fullDateRange }}</strong>
+          </div>
+        </div>
+
+        <div class="info-tile">
+          <span class="tile-icon">⏰</span>
+          <div>
+            <label>Vrijeme</label>
+            <strong>{{ timeRange }}</strong>
+          </div>
+        </div>
+
+        <div class="info-tile">
+          <span class="tile-icon">👥</span>
+          <div>
+            <label>Mjesta za volontere</label>
+            <strong>{{ event?.totalVolunteersNeeded }}</strong>
+          </div>
+        </div>
+
+        <div class="info-tile">
+          <span class="tile-icon">✅</span>
+          <div>
+            <label>Broj zadataka</label>
+            <strong>{{ event?.taskCount }}</strong>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Opis -->
+      <div class="section" *ngIf="event?.description">
+        <div class="section-label">
+          <span class="section-bar"></span>
+          Opis događaja
+        </div>
+        <p class="description-text">{{ event?.description }}</p>
+      </div>
+
+      <!-- Organizator -->
+      <div class="section organizer-row">
+        <div class="organizer-logo">
+          <img
+            [src]="'https://ui-avatars.com/api/?name=' + encodeURIComponent(event?.organizerName || '') + '&background=f97828&color=fff&size=80'"
+            [alt]="event?.organizerName"
+          />
+        </div>
+        <div class="organizer-info">
+          <label>Organizator</label>
+          <strong>{{ event?.organizerName }}</strong>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── FOOTER ─────────────────────────────────────────────── -->
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="close()">Zatvori</button>
+      <button class="btn-apply">
+        <span>🙋</span> Prijavi se
+      </button>
+    </div>
+
+  </div>
+</div>

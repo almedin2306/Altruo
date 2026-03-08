@@ -1,5 +1,5 @@
-import {Component, Input} from '@angular/core';
-
+import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { AvailableEventDto } from '../../../_services/volunteer.service';
 
 export interface EventCard {
   day: number;
@@ -13,6 +13,7 @@ export interface EventCard {
   imageUrl: string;
   categoryName?: string;
   categoryIcon?: string;
+  eventDto?: AvailableEventDto;  // Originalni DTO za modal
 }
 
 @Component({
@@ -22,6 +23,12 @@ export interface EventCard {
   styleUrl: './event-card.component.css',
 })
 export class EventCardComponent {
+  @Input()  event!: EventCard;
+  @Output() cardClicked = new EventEmitter<AvailableEventDto>();
 
-  @Input() event!: EventCard;
+  onCardClick(): void {
+    if (this.event.eventDto) {
+      this.cardClicked.emit(this.event.eventDto);
+    }
+  }
 }

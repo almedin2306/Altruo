@@ -42,6 +42,7 @@ export class VolunteerEventsComponent implements OnInit, OnDestroy {
   cities: string[]               = [];
   isLoading                      = true;
   hasError                       = false;
+  selectedEvent: AvailableEventDto | null = null;
 
   searchTerm       = '';
   selectedCategory = 0;
@@ -165,6 +166,7 @@ export class VolunteerEventsComponent implements OnInit, OnDestroy {
       imageUrl:         CATEGORY_IMAGES[e.categoryName] ?? FALLBACK_IMAGE,
       categoryName:     e.categoryName,
       categoryIcon:     CATEGORY_ICONS[e.categoryName] ?? '📌',
+      eventDto:         e,
     };
   }
 
@@ -174,5 +176,15 @@ export class VolunteerEventsComponent implements OnInit, OnDestroy {
 
   getCategoryIcon(name: string): string {
     return CATEGORY_ICONS[name] ?? '📌';
+  }
+
+  openModal(event: AvailableEventDto): void {
+    this.selectedEvent = event;
+    document.body.style.overflow = 'hidden'; // Spriječi scroll ispod modala
+  }
+
+  closeModal(): void {
+    this.selectedEvent = null;
+    document.body.style.overflow = '';
   }
 }

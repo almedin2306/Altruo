@@ -1,38 +1,39 @@
-<div class="card">
+<div class="card" (click)="onCardClick()">
 
-  <!-- Header sa slikom u pozadini -->
-  <div class="card-header" [style.background]="'url(' + event.imageUrl + ') no-repeat center/cover'">
+    <!-- Header sa slikom u pozadini -->
+    <div class="card-header" [style.background]="'url(' + event.imageUrl + ') no-repeat center/cover'">
 
-    <div class="card-header-top">
-      <!-- Datum badge -->
-      <div class="date-badge">
-        <span class="date-day">{{ event.day }}</span>
-        <span class="date-month">{{ event.month }}</span>
-      </div>
+        <div class="card-header-top">
+            <!-- Datum badge -->
+            <div class="date-badge">
+                <span class="date-day">{{ event.day }}</span>
+                <span class="date-month">{{ event.month }}</span>
+            </div>
 
-      <!-- Category badge (ako postoji) -->
-      <div class="category-badge" *ngIf="event.categoryName">
-        <span>{{ event.categoryIcon }} {{ event.categoryName }}</span>
-      </div>
+            <!-- Category badge (ako postoji) -->
+            <div class="category-badge" *ngIf="event.categoryName">
+                <span>{{ event.categoryIcon }} {{ event.categoryName }}</span>
+            </div>
+        </div>
+
+        <!-- Naziv i lokacija -->
+        <div class="card-header-bottom">
+            <h3>{{ event.title }}</h3>
+            <p><span>📍</span> {{ event.location }}</p>
+        </div>
     </div>
 
-    <!-- Naziv i lokacija -->
-    <div class="card-header-bottom">
-      <h3>{{ event.title }}</h3>
-      <p><span>📍</span> {{ event.location }}</p>
+    <!-- Sadržaj -->
+    <div class="card-content">
+        <p class="time-row">⏰ {{ event.timeRange }} &nbsp;·&nbsp; {{ event.remainingPlaces }}</p>
     </div>
-  </div>
 
-  <!-- Sadržaj -->
-  <div class="card-content">
-    <p class="time-row">⏰ {{ event.timeRange }} &nbsp;·&nbsp; {{ event.remainingPlaces }}</p>
-  </div>
-
-  <!-- Footer: organizator -->
-  <div class="card-footer">
-    <div class="info">
-      <img [src]="event.organizerLogoUrl" alt="Organizator">
-      <span>{{ event.organizerName }}</span>
+    <!-- Footer: organizator -->
+    <div class="card-footer">
+        <div class="info">
+            <img [src]="event.organizerLogoUrl" alt="Organizator">
+            <span>{{ event.organizerName }}</span>
+        </div>
+        <span class="details-hint">Detalji →</span>
     </div>
-  </div>
 </div>

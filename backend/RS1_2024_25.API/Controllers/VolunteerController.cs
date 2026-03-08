@@ -148,5 +148,115 @@ namespace RS1_2024_25.API.Controllers
 
             return NoContent();
         }
+
+        // ─────────────────────────────────────────────────────────────────
+        // Dostupni događaji za volontere — sa filterom, sortiranjem i searchom
+        // GET /api/Volunteer/events?search=&categoryId=&city=&sortBy=soonest
+        // ─────────────────────────────────────────────────────────────────
+        [Authorize]
+        [HttpGet("events")]
+        public async Task<ActionResult<List<AvailableEventDto>>> GetAvailableEvents(
+            [FromQuery] string? search,
+            [FromQuery] int? categoryId,
+            [FromQuery] string? city,
+            [FromQuery] string sortBy = "soonest",
+            CancellationToken cancellationToken = default)
+        {
+            var query = dbContext.Events
+                .Include(e => e.EventCategory)
+                .Include(e => e.Organizer)
+                .Include(e => e.Tasks)
+                .Where(e => e.Status == "active" && e.StartDate > DateTime.UtcNow)
+                .AsQueryable();
+
+            // ── Search: naziv događaja, organizacija ili lokacija ──
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var s = search.Trim().ToLower();
+                query = query.Where(e =>
+                    e.Name.ToLower().Contains(s) ||
+                    (e.Organizer != null && e.Organizer.OrganizerName.ToLower().Contains(s)) ||
+                    e.Location.ToLower().Contains(s));
+            }
+
+            // ── Filter po kategoriji ──
+            if (categoryId.HasValue && categoryId > 0)
+                query = query.Where(e => e.CategoryId == categoryId.Value);
+
+            // ── Filter po gradu ──
+            if (!string.IsNullOrWhiteSpace(city))
+                query = query.Where(e => e.Location.ToLower().Contains(city.Trim().ToLower()));
+
+            // ── Sortiranje ──
+            query = sortBy switch
+            {
+                "soonest" => query.OrderBy(e => e.StartDate),
+                "furthest" => query.OrderByDescending(e => e.StartDate),
+                "newest" => query.OrderByDescending(e => e.CreatedAt),
+                _ => query.OrderBy(e => e.StartDate)
+            };
+
+            var events = await query.ToListAsync(cancellationToken);
+
+            var result = events.Select(e => new AvailableEventDto
+            {
+                Id = e.ID,
+                Name = e.Name,
+                Description = e.Description,
+                Location = e.Location,
+                City = ExtractCity(e.Location),
+                StartDate = e.StartDate,
+                EndDate = e.EndDate,
+                Status = e.Status,
+                CategoryName = e.EventCategory?.Name ?? "",
+                CategoryId = e.CategoryId,
+                OrganizerName = e.Organizer?.OrganizerName ?? "",
+                TaskCount = e.Tasks?.Count ?? 0,
+                TotalVolunteersNeeded = e.Tasks?.Sum(t => t.RequiredVolunteers) ?? 0
+            }).ToList();
+
+            return Ok(result);
+        }
+
+        // Sve kategorije — za dropdown filter na frontendu
+        [Authorize]
+        [HttpGet("events/categories")]
+        public async Task<ActionResult<List<CategoryDto>>> GetCategories(CancellationToken cancellationToken)
+        {
+            var categories = await dbContext.Categories
+                .OrderBy(c => c.Name)
+                .Select(c => new CategoryDto { Id = c.ID, Name = c.Name })
+                .ToListAsync(cancellationToken);
+
+            return Ok(categories);
+        }
+
+        // Svi gradovi iz postojećih događaja — za dropdown filter
+        [Authorize]
+        [HttpGet("events/cities")]
+        public async Task<ActionResult<List<string>>> GetEventCities(CancellationToken cancellationToken)
+        {
+            var locations = await dbContext.Events
+                .Where(e => e.Status == "active" && e.StartDate > DateTime.UtcNow)
+                .Select(e => e.Location)
+                .Distinct()
+                .ToListAsync(cancellationToken);
+
+            // Izvuci grad iz formata "Grad, Detalji"
+            var cities = locations
+                .Select(l => l.Split(',').First().Trim())
+                .Distinct()
+                .OrderBy(c => c)
+                .ToList();
+
+            return Ok(cities);
+        }
+
+        private static string ExtractCity(string location)
+        {
+            if (string.IsNullOrWhiteSpace(location)) return "";
+            return location.Split(',').First().Trim();
+        }
+
     }
 }

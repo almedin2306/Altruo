@@ -11,6 +11,8 @@ export interface EventCard {
   organizerName: string;
   organizerLogoUrl: string;
   imageUrl: string;
+  categoryName?: string;
+  categoryIcon?: string;
 }
 
 @Component({

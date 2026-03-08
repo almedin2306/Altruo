@@ -163,11 +163,11 @@ namespace RS1_2024_25.API.Data
                 var ev2 = new Event { Name = "Pružimo ruku starima – Sarajevo", Description = "Posjete starijim osobama u domovima na području Sarajevskog kantona. Dijeljeni paketi hrane i higijene.", Location = "Sarajevo, Dom za stare 'Otoka'", StartDate = new DateTime(2025, 11, 8, 10, 0, 0, DateTimeKind.Utc), EndDate = new DateTime(2025, 11, 8, 16, 0, 0, DateTimeKind.Utc), OrganizerId = org1Id, CreatedAt = new DateTime(2025, 10, 15, 0, 0, 0, DateTimeKind.Utc), Status = "completed", CategoryId = catSocId };
                 var ev3 = new Event { Name = "Zimska humanitarna akcija – Tuzla", Description = "Prikupljanje i distribucija zimske odjeće i potrepština za socijalno ugrožene porodice u Tuzlanskom kantonu.", Location = "Tuzla, Sportska hala Mejdan", StartDate = new DateTime(2025, 12, 20, 9, 0, 0, DateTimeKind.Utc), EndDate = new DateTime(2025, 12, 21, 18, 0, 0, DateTimeKind.Utc), OrganizerId = org3Id, CreatedAt = new DateTime(2025, 11, 25, 0, 0, 0, DateTimeKind.Utc), Status = "completed", CategoryId = catSocId };
                 // ── AKTIVNI ──
-                var ev4 = new Event { Name = "Proljetna sadnja drveća – Sarajevo 2026", Description = "Zajednička sadnja autohtonih vrsta drveća na degradiranim površinama oko Sarajeva. Cilj je zasaditi 500 sadnica u saradnji s Kantonalnom upravom za šumarstvo.", Location = "Sarajevo, Trebević i okolina", StartDate = new DateTime(2026, 3, 1, 9, 0, 0, DateTimeKind.Utc), EndDate = new DateTime(2026, 3, 20, 17, 0, 0, DateTimeKind.Utc), OrganizerId = org2Id, CreatedAt = new DateTime(2026, 2, 10, 0, 0, 0, DateTimeKind.Utc), Status = "active", CategoryId = catEkologijaId };
-                var ev5 = new Event { Name = "Volonteri za školu – Tuzla", Description = "Besplatne instrukcije učenicima iz matematike, fizike i engleskog. Volonteri su studenti Univerziteta u Tuzli.", Location = "Tuzla, OŠ 'Slavinovići'", StartDate = new DateTime(2026, 2, 25, 8, 0, 0, DateTimeKind.Utc), EndDate = new DateTime(2026, 3, 15, 14, 0, 0, DateTimeKind.Utc), OrganizerId = org3Id, CreatedAt = new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Utc), Status = "active", CategoryId = catObrazovId };
+                var ev4 = new Event { Name = "Proljetna sadnja drveća – Sarajevo 2026", Description = "Zajednička sadnja autohtonih vrsta drveća na degradiranim površinama oko Sarajeva. Cilj je zasaditi 500 sadnica u saradnji s Kantonalnom upravom za šumarstvo.", Location = "Sarajevo, Trebević i okolina", StartDate = new DateTime(2026, 5, 3, 9, 0, 0, DateTimeKind.Utc), EndDate = new DateTime(2026, 5, 20, 17, 0, 0, DateTimeKind.Utc), OrganizerId = org2Id, CreatedAt = new DateTime(2026, 5, 10, 0, 0, 0, DateTimeKind.Utc), Status = "active", CategoryId = catEkologijaId };
+                var ev5 = new Event { Name = "Volonteri za školu – Tuzla", Description = "Besplatne instrukcije učenicima iz matematike, fizike i engleskog. Volonteri su studenti Univerziteta u Tuzli.", Location = "Tuzla, OŠ 'Slavinovići'", StartDate = new DateTime(2026, 5, 10, 8, 0, 0, DateTimeKind.Utc), EndDate = new DateTime(2026, 5, 25, 14, 0, 0, DateTimeKind.Utc), OrganizerId = org3Id, CreatedAt = new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc), Status = "active", CategoryId = catObrazovId };
                 // ── BUDUĆI ──
-                var ev6 = new Event { Name = "Sarajevo Maraton Solidarnosti 2026", Description = "Humanitarni maraton kroz historijsku jezgru Sarajeva. Prihodi idu u fond za liječenje djece oboljele od rijetkih bolesti.", Location = "Sarajevo, Baščaršija – Ilidža", StartDate = new DateTime(2026, 6, 14, 7, 0, 0, DateTimeKind.Utc), EndDate = new DateTime(2026, 6, 14, 16, 0, 0, DateTimeKind.Utc), OrganizerId = org1Id, CreatedAt = new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Utc), Status = "active", CategoryId = catSportId };
-                var ev7 = new Event { Name = "Ljetni kamp za djecu bez roditeljske skrbi", Description = "Sedmodnevni ljetni kamp na Jablaničkom jezeru za djecu iz centara za socijalni rad FBiH.", Location = "Jablaničko jezero, Konjic", StartDate = new DateTime(2026, 7, 12, 10, 0, 0, DateTimeKind.Utc), EndDate = new DateTime(2026, 7, 19, 12, 0, 0, DateTimeKind.Utc), OrganizerId = org1Id, CreatedAt = new DateTime(2026, 4, 5, 0, 0, 0, DateTimeKind.Utc), Status = "active", CategoryId = catSocId };
+                var ev6 = new Event { Name = "Sarajevo Maraton Solidarnosti 2026", Description = "Humanitarni maraton kroz historijsku jezgru Sarajeva. Prihodi idu u fond za liječenje djece oboljele od rijetkih bolesti.", Location = "Sarajevo, Baščaršija – Ilidža", StartDate = new DateTime(2026, 6, 14, 7, 0, 0, DateTimeKind.Utc), EndDate = new DateTime(2026, 6, 14, 16, 0, 0, DateTimeKind.Utc), OrganizerId = org1Id, CreatedAt = new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc), Status = "active", CategoryId = catSportId };
+                var ev7 = new Event { Name = "Ljetni kamp za djecu bez roditeljske skrbi", Description = "Sedmodnevni ljetni kamp na Jablaničkom jezeru za djecu iz centara za socijalni rad FBiH.", Location = "Konjic, Jablaničko jezero", StartDate = new DateTime(2026, 7, 12, 10, 0, 0, DateTimeKind.Utc), EndDate = new DateTime(2026, 7, 19, 12, 0, 0, DateTimeKind.Utc), OrganizerId = org1Id, CreatedAt = new DateTime(2026, 6, 5, 0, 0, 0, DateTimeKind.Utc), Status = "active", CategoryId = catSocId };
                 var ev8 = new Event { Name = "Festival kulture i tradicije BiH – Mostar", Description = "Dvodnevni festival u Starom gradu Mostara: sevdalinka, stari zanati, lokalna gastronomija i narodne nošnje.", Location = "Mostar, Stari grad – Stara čaršija", StartDate = new DateTime(2026, 9, 18, 10, 0, 0, DateTimeKind.Utc), EndDate = new DateTime(2026, 9, 19, 22, 0, 0, DateTimeKind.Utc), OrganizerId = org2Id, CreatedAt = new DateTime(2026, 5, 20, 0, 0, 0, DateTimeKind.Utc), Status = "active", CategoryId = catKulturaId };
 
                 db.Events.AddRange(ev1, ev2, ev3, ev4, ev5, ev6, ev7, ev8);
@@ -282,6 +282,161 @@ namespace RS1_2024_25.API.Data
                     }
                     Console.WriteLine("UserEvents and EventTaskAssignments seeded.");
                 }
+            }
+
+
+            // ── DODATNI DOGAĐAJI ZA TESTIRANJE FILTERA ───────────────────────────
+            if (!await db.Events.AnyAsync(e => e.Name == "Akcija čišćenja Skenderije – Sarajevo"))
+            {
+                var organizers = await db.AppUsers.OfType<Organizer>().ToListAsync();
+                var categories = await db.Categories.ToListAsync();
+
+                var org1Id = (organizers.FirstOrDefault(o => o.OrganizerName == "Fondacija Srce Bosne") ?? organizers[0]).Id;
+                var org2Id = (organizers.FirstOrDefault(o => o.OrganizerName == "Udruženje Zelena Budućnost") ?? organizers[1]).Id;
+                var org3Id = (organizers.FirstOrDefault(o => o.OrganizerName == "NVO Mostovi Mira") ?? organizers[2]).Id;
+
+                var catEk = (categories.FirstOrDefault(c => c.Name == "Ekologija") ?? categories[0]).ID;
+                var catOb = (categories.FirstOrDefault(c => c.Name == "Obrazovanje") ?? categories[1]).ID;
+                var catSoc = (categories.FirstOrDefault(c => c.Name == "Socijalna pomoć") ?? categories[2]).ID;
+                var catZdr = (categories.FirstOrDefault(c => c.Name == "Zdravlje") ?? categories[3]).ID;
+                var catSp = (categories.FirstOrDefault(c => c.Name == "Sport i rekreacija") ?? categories[4]).ID;
+                var catKul = (categories.FirstOrDefault(c => c.Name == "Kultura i tradicija") ?? categories[5]).ID;
+
+                var extra = new List<Event>
+                {
+                    // ── SARAJEVO ─────────────────────────────────────────────────
+                    new Event { Name = "Akcija čišćenja Skenderije – Sarajevo",
+                        Description = "Čišćenje parka i okolnih površina na Skenderiji. Prošlogodišnja akcija privukla je 120 volontera.",
+                        Location = "Sarajevo, Park Skenderija", OrganizerId = org2Id, CategoryId = catEk,
+                        StartDate = new DateTime(2026, 5, 9, 9, 0, 0, DateTimeKind.Utc),
+                        EndDate   = new DateTime(2026, 5, 9,14, 0, 0, DateTimeKind.Utc),
+                        CreatedAt = new DateTime(2026, 4,20, 0, 0, 0, DateTimeKind.Utc), Status = "active" },
+
+                    new Event { Name = "Donacija krvi – Sarajevo Maj",
+                        Description = "Akcija dobrovoljnog davanja krvi u saradnji s Institutom za transfuzijsku medicinu FBiH.",
+                        Location = "Sarajevo, Institut za transfuzijsku medicinu", OrganizerId = org1Id, CategoryId = catZdr,
+                        StartDate = new DateTime(2026, 5,16, 8, 0, 0, DateTimeKind.Utc),
+                        EndDate   = new DateTime(2026, 5,16,14, 0, 0, DateTimeKind.Utc),
+                        CreatedAt = new DateTime(2026, 4,25, 0, 0, 0, DateTimeKind.Utc), Status = "active" },
+
+                    new Event { Name = "Besplatne instrukcije – Sarajevo",
+                        Description = "Volonteri-studenti Prirodno-matematičkog fakulteta pružaju besplatne instrukcije iz STEM predmeta za učenike osnovnih škola.",
+                        Location = "Sarajevo, PMF Sarajevo", OrganizerId = org1Id, CategoryId = catOb,
+                        StartDate = new DateTime(2026, 5,23, 9, 0, 0, DateTimeKind.Utc),
+                        EndDate   = new DateTime(2026, 5,23,13, 0, 0, DateTimeKind.Utc),
+                        CreatedAt = new DateTime(2026, 4,30, 0, 0, 0, DateTimeKind.Utc), Status = "active" },
+
+                    new Event { Name = "Sadnja drveća Ilidža – Sarajevo",
+                        Description = "Ekološka akcija sadnje autohtonih vrsta na degradiranim površinama u općini Ilidža.",
+                        Location = "Sarajevo, Ilidža – Butmir", OrganizerId = org2Id, CategoryId = catEk,
+                        StartDate = new DateTime(2026, 6, 6, 8, 0, 0, DateTimeKind.Utc),
+                        EndDate   = new DateTime(2026, 6, 6,15, 0, 0, DateTimeKind.Utc),
+                        CreatedAt = new DateTime(2026, 5, 5, 0, 0, 0, DateTimeKind.Utc), Status = "active" },
+
+                    new Event { Name = "Humanitarni bazar – Sarajevo",
+                        Description = "Prodaja ručno izrađenih predmeta, hrane i kolača u organizaciji lokalne zajednice. Prihodi za djecu s posebnim potrebama.",
+                        Location = "Sarajevo, Vijećnica", OrganizerId = org1Id, CategoryId = catSoc,
+                        StartDate = new DateTime(2026, 6,20,10, 0, 0, DateTimeKind.Utc),
+                        EndDate   = new DateTime(2026, 6,20,18, 0, 0, DateTimeKind.Utc),
+                        CreatedAt = new DateTime(2026, 5,15, 0, 0, 0, DateTimeKind.Utc), Status = "active" },
+
+                    new Event { Name = "Sportski dan za djecu – Sarajevo",
+                        Description = "Dan sporta i rekreacije za djecu osnovnoškolskog uzrasta na Olimpijskom stadionu Koševo.",
+                        Location = "Sarajevo, Stadion Koševo", OrganizerId = org1Id, CategoryId = catSp,
+                        StartDate = new DateTime(2026, 7, 4, 9, 0, 0, DateTimeKind.Utc),
+                        EndDate   = new DateTime(2026, 7, 4,17, 0, 0, DateTimeKind.Utc),
+                        CreatedAt = new DateTime(2026, 5,20, 0, 0, 0, DateTimeKind.Utc), Status = "active" },
+
+                    // ── MOSTAR ───────────────────────────────────────────────────
+                    new Event { Name = "Čišćenje obale Neretve – Mostar",
+                        Description = "Volonterska akcija čišćenja obale rijeke Neretve u centru Mostara. Organizuje se svake godine pred ljetnu turističku sezonu.",
+                        Location = "Mostar, obala rijeke Neretve", OrganizerId = org2Id, CategoryId = catEk,
+                        StartDate = new DateTime(2026, 5, 2, 8, 0, 0, DateTimeKind.Utc),
+                        EndDate   = new DateTime(2026, 5, 2,14, 0, 0, DateTimeKind.Utc),
+                        CreatedAt = new DateTime(2026, 4,10, 0, 0, 0, DateTimeKind.Utc), Status = "active" },
+
+                    new Event { Name = "Ljetna škola čitanja – Mostar",
+                        Description = "Besplatni program čitanja i pisanja za djecu predškolskog i ranog školskog uzrasta tokom ljetnog raspusta.",
+                        Location = "Mostar, Gradska biblioteka", OrganizerId = org3Id, CategoryId = catOb,
+                        StartDate = new DateTime(2026, 7,13, 9, 0, 0, DateTimeKind.Utc),
+                        EndDate   = new DateTime(2026, 7,17,12, 0, 0, DateTimeKind.Utc),
+                        CreatedAt = new DateTime(2026, 6, 1, 0, 0, 0, DateTimeKind.Utc), Status = "active" },
+
+                    new Event { Name = "Donacija krvi – Mostar Juni",
+                        Description = "Redovna akcija dobrovoljnog davanja krvi u Mostaru pred ljetnu sezonu.",
+                        Location = "Mostar, Klinička bolnica Mostar", OrganizerId = org3Id, CategoryId = catZdr,
+                        StartDate = new DateTime(2026, 6,13, 8, 0, 0, DateTimeKind.Utc),
+                        EndDate   = new DateTime(2026, 6,13,13, 0, 0, DateTimeKind.Utc),
+                        CreatedAt = new DateTime(2026, 5,10, 0, 0, 0, DateTimeKind.Utc), Status = "active" },
+
+                    // ── TUZLA ────────────────────────────────────────────────────
+                    new Event { Name = "Zelena Tuzla – sadnja i uređenje parkova",
+                        Description = "Uređenje javnih zelenih površina i sadnja sezonskog cvijeća u parkovima Tuzle.",
+                        Location = "Tuzla, Park Slana Banja", OrganizerId = org3Id, CategoryId = catEk,
+                        StartDate = new DateTime(2026, 5,30, 8, 0, 0, DateTimeKind.Utc),
+                        EndDate   = new DateTime(2026, 5,30,14, 0, 0, DateTimeKind.Utc),
+                        CreatedAt = new DateTime(2026, 4,28, 0, 0, 0, DateTimeKind.Utc), Status = "active" },
+
+                    new Event { Name = "Volonteri za starije – Tuzla",
+                        Description = "Posjete starijim osobama koje žive same, pomoć u kući i nabavka potrepština.",
+                        Location = "Tuzla, Centri za socijalni rad", OrganizerId = org3Id, CategoryId = catSoc,
+                        StartDate = new DateTime(2026, 6, 7,10, 0, 0, DateTimeKind.Utc),
+                        EndDate   = new DateTime(2026, 6, 7,16, 0, 0, DateTimeKind.Utc),
+                        CreatedAt = new DateTime(2026, 5, 5, 0, 0, 0, DateTimeKind.Utc), Status = "active" },
+
+                    new Event { Name = "Tuzlanski polumaraton solidarnosti",
+                        Description = "Humanitarni polumaraton kroz Tuzlu. Svi volonteri potrebni na trasama, stanicama i cilju.",
+                        Location = "Tuzla, Centar grada – Trg slobode", OrganizerId = org3Id, CategoryId = catSp,
+                        StartDate = new DateTime(2026, 9, 5, 7, 0, 0, DateTimeKind.Utc),
+                        EndDate   = new DateTime(2026, 9, 5,13, 0, 0, DateTimeKind.Utc),
+                        CreatedAt = new DateTime(2026, 7, 1, 0, 0, 0, DateTimeKind.Utc), Status = "active" },
+
+                    // ── ZENICA ───────────────────────────────────────────────────
+                    new Event { Name = "Čišćenje rijeke Bosne – Zenica Proljeće",
+                        Description = "Proljetna edicija popularne akcije čišćenja obale Bosne. Nastavak tradicije iz 2025. godine.",
+                        Location = "Zenica, obala rijeke Bosne – Kamberovića polje", OrganizerId = org2Id, CategoryId = catEk,
+                        StartDate = new DateTime(2026, 5,23, 8, 0, 0, DateTimeKind.Utc),
+                        EndDate   = new DateTime(2026, 5,23,15, 0, 0, DateTimeKind.Utc),
+                        CreatedAt = new DateTime(2026, 4,22, 0, 0, 0, DateTimeKind.Utc), Status = "active" },
+
+                    new Event { Name = "Edukativna radionica za djecu – Zenica",
+                        Description = "Interaktivna radionica iz prirodnih nauka za djecu uzrasta 8–12 godina. Eksperimenti, kvizovi i nagrade.",
+                        Location = "Zenica, Dom kulture Zenica", OrganizerId = org2Id, CategoryId = catOb,
+                        StartDate = new DateTime(2026, 6,27,10, 0, 0, DateTimeKind.Utc),
+                        EndDate   = new DateTime(2026, 6,27,14, 0, 0, DateTimeKind.Utc),
+                        CreatedAt = new DateTime(2026, 5,25, 0, 0, 0, DateTimeKind.Utc), Status = "active" },
+
+                    // ── BANJA LUKA ───────────────────────────────────────────────
+                    new Event { Name = "Ekološki maraton – Banja Luka",
+                        Description = "Kombinacija čišćenja obale Vrbasa i rekreativnog trčanja. Svaki učesnik čisti 1 km trase.",
+                        Location = "Banja Luka, obala rijeke Vrbas", OrganizerId = org2Id, CategoryId = catSp,
+                        StartDate = new DateTime(2026, 6, 6, 8, 0, 0, DateTimeKind.Utc),
+                        EndDate   = new DateTime(2026, 6, 6,13, 0, 0, DateTimeKind.Utc),
+                        CreatedAt = new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc), Status = "active" },
+
+                    new Event { Name = "Kulturno veče – Banja Luka",
+                        Description = "Večer narodne muzike, plesa i zanata na Kastelu. Volonteri pomažu u organizaciji i dočeku gostiju.",
+                        Location = "Banja Luka, Kastel tvrđava", OrganizerId = org1Id, CategoryId = catKul,
+                        StartDate = new DateTime(2026, 8,15,17, 0, 0, DateTimeKind.Utc),
+                        EndDate   = new DateTime(2026, 8,15,22, 0, 0, DateTimeKind.Utc),
+                        CreatedAt = new DateTime(2026, 6,10, 0, 0, 0, DateTimeKind.Utc), Status = "active" },
+                };
+
+                await db.Events.AddRangeAsync(extra);
+                await db.SaveChangesAsync();
+
+                // Dodaj po 2 zadatka za svaki novi događaj
+                var extraTasks = new List<MyTask>();
+                foreach (var ev in extra)
+                {
+                    extraTasks.Add(new MyTask { EventId = ev.ID, Name = "Koordinacija volontera", Description = "Raspoređivanje i koordinacija volonterskih timova na terenu.", RequiredVolunteers = 5 });
+                    extraTasks.Add(new MyTask { EventId = ev.ID, Name = "Podrška organizaciji", Description = "Pomoć pri postavljanju opreme, recepciji i komunikaciji s učesnicima.", RequiredVolunteers = 8 });
+                    extraTasks.Add(new MyTask { EventId = ev.ID, Name = "Dokumentacija i media", Description = "Fotografisanje, vođenje evidencije i priprema izvještaja.", RequiredVolunteers = 3 });
+                }
+                await db.MyTasks.AddRangeAsync(extraTasks);
+                await db.SaveChangesAsync();
+
+                Console.WriteLine($"Dodano {extra.Count} dodatnih događaja za testiranje filtera.");
             }
 
             Console.WriteLine("Seed completed successfully.");

@@ -1,6 +1,6 @@
 import { NgModule, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { VolunteerRoutingModule } from './volunteer-routing.module';
 
 import { SharedModule } from '../shared/shared.module';
@@ -19,6 +19,7 @@ import { ImageCropperComponent } from 'ngx-image-cropper';
 import { VolunteerMainPageComponent } from './volunteer-main-page/volunteer-main-page.component';
 import { LayoutVolunteerComponent } from './layout-volunteer-component/layout-volunteer-component';
 import { SettingsComponent } from './settings/settings.component';
+import { VolunteerEventsComponent } from './volunteer-events/volunteer-events.component';
 
 
 import { MyAuthService } from '../../services/auth-services/my-auth.service';
@@ -29,11 +30,13 @@ import { MyAuthService } from '../../services/auth-services/my-auth.service';
   declarations: [
     VolunteerMainPageComponent,
     LayoutVolunteerComponent,
-    SettingsComponent
+    SettingsComponent,
+    VolunteerEventsComponent
   ],
   imports: [
     CommonModule,
     FormsModule,
+    ReactiveFormsModule,
     VolunteerRoutingModule,
     SharedModule,
     TranslateModule,

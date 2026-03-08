@@ -44,23 +44,6 @@ export interface RegisterResponse {
   token: string;
 }
 
-/**
- * Odgovor /api/Account/me endpointa.
- *
- * ─── Zašto base64 za profilnu sliku? ───────────────────────────────────────
- * Backend čuva sliku u bazi kao byte[] (niz bajtova — sirovi binarni podaci).
- * JSON format koji koristimo za komunikaciju može prenijeti samo tekst, ne
- * binarne podatke direktno. Base64 je standardni način da se binarne podatke
- * pretvori u tekst: uzme se svaka 3 bajta i kodiraju se kao 4 ASCII znaka.
- * Rezultat je ~33% veći od originala, ali se može bezbjedno prenijeti u JSON.
- *
- * Tok:
- *   [Frontend upload]  File → FileReader → base64 string → strip prefix → šalje se na backend
- *   [Backend prima]    base64 string → Convert.FromBase64String() → byte[] → sprema u bazu
- *   [Backend vraća]    byte[] iz baze → Convert.ToBase64String() → base64 string → u JSON
- *   [Frontend prikazuje] base64 string → "data:image/jpeg;base64," + base64 → <img src>
- * ────────────────────────────────────────────────────────────────────────────
- */
 export interface UserMeResponse {
   id: number;
   email: string;
@@ -87,21 +70,14 @@ export class AccountService {
     );
   }
 
-  /** Registracija volontera */
   registerVolunteer(model: RegisterVolunteerRequest): Observable<RegisterResponse> {
     return this.http.post<RegisterResponse>(this.baseUrl + 'register/volunteer', model);
   }
 
-  /** Registracija organizatora */
   registerOrganizer(model: RegisterOrganizerRequest): Observable<RegisterResponse> {
     return this.http.post<RegisterResponse>(this.baseUrl + 'register/organizer', model);
   }
 
-  /**
-   * Dohvata profil trenutno ulogovanog korisnika.
-   * Interceptor automatski dodaje Bearer token u header — nema potrebe za ručnim slanjem.
-   * Koristi se u navbar-u da prikaže stvarnu profilnu sliku.
-   */
   getMe(): Observable<UserMeResponse> {
     return this.http.get<UserMeResponse>(this.baseUrl + 'me');
   }

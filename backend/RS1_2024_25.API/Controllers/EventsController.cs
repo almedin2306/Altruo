@@ -1,0 +1,607 @@
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using RS1_2024_25.API.Data;
+using RS1_2024_25.API.Data.Models;
+using RS1_2024_25.API.DTOs.Events;
+using System.Security.Claims;
+
+namespace RS1_2024_25.API.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    [Authorize]
+    public class EventsController : ControllerBase
+    {
+        private readonly ApplicationDbContext _db;
+
+        public EventsController(ApplicationDbContext db)
+        {
+            _db = db;
+        }
+
+        // ======================== HELPER ========================
+        private int GetCurrentUserId()
+        {
+            var claim = User.FindFirst(ClaimTypes.NameIdentifier);
+            return claim != null ? int.Parse(claim.Value) : 0;
+        }
+
+        // ======================== EVENTS CRUD ========================
+
+        /// <summary>
+        /// GET /api/events/my-events?filter=all|active|past|upcoming
+        /// Returns events belonging to the logged-in organizer
+        /// </summary>
+        [HttpGet("my-events")]
+        [Authorize(Roles = "Organizer")]
+        public async Task<ActionResult<List<EventListDto>>> GetMyEvents(
+            [FromQuery] string filter = "all",
+            CancellationToken ct = default)
+        {
+            var userId = GetCurrentUserId();
+            var now = DateTime.UtcNow;
+
+            var query = _db.Events
+                .Include(e => e.EventCategory)
+                .Include(e => e.Organizer)
+                .Where(e => e.OrganizerId == userId)
+                .AsQueryable();
+
+            query = filter switch
+            {
+                "active" => query.Where(e => e.StartDate <= now && e.EndDate >= now && e.Status != "cancelled"),
+                "past" => query.Where(e => e.EndDate < now || e.Status == "completed"),
+                "upcoming" => query.Where(e => e.StartDate > now && e.Status != "cancelled"),
+                _ => query
+            };
+
+            var events = await query.OrderByDescending(e => e.StartDate)
+                .Select(e => new EventListDto
+                {
+                    Id = e.ID,
+                    Name = e.Name,
+                    Description = e.Description,
+                    Location = e.Location,
+                    StartDate = e.StartDate,
+                    EndDate = e.EndDate,
+                    Status = e.Status,
+                    CategoryId = e.CategoryId,
+                    CategoryName = e.EventCategory != null ? e.EventCategory.Name : "",
+                    OrganizerName = e.Organizer != null ? e.Organizer.OrganizerName : "",
+                    OrganizerId = e.OrganizerId,
+                    VolunteerCount = _db.UserEvents.Count(ue => ue.EventId == e.ID && ue.Status != "cancelled"),
+                    TaskCount = _db.MyTasks.Count(t => t.EventId == e.ID),
+                    Image = e.Image != null ? Convert.ToBase64String(e.Image) : null
+                })
+                .ToListAsync(ct);
+
+            return Ok(events);
+        }
+
+        /// <summary>
+        /// GET /api/events/{id}
+        /// Returns full event details with tasks and volunteers
+        /// </summary>
+        [HttpGet("{id}")]
+        public async Task<ActionResult<EventDetailDto>> GetEventDetail(int id, CancellationToken ct = default)
+        {
+            var ev = await _db.Events
+                .Include(e => e.EventCategory)
+                .Include(e => e.Organizer)
+                .FirstOrDefaultAsync(e => e.ID == id, ct);
+
+            if (ev == null) return NotFound("Event not found.");
+
+            // Get tasks with assignments
+            var tasks = await _db.MyTasks
+                .Where(t => t.EventId == id)
+                .Select(t => new TaskDto
+                {
+                    Id = t.ID,
+                    Name = t.Name,
+                    Description = t.Description,
+                    RequiredVolunteers = t.RequiredVolunteers,
+                    EventId = t.EventId,
+                    EventName = ev.Name,
+                    AssignedVolunteersCount = _db.EventTaskAssignments.Count(a => a.TaskId == t.ID),
+                    AssignedVolunteers = _db.EventTaskAssignments
+                        .Where(a => a.TaskId == t.ID)
+                        .Select(a => new TaskVolunteerDto
+                        {
+                            AssignmentId = a.ID,
+                            VolunteerId = a.VolunteerId,
+                            Name = _db.AppUsers.OfType<Volunteer>()
+                                .Where(v => v.Id == a.VolunteerId)
+                                .Select(v => v.FirstName + " " + v.LastName)
+                                .FirstOrDefault() ?? "Unknown",
+                            Email = _db.AppUsers.Where(u => u.Id == a.VolunteerId)
+                                .Select(u => u.Email).FirstOrDefault() ?? "",
+                            Gender = _db.AppUsers.OfType<Volunteer>()
+                                .Where(v => v.Id == a.VolunteerId)
+                                .Select(v => v.Gender).FirstOrDefault(),
+                            AssignedAt = a.AssignedAt,
+                            Status = a.Status
+                        }).ToList()
+                })
+                .ToListAsync(ct);
+
+            // Derive task status
+            foreach (var t in tasks)
+            {
+                if (t.AssignedVolunteersCount == 0)
+                    t.Status = "pending";
+                else if (t.AssignedVolunteers.Any(a => a.Status == "completed"))
+                    t.Status = "completed";
+                else
+                    t.Status = "in_progress";
+            }
+
+            // Get volunteers signed up for this event
+            var userEvents = await _db.UserEvents
+                .Where(ue => ue.EventId == id && ue.Status != "cancelled")
+                .ToListAsync(ct);
+
+            var volunteerIds = userEvents.Select(ue => ue.UserId).ToList();
+
+            var volunteers = await _db.AppUsers.OfType<Volunteer>()
+                .Where(v => volunteerIds.Contains(v.Id))
+                .ToListAsync(ct);
+
+            var volunteerDtos = new List<EventVolunteerDto>();
+            foreach (var vol in volunteers)
+            {
+                var ue = userEvents.First(u => u.UserId == vol.Id);
+
+                // Count total participations and approximate hours
+                var totalParticipations = await _db.UserEvents
+                    .CountAsync(u => u.UserId == vol.Id && u.Status != "cancelled", ct);
+
+                // Check if assigned to any task in this event
+                var assignment = await _db.EventTaskAssignments
+                    .Include(a => a.Task)
+                    .FirstOrDefaultAsync(a => a.VolunteerId == vol.Id && a.Task!.EventId == id, ct);
+
+                // Get volunteer interests
+                var interests = await _db.VolunteerInterests
+                    .Where(vi => vi.UserId == vol.Id)
+                    .Include(vi => vi.EventCategory)
+                    .Select(vi => vi.EventCategory!.Name)
+                    .ToListAsync(ct);
+
+                volunteerDtos.Add(new EventVolunteerDto
+                {
+                    Id = ue.ID,
+                    UserId = vol.Id,
+                    FirstName = vol.FirstName,
+                    LastName = vol.LastName,
+                    Email = vol.Email,
+                    Gender = vol.Gender,
+                    Status = ue.Status,
+                    IsPresent = ue.IsPresent,
+                    TotalHours = totalParticipations * 4, // rough estimate
+                    TotalParticipations = totalParticipations,
+                    Interests = interests,
+                    AssignedTaskName = assignment?.Task?.Name,
+                    AssignmentId = assignment?.ID
+                });
+            }
+
+            var detail = new EventDetailDto
+            {
+                Id = ev.ID,
+                Name = ev.Name,
+                Description = ev.Description,
+                Location = ev.Location,
+                StartDate = ev.StartDate,
+                EndDate = ev.EndDate,
+                Status = ev.Status,
+                CategoryId = ev.CategoryId,
+                CategoryName = ev.EventCategory?.Name ?? "",
+                OrganizerName = ev.Organizer?.OrganizerName ?? "",
+                OrganizerId = ev.OrganizerId,
+                Image = ev.Image != null ? Convert.ToBase64String(ev.Image) : null,
+                TotalVolunteers = volunteerDtos.Count,
+                PresentVolunteers = volunteerDtos.Count(v => v.IsPresent),
+                TotalTasks = tasks.Count,
+                PendingTasks = tasks.Count(t => t.Status == "pending"),
+                InProgressTasks = tasks.Count(t => t.Status == "in_progress"),
+                CompletedTasks = tasks.Count(t => t.Status == "completed"),
+                Tasks = tasks,
+                Volunteers = volunteerDtos
+            };
+
+            return Ok(detail);
+        }
+
+        /// <summary>
+        /// POST /api/events
+        /// Create a new event
+        /// </summary>
+        [HttpPost]
+        [Authorize(Roles = "Organizer")]
+        public async Task<ActionResult<EventListDto>> CreateEvent([FromBody] CreateEventDto dto, CancellationToken ct = default)
+        {
+            var userId = GetCurrentUserId();
+
+            byte[]? imageBytes = null;
+            if (!string.IsNullOrEmpty(dto.Image))
+            {
+                try { imageBytes = Convert.FromBase64String(dto.Image); }
+                catch { return BadRequest("Invalid base64 image data."); }
+            }
+
+            var newEvent = new Event
+            {
+                Name = dto.Name,
+                Description = dto.Description,
+                Location = dto.Location,
+                StartDate = dto.StartDate,
+                EndDate = dto.EndDate,
+                OrganizerId = userId,
+                CreatedAt = DateTime.UtcNow,
+                Status = "active",
+                CategoryId = dto.CategoryId,
+                Image = imageBytes
+            };
+
+            _db.Events.Add(newEvent);
+            await _db.SaveChangesAsync(ct);
+
+            // Return the created event
+            var organizer = await _db.AppUsers.OfType<Organizer>().FirstOrDefaultAsync(o => o.Id == userId, ct);
+            var category = await _db.Categories.FindAsync(dto.CategoryId);
+
+            return Ok(new EventListDto
+            {
+                Id = newEvent.ID,
+                Name = newEvent.Name,
+                Description = newEvent.Description,
+                Location = newEvent.Location,
+                StartDate = newEvent.StartDate,
+                EndDate = newEvent.EndDate,
+                Status = newEvent.Status,
+                CategoryId = newEvent.CategoryId,
+                CategoryName = category?.Name ?? "",
+                OrganizerName = organizer?.OrganizerName ?? "",
+                OrganizerId = userId,
+                VolunteerCount = 0,
+                TaskCount = 0,
+                Image = newEvent.Image != null ? Convert.ToBase64String(newEvent.Image) : null
+            });
+        }
+
+        /// <summary>
+        /// PUT /api/events/{id}
+        /// Update an event
+        /// </summary>
+        [HttpPut("{id}")]
+        [Authorize(Roles = "Organizer")]
+        public async Task<IActionResult> UpdateEvent(int id, [FromBody] UpdateEventDto dto, CancellationToken ct = default)
+        {
+            var userId = GetCurrentUserId();
+            var ev = await _db.Events.FirstOrDefaultAsync(e => e.ID == id && e.OrganizerId == userId, ct);
+            if (ev == null) return NotFound("Event not found or you are not the owner.");
+
+            ev.Name = dto.Name;
+            ev.Description = dto.Description;
+            ev.Location = dto.Location;
+            ev.StartDate = dto.StartDate;
+            ev.EndDate = dto.EndDate;
+            ev.CategoryId = dto.CategoryId;
+
+            if (!string.IsNullOrEmpty(dto.Status))
+                ev.Status = dto.Status;
+
+            if (!string.IsNullOrEmpty(dto.Image))
+            {
+                try { ev.Image = Convert.FromBase64String(dto.Image); }
+                catch { return BadRequest("Invalid base64 image data."); }
+            }
+
+            await _db.SaveChangesAsync(ct);
+            return NoContent();
+        }
+
+        /// <summary>
+        /// DELETE /api/events/{id}
+        /// Delete an event and related data
+        /// </summary>
+        [HttpDelete("{id}")]
+        [Authorize(Roles = "Organizer")]
+        public async Task<IActionResult> DeleteEvent(int id, CancellationToken ct = default)
+        {
+            var userId = GetCurrentUserId();
+            var ev = await _db.Events.FirstOrDefaultAsync(e => e.ID == id && e.OrganizerId == userId, ct);
+            if (ev == null) return NotFound("Event not found or you are not the owner.");
+
+            // Delete related task assignments first
+            var taskIds = await _db.MyTasks.Where(t => t.EventId == id).Select(t => t.ID).ToListAsync(ct);
+            var assignments = await _db.EventTaskAssignments.Where(a => taskIds.Contains(a.TaskId)).ToListAsync(ct);
+            _db.EventTaskAssignments.RemoveRange(assignments);
+
+            // Delete tasks
+            var tasks = await _db.MyTasks.Where(t => t.EventId == id).ToListAsync(ct);
+            _db.MyTasks.RemoveRange(tasks);
+
+            // Delete user events
+            var userEvents = await _db.UserEvents.Where(ue => ue.EventId == id).ToListAsync(ct);
+            _db.UserEvents.RemoveRange(userEvents);
+
+            // Delete event locations
+            var locations = await _db.EventLocations.Where(el => el.EventId == id).ToListAsync(ct);
+            _db.EventLocations.RemoveRange(locations);
+
+            _db.Events.Remove(ev);
+            await _db.SaveChangesAsync(ct);
+            return NoContent();
+        }
+
+        // ======================== TASKS CRUD ========================
+
+        /// <summary>
+        /// POST /api/events/{eventId}/tasks
+        /// </summary>
+        [HttpPost("{eventId}/tasks")]
+        [Authorize(Roles = "Organizer")]
+        public async Task<ActionResult<TaskDto>> CreateTask(int eventId, [FromBody] CreateTaskDto dto, CancellationToken ct = default)
+        {
+            var userId = GetCurrentUserId();
+            var ev = await _db.Events.FirstOrDefaultAsync(e => e.ID == eventId && e.OrganizerId == userId, ct);
+            if (ev == null) return NotFound("Event not found or you are not the owner.");
+
+            var task = new MyTask
+            {
+                EventId = eventId,
+                Name = dto.Name,
+                Description = dto.Description,
+                RequiredVolunteers = dto.RequiredVolunteers
+            };
+
+            _db.MyTasks.Add(task);
+            await _db.SaveChangesAsync(ct);
+
+            return Ok(new TaskDto
+            {
+                Id = task.ID,
+                Name = task.Name,
+                Description = task.Description,
+                RequiredVolunteers = task.RequiredVolunteers,
+                AssignedVolunteersCount = 0,
+                Status = "pending",
+                EventId = eventId,
+                EventName = ev.Name,
+                AssignedVolunteers = new()
+            });
+        }
+
+        /// <summary>
+        /// PUT /api/events/tasks/{taskId}
+        /// </summary>
+        [HttpPut("tasks/{taskId}")]
+        [Authorize(Roles = "Organizer")]
+        public async Task<IActionResult> UpdateTask(int taskId, [FromBody] UpdateTaskDto dto, CancellationToken ct = default)
+        {
+            var userId = GetCurrentUserId();
+            var task = await _db.MyTasks.Include(t => t.Event).FirstOrDefaultAsync(t => t.ID == taskId, ct);
+            if (task == null) return NotFound("Task not found.");
+            if (task.Event?.OrganizerId != userId) return Forbid();
+
+            task.Name = dto.Name;
+            task.Description = dto.Description;
+            task.RequiredVolunteers = dto.RequiredVolunteers;
+
+            await _db.SaveChangesAsync(ct);
+            return NoContent();
+        }
+
+        /// <summary>
+        /// DELETE /api/events/tasks/{taskId}
+        /// </summary>
+        [HttpDelete("tasks/{taskId}")]
+        [Authorize(Roles = "Organizer")]
+        public async Task<IActionResult> DeleteTask(int taskId, CancellationToken ct = default)
+        {
+            var userId = GetCurrentUserId();
+            var task = await _db.MyTasks.Include(t => t.Event).FirstOrDefaultAsync(t => t.ID == taskId, ct);
+            if (task == null) return NotFound("Task not found.");
+            if (task.Event?.OrganizerId != userId) return Forbid();
+
+            // Remove assignments first
+            var assignments = await _db.EventTaskAssignments.Where(a => a.TaskId == taskId).ToListAsync(ct);
+            _db.EventTaskAssignments.RemoveRange(assignments);
+
+            _db.MyTasks.Remove(task);
+            await _db.SaveChangesAsync(ct);
+            return NoContent();
+        }
+
+        // ======================== VOLUNTEER MANAGEMENT ========================
+
+        /// <summary>
+        /// PUT /api/events/{eventId}/volunteers/{userId}/attendance
+        /// Toggle volunteer attendance
+        /// </summary>
+        [HttpPut("{eventId}/volunteers/{userId}/attendance")]
+        [Authorize(Roles = "Organizer")]
+        public async Task<IActionResult> ToggleAttendance(int eventId, int userId,
+            [FromBody] ToggleAttendanceDto dto, CancellationToken ct = default)
+        {
+            var ue = await _db.UserEvents
+                .FirstOrDefaultAsync(u => u.EventId == eventId && u.UserId == userId, ct);
+            if (ue == null) return NotFound("Volunteer not signed up for this event.");
+
+            ue.IsPresent = dto.IsPresent;
+            await _db.SaveChangesAsync(ct);
+            return NoContent();
+        }
+
+        /// <summary>
+        /// DELETE /api/events/{eventId}/volunteers/{userId}
+        /// Remove volunteer from event
+        /// </summary>
+        [HttpDelete("{eventId}/volunteers/{userId}")]
+        [Authorize(Roles = "Organizer")]
+        public async Task<IActionResult> RemoveVolunteer(int eventId, int userId, CancellationToken ct = default)
+        {
+            var organizerId = GetCurrentUserId();
+            var ev = await _db.Events.FirstOrDefaultAsync(e => e.ID == eventId && e.OrganizerId == organizerId, ct);
+            if (ev == null) return NotFound("Event not found or not your event.");
+
+            var ue = await _db.UserEvents
+                .FirstOrDefaultAsync(u => u.EventId == eventId && u.UserId == userId, ct);
+            if (ue == null) return NotFound("Volunteer not found.");
+
+            // Also remove any task assignments
+            var taskIds = await _db.MyTasks.Where(t => t.EventId == eventId).Select(t => t.ID).ToListAsync(ct);
+            var assignments = await _db.EventTaskAssignments
+                .Where(a => a.VolunteerId == userId && taskIds.Contains(a.TaskId))
+                .ToListAsync(ct);
+            _db.EventTaskAssignments.RemoveRange(assignments);
+
+            _db.UserEvents.Remove(ue);
+            await _db.SaveChangesAsync(ct);
+            return NoContent();
+        }
+
+        // ======================== TASK ASSIGNMENTS ========================
+
+        /// <summary>
+        /// POST /api/events/tasks/assign
+        /// Assign a volunteer to a task
+        /// </summary>
+        [HttpPost("tasks/assign")]
+        [Authorize(Roles = "Organizer")]
+        public async Task<IActionResult> AssignVolunteerToTask([FromBody] AssignVolunteerDto dto, CancellationToken ct = default)
+        {
+            // Check task exists
+            var task = await _db.MyTasks.FindAsync(dto.TaskId);
+            if (task == null) return NotFound("Task not found.");
+
+            // Check not already assigned to this task
+            var existing = await _db.EventTaskAssignments
+                .AnyAsync(a => a.TaskId == dto.TaskId && a.VolunteerId == dto.VolunteerId, ct);
+            if (existing) return BadRequest("Volunteer already assigned to this task.");
+
+            // Check task not full
+            var currentCount = await _db.EventTaskAssignments.CountAsync(a => a.TaskId == dto.TaskId, ct);
+            if (currentCount >= task.RequiredVolunteers)
+                return BadRequest("Task is already full.");
+
+            var assignment = new EventTaskAssignment
+            {
+                TaskId = dto.TaskId,
+                VolunteerId = dto.VolunteerId,
+                AssignedAt = DateTime.UtcNow,
+                Status = "assigned"
+            };
+
+            _db.EventTaskAssignments.Add(assignment);
+            await _db.SaveChangesAsync(ct);
+
+            return Ok(new { id = assignment.ID });
+        }
+
+        /// <summary>
+        /// DELETE /api/events/tasks/assignments/{assignmentId}
+        /// Remove a volunteer from a task
+        /// </summary>
+        [HttpDelete("tasks/assignments/{assignmentId}")]
+        [Authorize(Roles = "Organizer")]
+        public async Task<IActionResult> RemoveAssignment(int assignmentId, CancellationToken ct = default)
+        {
+            var assignment = await _db.EventTaskAssignments.FindAsync(assignmentId);
+            if (assignment == null) return NotFound("Assignment not found.");
+
+            _db.EventTaskAssignments.Remove(assignment);
+            await _db.SaveChangesAsync(ct);
+            return NoContent();
+        }
+
+        /// <summary>
+        /// POST /api/events/{eventId}/tasks/auto-assign
+        /// Automatically assign unassigned volunteers to tasks
+        /// </summary>
+        [HttpPost("{eventId}/tasks/auto-assign")]
+        [Authorize(Roles = "Organizer")]
+        public async Task<IActionResult> AutoAssignVolunteers(int eventId, CancellationToken ct = default)
+        {
+            var userId = GetCurrentUserId();
+            var ev = await _db.Events.FirstOrDefaultAsync(e => e.ID == eventId && e.OrganizerId == userId, ct);
+            if (ev == null) return NotFound("Event not found or not your event.");
+
+            // Get all tasks with their current assignment count
+            var tasks = await _db.MyTasks
+                .Where(t => t.EventId == eventId)
+                .ToListAsync(ct);
+
+            var taskAssignmentCounts = new Dictionary<int, int>();
+            foreach (var t in tasks)
+            {
+                taskAssignmentCounts[t.ID] = await _db.EventTaskAssignments.CountAsync(a => a.TaskId == t.ID, ct);
+            }
+
+            // Get all volunteer IDs signed up for this event
+            var signedUpVolunteerIds = await _db.UserEvents
+                .Where(ue => ue.EventId == eventId && ue.Status != "cancelled")
+                .Select(ue => ue.UserId)
+                .ToListAsync(ct);
+
+            // Get already assigned volunteer IDs for this event's tasks
+            var taskIds = tasks.Select(t => t.ID).ToList();
+            var alreadyAssignedIds = await _db.EventTaskAssignments
+                .Where(a => taskIds.Contains(a.TaskId))
+                .Select(a => a.VolunteerId)
+                .Distinct()
+                .ToListAsync(ct);
+
+            // Unassigned volunteers
+            var unassignedIds = signedUpVolunteerIds.Except(alreadyAssignedIds).ToList();
+
+            var random = new Random();
+            var assignmentsCreated = 0;
+
+            foreach (var volId in unassignedIds)
+            {
+                // Find tasks that still have space
+                var availableTasks = tasks
+                    .Where(t => taskAssignmentCounts[t.ID] < t.RequiredVolunteers)
+                    .ToList();
+
+                if (availableTasks.Count == 0) break;
+
+                var selectedTask = availableTasks[random.Next(availableTasks.Count)];
+
+                _db.EventTaskAssignments.Add(new EventTaskAssignment
+                {
+                    TaskId = selectedTask.ID,
+                    VolunteerId = volId,
+                    AssignedAt = DateTime.UtcNow,
+                    Status = "assigned"
+                });
+
+                taskAssignmentCounts[selectedTask.ID]++;
+                assignmentsCreated++;
+            }
+
+            await _db.SaveChangesAsync(ct);
+            return Ok(new { assignmentsCreated });
+        }
+
+        // ======================== CATEGORIES ========================
+
+        /// <summary>
+        /// GET /api/events/categories
+        /// Get all categories for dropdown
+        /// </summary>
+        [HttpGet("categories")]
+        [AllowAnonymous]
+        public async Task<ActionResult<List<object>>> GetCategories(CancellationToken ct = default)
+        {
+            var categories = await _db.Categories
+                .Select(c => new { c.ID, c.Name, c.Description })
+                .ToListAsync(ct);
+            return Ok(categories);
+        }
+    }
+}

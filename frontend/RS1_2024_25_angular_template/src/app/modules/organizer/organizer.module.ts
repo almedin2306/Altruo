@@ -5,6 +5,7 @@ import { OrganizerLayoutComponent } from './organizer-layout/organizer-layout.co
 import { OrganizerRoutingModule } from './organizer-routing.module';
 import { OrganizerReportComponent } from './organizer-report/organizer-report.component';
 import { OrganizerSettingsComponent } from './organizer-settings/organizer-settings.component';
+import { OrganizerMyEventsComponent } from './organizer-my-events/organizer-my-events.component';
 
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatTableModule } from '@angular/material/table';
@@ -17,12 +18,17 @@ import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatRadioModule } from '@angular/material/radio';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatSortModule } from '@angular/material/sort';
 
 @NgModule({
   declarations: [
     AllOrganizersComponent,
     OrganizerLayoutComponent,
-    OrganizerSettingsComponent
+    OrganizerSettingsComponent,
+    OrganizerMyEventsComponent
   ],
   imports: [
     CommonModule,
@@ -39,6 +45,10 @@ import { MatTooltipModule } from '@angular/material/tooltip';
     MatDialogModule,
     MatSnackBarModule,
     MatTooltipModule,
+    MatMenuModule,
+    MatRadioModule,
+    MatDividerModule,
+    MatSortModule,
     OrganizerReportComponent  // standalone component - imported directly
   ]
 })

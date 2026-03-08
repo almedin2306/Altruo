@@ -41,4 +41,6 @@ public class Event : IMyBaseEntity
     [ForeignKey(nameof(Category))]
     public int CategoryId { get; set; } 
     public Category? EventCategory { get; set; }
+
+    public byte[]? Image { get; set; }
 }

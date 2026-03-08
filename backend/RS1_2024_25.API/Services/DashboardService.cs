@@ -15,7 +15,7 @@ namespace RS1_2024_25.API.Services
             _context = context;
         }
 
-        public async Task<DashboardCountsDto> GetDashboardCountsAsync()
+        public virtual async Task<DashboardCountsDto> GetDashboardCountsAsync()
         {
             var organizationsCount = await _context.AppUsers.CountAsync(u => u.RoleId == 2);
             var volunteersCount = await _context.AppUsers.CountAsync(u => u.RoleId == 3);
@@ -29,7 +29,7 @@ namespace RS1_2024_25.API.Services
             };
         }
 
-        public async Task<IEnumerable<ActiveOrganizerDto>> GetActiveOrganizationsAsync()
+        public virtual async Task<IEnumerable<ActiveOrganizerDto>> GetActiveOrganizationsAsync()
         {
             var activeOrgs = await _context.Events
                 .GroupBy(e => e.OrganizerId)
@@ -53,7 +53,7 @@ namespace RS1_2024_25.API.Services
             return activeOrgs;
         }
 
-        public async Task<ChartDataDto> GetChartDataAsync(string type)
+        public virtual async Task<ChartDataDto> GetChartDataAsync(string type)
         {
             var monthlyData = new Dictionary<int, int>();
 

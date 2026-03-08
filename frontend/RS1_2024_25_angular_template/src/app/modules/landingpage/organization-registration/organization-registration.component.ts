@@ -50,7 +50,6 @@ export class OrganizationRegistrationComponent {
       confirmPassword: ['', Validators.required],
     }, { validator: this.passwordsMatchValidator });
 
-    // NEW
     this.secondFormGroup = this.formBuilder.group({
       phoneNumber: ['', [Validators.required, Validators.pattern(/^\+?\d[\d\s]{7,14}\d$/)]],
       city: ['', [Validators.required, Validators.minLength(2)]],

@@ -3,6 +3,8 @@ using RS1_2024_25.API.Data;
 using RS1_2024_25.API.Data.Models;
 using RS1_2024_25.API.DTOs.Report;
 using System.Globalization;
+using RS1_2024_25.API.Helper;
+
 
 namespace RS1_2024_25.API.Services
 {
@@ -56,7 +58,7 @@ namespace RS1_2024_25.API.Services
 
             foreach (var ev in events)
             {
-                int hours = (int)Math.Ceiling((ev.EndDate - ev.StartDate).TotalHours);
+                int hours = MyExtensionMethods.CalculateEventHours(ev.StartDate, ev.EndDate);
                 totalHours += hours;
 
                 volunteerCounts.TryGetValue(ev.ID, out int volCount);
@@ -86,14 +88,16 @@ namespace RS1_2024_25.API.Services
             report.Events = eventDetails.OrderByDescending(e => e.StartDate).ToList();
 
             // Monthly activity (last 12 months)
-            var monthNames = CultureInfo.CurrentCulture.DateTimeFormat.AbbreviatedMonthNames;
             var monthlyActivity = new OrganizerMonthlyActivityDto();
+            var now = DateTime.Now;
 
-            for (int i = 1; i <= 12; i++)
+            for (int i = 11; i >= 0; i--)
             {
-                monthlyActivity.Labels.Add(monthNames[i - 1]);
+                var date = now.AddMonths(-i);
+                var label = date.ToString("MMM yyyy", CultureInfo.CurrentCulture);
+                monthlyActivity.Labels.Add(label);
 
-                var eventsInMonth = events.Count(e => e.StartDate.Month == i);
+                var eventsInMonth = events.Count(e => e.StartDate.Year == date.Year && e.StartDate.Month == date.Month);
                 monthlyActivity.EventCounts.Add(eventsInMonth);
 
                 var volunteersInMonth = await _context.UserEvents
@@ -102,7 +106,7 @@ namespace RS1_2024_25.API.Services
                         ue => ue.EventId,
                         e => e.ID,
                         (ue, e) => new { ue.UserId, e.StartDate })
-                    .Where(x => x.StartDate.Month == i)
+                    .Where(x => x.StartDate.Year == date.Year && x.StartDate.Month == date.Month)
                     .Select(x => x.UserId)
                     .Distinct()
                     .CountAsync();
@@ -132,7 +136,7 @@ namespace RS1_2024_25.API.Services
 
             // Total hours: sum of all event durations
             var allEvents = await _context.Events.ToListAsync();
-            int totalHours = allEvents.Sum(e => (int)Math.Ceiling((e.EndDate - e.StartDate).TotalHours));
+            int totalHours = allEvents.Sum(e => MyExtensionMethods.CalculateEventHours(e.StartDate, e.EndDate));
 
             report.Summary = new AdminPlatformSummaryDto
             {
@@ -214,7 +218,7 @@ namespace RS1_2024_25.API.Services
                     .Where(e => volEventIds.Contains(e.ID))
                     .ToListAsync();
 
-                int volHours = volEvents.Sum(e => (int)Math.Ceiling((e.EndDate - e.StartDate).TotalHours));
+                int volHours = volEvents.Sum(e => MyExtensionMethods.CalculateEventHours(e.StartDate, e.EndDate));
 
                 report.TopVolunteers.Add(new TopVolunteerDto
                 {
@@ -253,29 +257,36 @@ namespace RS1_2024_25.API.Services
             report.EventStatusDistribution = statusDist;
 
             // --- Monthly Activity ---
-            var monthNames = CultureInfo.CurrentCulture.DateTimeFormat.AbbreviatedMonthNames;
             var monthlyActivity = new PlatformMonthlyActivityDto();
+            var now = DateTime.Now;
 
-            var orgsByMonth = await _context.AppUsers
+            var orgsByYearMonth = await _context.AppUsers
                 .Where(u => u.RoleId == 2)
-                .GroupBy(u => u.DateOfRegistration.Month)
-                .ToDictionaryAsync(g => g.Key, g => g.Count());
+                .GroupBy(u => new { u.DateOfRegistration.Year, u.DateOfRegistration.Month })
+                .Select(g => new { Key = g.Key.Year + "-" + g.Key.Month, Count = g.Count() })
+                .ToDictionaryAsync(g => g.Key, g => g.Count);
 
-            var volsByMonth = await _context.AppUsers
+            var volsByYearMonth = await _context.AppUsers
                 .Where(u => u.RoleId == 3)
-                .GroupBy(u => u.DateOfRegistration.Month)
-                .ToDictionaryAsync(g => g.Key, g => g.Count());
+                .GroupBy(u => new { u.DateOfRegistration.Year, u.DateOfRegistration.Month })
+                .Select(g => new { Key = g.Key.Year + "-" + g.Key.Month, Count = g.Count() })
+                .ToDictionaryAsync(g => g.Key, g => g.Count);
 
-            var eventsByMonth = await _context.Events
-                .GroupBy(e => e.StartDate.Month)
-                .ToDictionaryAsync(g => g.Key, g => g.Count());
+            var eventsByYearMonth = await _context.Events
+                .GroupBy(e => new { e.StartDate.Year, e.StartDate.Month })
+                .Select(g => new { Key = g.Key.Year + "-" + g.Key.Month, Count = g.Count() })
+                .ToDictionaryAsync(g => g.Key, g => g.Count);
 
-            for (int i = 1; i <= 12; i++)
+            for (int i = 11; i >= 0; i--)
             {
-                monthlyActivity.Labels.Add(monthNames[i - 1]);
-                monthlyActivity.NewOrganizations.Add(orgsByMonth.ContainsKey(i) ? orgsByMonth[i] : 0);
-                monthlyActivity.NewVolunteers.Add(volsByMonth.ContainsKey(i) ? volsByMonth[i] : 0);
-                monthlyActivity.NewEvents.Add(eventsByMonth.ContainsKey(i) ? eventsByMonth[i] : 0);
+                var date = now.AddMonths(-i);
+                var key = date.Year + "-" + date.Month;
+                var label = date.ToString("MMM yyyy", CultureInfo.CurrentCulture);
+
+                monthlyActivity.Labels.Add(label);
+                monthlyActivity.NewOrganizations.Add(orgsByYearMonth.ContainsKey(key) ? orgsByYearMonth[key] : 0);
+                monthlyActivity.NewVolunteers.Add(volsByYearMonth.ContainsKey(key) ? volsByYearMonth[key] : 0);
+                monthlyActivity.NewEvents.Add(eventsByYearMonth.ContainsKey(key) ? eventsByYearMonth[key] : 0);
             }
 
             report.MonthlyActivity = monthlyActivity;

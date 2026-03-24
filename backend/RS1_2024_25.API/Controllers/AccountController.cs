@@ -8,6 +8,7 @@ using RS1_2024_25.API.Interfaces;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using RS1_2024_25.API.Helper;
 
 namespace RS1_2024_25.API.Controllers
 {
@@ -213,7 +214,8 @@ namespace RS1_2024_25.API.Controllers
             {
                 Email = newOrganizer.Email,
                 Id = newOrganizer.Id,
-                Token = tokenService.CreateToken(newOrganizer)
+                Token = string.Empty  // No token until verified org
+
             };
         }
 
@@ -242,6 +244,20 @@ namespace RS1_2024_25.API.Controllers
 
             if (!computedHash.SequenceEqual(storedPasswordHash))
                 return Unauthorized("Invalid password");
+
+           
+            if (user is Organizer organizer)
+            {
+                if (organizer.Status == "pending")
+                    return Unauthorized("Your account is awaiting admin approval. Please try again later.");
+
+                if (organizer.Status == "rejected")
+                    return Unauthorized("Your account has been rejected. Please contact support for more information.");
+
+                // Samo "approved" organizatori prolaze dalje
+                if (organizer.Status != "approved")
+                    return Unauthorized("Your account status does not allow login.");
+            }
 
             // Kreiranje access + refresh tokena
             var accessToken = tokenService.CreateToken(user);
@@ -376,10 +392,8 @@ namespace RS1_2024_25.API.Controllers
 
             if (organizer == null) return NotFound("Organizer not found.");
 
-            var events = dbContext.Events.Where(e => e.OrganizerId == userId);
-            dbContext.Events.RemoveRange(events);
-
-            dbContext.AppUsers.Remove(organizer);
+            // Full recursive cleanup of all child records + organizer itself
+            await Helper.OrganizerCleanupHelper.CleanupAndRemoveOrganizer(dbContext, userId, cancellationToken);
             await dbContext.SaveChangesAsync(cancellationToken);
 
             return Ok(new { message = "Account deleted successfully." });
@@ -403,6 +417,17 @@ namespace RS1_2024_25.API.Controllers
                 return Unauthorized("Refresh token nije validan ili je istekao. Molimo prijavite se ponovo.");
 
             var user = stored.User!;
+
+           
+            if (user is Organizer organizer && organizer.Status != "approved")
+            {
+                stored.IsRevoked = true;
+                await dbContext.SaveChangesAsync(cancellationToken);
+                return Unauthorized("Your organizer account is no longer approved. Please contact support.");
+            }
+           
+
+
 
             // Rotacija — stari token se revokuje, novi se izdaje
             stored.IsRevoked = true;

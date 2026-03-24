@@ -8,7 +8,7 @@ namespace RS1_2024_25.API.Services
 {
     public class DashboardService
     {
-        private readonly ApplicationDbContext _context; 
+        private readonly ApplicationDbContext _context;
 
         public DashboardService(ApplicationDbContext context)
         {
@@ -44,7 +44,7 @@ namespace RS1_2024_25.API.Services
                       user => user.Id,
                       (eventGroup, user) => new ActiveOrganizerDto
                       {
-                          OrganizerName = user.Email, 
+                          OrganizerName = user.Email,
                           Email = user.Email,
                           EventCount = eventGroup.EventCount
                       })
@@ -55,36 +55,43 @@ namespace RS1_2024_25.API.Services
 
         public virtual async Task<ChartDataDto> GetChartDataAsync(string type)
         {
-            var monthlyData = new Dictionary<int, int>();
+            var monthlyData = new Dictionary<string, int>();
 
             switch (type.ToLower())
             {
                 case "organizations":
                     monthlyData = await _context.AppUsers
                         .Where(u => u.RoleId == 2)
-                        .GroupBy(u => u.DateOfRegistration.Month)
-                        .ToDictionaryAsync(g => g.Key, g => g.Count());
+                        .GroupBy(u => new { u.DateOfRegistration.Year, u.DateOfRegistration.Month })
+                        .Select(g => new { Key = g.Key.Year + "-" + g.Key.Month, Count = g.Count() })
+                        .ToDictionaryAsync(g => g.Key, g => g.Count);
                     break;
                 case "volunteers":
                     monthlyData = await _context.AppUsers
                         .Where(u => u.RoleId == 3)
-                        .GroupBy(u => u.DateOfRegistration.Month)
-                        .ToDictionaryAsync(g => g.Key, g => g.Count());
+                        .GroupBy(u => new { u.DateOfRegistration.Year, u.DateOfRegistration.Month })
+                        .Select(g => new { Key = g.Key.Year + "-" + g.Key.Month, Count = g.Count() })
+                        .ToDictionaryAsync(g => g.Key, g => g.Count);
                     break;
                 case "events":
                     monthlyData = await _context.Events
-                        .GroupBy(e => e.StartDate.Month)
-                        .ToDictionaryAsync(g => g.Key, g => g.Count());
+                        .GroupBy(e => new { e.StartDate.Year, e.StartDate.Month })
+                        .Select(g => new { Key = g.Key.Year + "-" + g.Key.Month, Count = g.Count() })
+                        .ToDictionaryAsync(g => g.Key, g => g.Count);
                     break;
             }
 
             var chartData = new ChartDataDto();
-            var monthNames = CultureInfo.CurrentCulture.DateTimeFormat.AbbreviatedMonthNames;
+            var now = DateTime.Now;
 
-            for (int i = 1; i <= 12; i++)
+            for (int i = 11; i >= 0; i--)
             {
-                chartData.Labels.Add(monthNames[i - 1]);
-                chartData.Data.Add(monthlyData.ContainsKey(i) ? monthlyData[i] : 0);
+                var date = now.AddMonths(-i);
+                var key = date.Year + "-" + date.Month;
+                var label = date.ToString("MMM yyyy", CultureInfo.CurrentCulture);
+
+                chartData.Labels.Add(label);
+                chartData.Data.Add(monthlyData.ContainsKey(key) ? monthlyData[key] : 0);
             }
 
             return chartData;

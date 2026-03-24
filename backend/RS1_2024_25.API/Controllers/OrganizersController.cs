@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using RS1_2024_25.API.Data;
 using RS1_2024_25.API.Data.Models;
 using RS1_2024_25.API.DTOs;
+using RS1_2024_25.API.Helper;
 
 namespace RS1_2024_25.API.Controllers
 {
@@ -110,7 +111,8 @@ namespace RS1_2024_25.API.Controllers
             if (organizer == null)
                 return NotFound("Organizer not found.");
 
-            _dbContext.AppUsers.Remove(organizer);
+            // Full recursive cleanup of all child records + organizer itself
+            await Helper.OrganizerCleanupHelper.CleanupAndRemoveOrganizer(_dbContext, id, cancellationToken);
             await _dbContext.SaveChangesAsync(cancellationToken);
             return NoContent();
         }

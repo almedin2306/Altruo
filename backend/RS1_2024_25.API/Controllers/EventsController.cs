@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using RS1_2024_25.API.Data;
 using RS1_2024_25.API.Data.Models;
 using RS1_2024_25.API.DTOs.Events;
+using RS1_2024_25.API.Helper;
 using System.Security.Claims;
 
 namespace RS1_2024_25.API.Controllers
@@ -25,6 +26,11 @@ namespace RS1_2024_25.API.Controllers
         {
             var claim = User.FindFirst(ClaimTypes.NameIdentifier);
             return claim != null ? int.Parse(claim.Value) : 0;
+        }
+
+        private string GetCurrentUserRole()
+        {
+            return User.FindFirst(ClaimTypes.Role)?.Value ?? "";
         }
 
         // ======================== EVENTS CRUD ========================
@@ -84,7 +90,7 @@ namespace RS1_2024_25.API.Controllers
         /// Returns full event details with tasks and volunteers
         /// </summary>
         [HttpGet("{id}")]
-        public async Task<ActionResult<EventDetailDto>> GetEventDetail(int id, CancellationToken ct = default)
+        public async Task<IActionResult> GetEventDetail(int id, CancellationToken ct = default)
         {
             var ev = await _db.Events
                 .Include(e => e.EventCategory)
@@ -92,6 +98,67 @@ namespace RS1_2024_25.API.Controllers
                 .FirstOrDefaultAsync(e => e.ID == id, ct);
 
             if (ev == null) return NotFound("Event not found.");
+
+            var currentUserId = GetCurrentUserId();
+            var currentRole = GetCurrentUserRole();
+            var isOwner = ev.OrganizerId == currentUserId;
+            var isAdmin = currentRole == "Admin";
+
+            // ── PUBLIC VIEW: non-owners and non-admins ──
+            if (!isOwner && !isAdmin)
+            {
+                var publicTasks = await _db.MyTasks
+                    .Where(t => t.EventId == id)
+                    .Select(t => new PublicTaskDto
+                    {
+                        Id = t.ID,
+                        Name = t.Name,
+                        Description = t.Description,
+                        RequiredVolunteers = t.RequiredVolunteers,
+                        AssignedVolunteersCount = _db.EventTaskAssignments.Count(a => a.TaskId == t.ID),
+                    })
+                    .ToListAsync(ct);
+
+                // Derive status for public tasks
+                foreach (var pt in publicTasks)
+                {
+                    if (pt.AssignedVolunteersCount == 0)
+                        pt.Status = "pending";
+                    else
+                    {
+                        var hasCompleted = await _db.EventTaskAssignments
+                            .AnyAsync(a => a.TaskId == pt.Id && a.Status == "completed", ct);
+                        pt.Status = hasCompleted ? "completed" : "in_progress";
+                    }
+                }
+
+                var volunteerCount = await _db.UserEvents
+                    .CountAsync(ue => ue.EventId == id && ue.Status != "cancelled", ct);
+
+                var publicDetail = new EventPublicDetailDto
+                {
+                    Id = ev.ID,
+                    Name = ev.Name,
+                    Description = ev.Description,
+                    Location = ev.Location,
+                    StartDate = ev.StartDate,
+                    EndDate = ev.EndDate,
+                    Status = ev.Status,
+                    CategoryId = ev.CategoryId,
+                    CategoryName = ev.EventCategory?.Name ?? "",
+                    OrganizerName = ev.Organizer?.OrganizerName ?? "",
+                    OrganizerId = ev.OrganizerId,
+                    Image = ev.Image != null ? Convert.ToBase64String(ev.Image) : null,
+                    TotalVolunteers = volunteerCount,
+                    TotalTasks = publicTasks.Count,
+                    Tasks = publicTasks
+                };
+
+                return Ok(publicDetail);
+            }
+
+            // ── FULL VIEW: owner organizer or admin ──
+
 
             // Get tasks with assignments
             var tasks = await _db.MyTasks
@@ -157,6 +224,18 @@ namespace RS1_2024_25.API.Controllers
                 var totalParticipations = await _db.UserEvents
                     .CountAsync(u => u.UserId == vol.Id && u.Status != "cancelled", ct);
 
+                // Calculate total hours from actual event durations
+                var volunteerEventIds = await _db.UserEvents
+                    .Where(u => u.UserId == vol.Id && u.Status != "cancelled")
+                    .Select(u => u.EventId)
+                    .ToListAsync(ct);
+
+                var volunteerEvents = await _db.Events
+                    .Where(e => volunteerEventIds.Contains(e.ID))
+                    .ToListAsync(ct);
+
+                int totalHours = volunteerEvents.Sum(e => MyExtensionMethods.CalculateEventHours(e.StartDate, e.EndDate));
+
                 // Check if assigned to any task in this event
                 var assignment = await _db.EventTaskAssignments
                     .Include(a => a.Task)
@@ -179,7 +258,7 @@ namespace RS1_2024_25.API.Controllers
                     Gender = vol.Gender,
                     Status = ue.Status,
                     IsPresent = ue.IsPresent,
-                    TotalHours = totalParticipations * 4, // rough estimate
+                    TotalHours = totalHours,
                     TotalParticipations = totalParticipations,
                     Interests = interests,
                     AssignedTaskName = assignment?.Task?.Name,
@@ -332,6 +411,20 @@ namespace RS1_2024_25.API.Controllers
             var locations = await _db.EventLocations.Where(el => el.EventId == id).ToListAsync(ct);
             _db.EventLocations.RemoveRange(locations);
 
+            // Delete feedbacks for this event
+            var feedbacks = await _db.Feedbacks.Where(f => f.EventId == id).ToListAsync(ct);
+            _db.Feedbacks.RemoveRange(feedbacks);
+
+            // Delete notifications for this event
+            var notifications = await _db.Notifications.Where(n => n.EventId == id).ToListAsync(ct);
+            _db.Notifications.RemoveRange(notifications);
+
+            // Delete user ratings for this event
+            var ratings = await _db.UserRatings.Where(ur => ur.EventId == id).ToListAsync(ct);
+            _db.UserRatings.RemoveRange(ratings);
+
+
+
             _db.Events.Remove(ev);
             await _db.SaveChangesAsync(ct);
             return NoContent();
@@ -427,6 +520,11 @@ namespace RS1_2024_25.API.Controllers
         public async Task<IActionResult> ToggleAttendance(int eventId, int userId,
             [FromBody] ToggleAttendanceDto dto, CancellationToken ct = default)
         {
+            var currentUserId = GetCurrentUserId();
+            var ev = await _db.Events.FirstOrDefaultAsync(e => e.ID == eventId, ct);
+            if (ev == null) return NotFound("Event not found.");
+            if (ev.OrganizerId != currentUserId) return Forbid();
+
             var ue = await _db.UserEvents
                 .FirstOrDefaultAsync(u => u.EventId == eventId && u.UserId == userId, ct);
             if (ue == null) return NotFound("Volunteer not signed up for this event.");
@@ -475,8 +573,30 @@ namespace RS1_2024_25.API.Controllers
         public async Task<IActionResult> AssignVolunteerToTask([FromBody] AssignVolunteerDto dto, CancellationToken ct = default)
         {
             // Check task exists
-            var task = await _db.MyTasks.FindAsync(dto.TaskId);
+            var task = await _db.MyTasks.Include(t => t.Event).FirstOrDefaultAsync(t => t.ID == dto.TaskId, ct);
             if (task == null) return NotFound("Task not found.");
+
+            var currentUserId = GetCurrentUserId();
+            if (task.Event == null || task.Event.OrganizerId != currentUserId) return Forbid();
+
+            // 2. Verify the event belongs to the currently logged-in organizer
+            if (task.Event == null || task.Event.OrganizerId != currentUserId)
+                return Forbid("You are not the organizer of the event this task belongs to.");
+
+            // 3. Verify the volunteer is signed up (not cancelled) for this event
+            var isSignedUp = await _db.UserEvents
+                .AnyAsync(ue => ue.EventId == task.EventId
+                             && ue.UserId == dto.VolunteerId
+                             && ue.Status != "cancelled", ct);
+            if (!isSignedUp)
+                return BadRequest("Volunteer is not signed up for this event.");
+
+            // 4. Verify the target user is actually a Volunteer
+            var isVolunteer = await _db.AppUsers.OfType<Volunteer>()
+                .AnyAsync(v => v.Id == dto.VolunteerId, ct);
+            if (!isVolunteer)
+                return BadRequest("The specified user is not a volunteer.");
+
 
             // Check not already assigned to this task
             var existing = await _db.EventTaskAssignments
@@ -510,8 +630,12 @@ namespace RS1_2024_25.API.Controllers
         [Authorize(Roles = "Organizer")]
         public async Task<IActionResult> RemoveAssignment(int assignmentId, CancellationToken ct = default)
         {
-            var assignment = await _db.EventTaskAssignments.FindAsync(assignmentId);
+            var assignment = await _db.EventTaskAssignments.Include(a => a.Task).ThenInclude(t => t!.Event).FirstOrDefaultAsync(a => a.ID == assignmentId, ct);
             if (assignment == null) return NotFound("Assignment not found.");
+
+            var currentUserId = GetCurrentUserId();
+            if (assignment.Task?.Event == null || assignment.Task.Event.OrganizerId != currentUserId)
+                return Forbid();
 
             _db.EventTaskAssignments.Remove(assignment);
             await _db.SaveChangesAsync(ct);

@@ -1,0 +1,58 @@
+﻿namespace RS1_2024_25.API.Validators;
+
+/// <summary>
+/// Single source of truth for all domain-specific allowed values.
+/// Used by validation attributes and controller logic alike.
+/// If a new status or gender is added, it only needs to be updated here.
+/// </summary>
+public static class DomainConstants
+{
+    /// <summary>Organizer account statuses.</summary>
+    public static class OrganizerStatus
+    {
+        public const string Pending = "pending";
+        public const string Approved = "approved";
+        public const string Rejected = "rejected";
+
+        public static readonly string[] All = { Pending, Approved, Rejected };
+    }
+
+    /// <summary>Event lifecycle statuses.</summary>
+    public static class EventStatus
+    {
+        public const string Active = "active";
+        public const string Completed = "completed";
+        public const string Cancelled = "cancelled";
+
+        public static readonly string[] All = { Active, Completed, Cancelled };
+    }
+
+    /// <summary>Volunteer gender options (matching seed data: "Muški", "Ženski").</summary>
+    public static class Gender
+    {
+        public const string Male = "Muški";
+        public const string Female = "Ženski";
+
+        public static readonly string[] All = { Male, Female };
+    }
+
+    /// <summary>UserEvent participation statuses.</summary>
+    public static class UserEventStatus
+    {
+        public const string SignedUp = "signed_up";
+        public const string Cancelled = "cancelled";
+        public const string Assigned = "assigned";
+
+        public static readonly string[] All = { SignedUp, Cancelled, Assigned };
+    }
+
+    /// <summary>Task assignment statuses.</summary>
+    public static class TaskAssignmentStatus
+    {
+        public const string Assigned = "assigned";
+        public const string InProgress = "in_progress";
+        public const string Completed = "completed";
+
+        public static readonly string[] All = { Assigned, InProgress, Completed };
+    }
+}

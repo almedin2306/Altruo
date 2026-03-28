@@ -23,15 +23,11 @@ namespace RS1_2024_25.API.Controllers
         public async Task<ActionResult<RegisterResponseDto>> RegisterVolunteer(
             RegisterVolunteerDto dto, CancellationToken cancellationToken = default)
         {
-            if (string.IsNullOrEmpty(dto.Email) ||
-               string.IsNullOrEmpty(dto.Password) ||
-               string.IsNullOrEmpty(dto.PhoneNumber) ||
-               string.IsNullOrEmpty(dto.FirstName) ||
-               string.IsNullOrEmpty(dto.LastName))
-            {
-                return BadRequest("Some of required fields are not filled");
-            }
+            // Input validation (required, format, length, password strength, gender, DOB)
+            // is now handled automatically by Data Annotations + IValidatableObject on RegisterVolunteerDto.
+            // [ApiController] returns 400 before we reach this point if validation fails.
 
+            // Business rule: email uniqueness (requires DB check, not a DTO concern)
             if (await EmailExists(dto.Email, cancellationToken))
                 return BadRequest("The account with the entered email already exists");
 
@@ -108,58 +104,11 @@ namespace RS1_2024_25.API.Controllers
         public async Task<ActionResult<RegisterResponseDto>> RegisterOrganizer(
             [FromBody] RegisterOrganizerDto dto, CancellationToken cancellationToken = default)
         {
-            if (string.IsNullOrEmpty(dto.Email) ||
-                string.IsNullOrEmpty(dto.Password) ||
-                string.IsNullOrEmpty(dto.PhoneNumber) ||
-                string.IsNullOrEmpty(dto.OrganizerName) ||
-                string.IsNullOrEmpty(dto.City) ||
-                string.IsNullOrEmpty(dto.Country))
-            {
-                return BadRequest("Some required fields are not filled.");
-            }
+            // Input validation (required, format, length, password strength) is now handled
+            // automatically by Data Annotations + IValidatableObject on RegisterOrganizerDto.
+            // [ApiController] returns 400 before we reach this point if validation fails.
 
-            // Email format
-            if (!System.Text.RegularExpressions.Regex.IsMatch(dto.Email,
-                @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
-            {
-                return BadRequest("Invalid email format.");
-            }
-
-            // Password strength
-            if (dto.Password.Length < 8 ||
-                !System.Text.RegularExpressions.Regex.IsMatch(dto.Password, @"[A-Z]") ||
-                !System.Text.RegularExpressions.Regex.IsMatch(dto.Password, @"[a-z]") ||
-                !System.Text.RegularExpressions.Regex.IsMatch(dto.Password, @"\d") ||
-                !System.Text.RegularExpressions.Regex.IsMatch(dto.Password, @"[!@#$%^&*(),.?"":{}|<>]"))
-            {
-                return BadRequest("Password must be at least 8 characters and contain uppercase, lowercase, number, and special character.");
-            }
-
-            // Organizer name min length
-            if (dto.OrganizerName.Trim().Length < 2)
-            {
-                return BadRequest("Organizer name must be at least 2 characters.");
-            }
-
-            // Phone number format: optional +, then digits and spaces, 9-16 chars total
-            if (!System.Text.RegularExpressions.Regex.IsMatch(dto.PhoneNumber.Trim(),
-                @"^\+?\d[\d\s]{7,14}\d$"))
-            {
-                return BadRequest("Invalid phone number format.");
-            }
-
-            // City min length
-            if (dto.City.Trim().Length < 2)
-            {
-                return BadRequest("City must be at least 2 characters.");
-            }
-
-            // Address (optional, but if provided must be >= 2 chars)
-            if (!string.IsNullOrEmpty(dto.Address) && dto.Address.Trim().Length < 2)
-            {
-                return BadRequest("Address must be at least 2 characters if provided.");
-            }
-
+            // Business rule: email uniqueness (requires DB check, not a DTO concern)
             if (await EmailExists(dto.Email, cancellationToken))
                 return BadRequest("The account with the entered email already exists.");
 
@@ -326,14 +275,8 @@ namespace RS1_2024_25.API.Controllers
 
             if (organizer == null) return NotFound("Organizer not found.");
 
-            // Validate required fields
-            if (string.IsNullOrEmpty(dto.OrganizerName) ||
-                string.IsNullOrEmpty(dto.PhoneNumber) ||
-                string.IsNullOrEmpty(dto.City) ||
-                string.IsNullOrEmpty(dto.Country))
-            {
-                return BadRequest("Organization name, phone number, city, and country are required.");
-            }
+            // Input validation (required, format, length) is now handled
+            // automatically by Data Annotations on OrganizerProfileUpdateDto.
 
             organizer.OrganizerName = dto.OrganizerName;
             organizer.PhoneNumber = dto.PhoneNumber;

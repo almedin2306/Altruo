@@ -64,7 +64,6 @@ export class AllOrganizersComponent implements OnInit {
         this.dataSource.data = result.data;
         this.totalCount = result.totalCount;
       },
-      error: err => console.error(err)
     });
   }
 
@@ -105,7 +104,6 @@ export class AllOrganizersComponent implements OnInit {
       next: () => {
         element.editing = false;
       },
-      error: err => console.error(err)
     });
   }
 
@@ -121,7 +119,6 @@ export class AllOrganizersComponent implements OnInit {
       if (confirmed) {
         this.organizersService.deleteOrganizer(element.id).subscribe({
           next: () => this.loadOrganizers(),
-          error: err => console.error(err)
         });
       }
     });

@@ -69,7 +69,6 @@ export class OrganizerReportComponent implements OnInit, OnDestroy {
         setTimeout(() => this.createActivityChart(), 200);
       },
       error: (err) => {
-        console.error('Error loading organizer report:', err);
         this.isLoading = false;
         this.cdr.detectChanges();
       }
@@ -176,7 +175,6 @@ export class OrganizerReportComponent implements OnInit, OnDestroy {
 
       pdf.save('organizacijski-izvjestaj.pdf');
     } catch (error) {
-      console.error('Error generating PDF:', error);
     } finally {
       this.isGeneratingPdf = false;
       this.cdr.detectChanges();

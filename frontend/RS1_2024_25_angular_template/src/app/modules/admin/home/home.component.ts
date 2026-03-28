@@ -67,7 +67,6 @@ export class HomeComponent implements OnInit, AfterViewInit {
         this.dashboardData = data;
         this.cdr.detectChanges();
       },
-      error: (err) => console.error('Dashboard counts error:', err)
     });
 
     this.dashboardService.getActiveOrganizations().subscribe({
@@ -75,7 +74,6 @@ export class HomeComponent implements OnInit, AfterViewInit {
         this.activeOrganizations = data;
         this.cdr.detectChanges();
       },
-      error: (err) => console.error('Active orgs error:', err)
     });
 
     this.fetchChartData();
@@ -92,7 +90,6 @@ export class HomeComponent implements OnInit, AfterViewInit {
         }
         this.cdr.detectChanges();
       },
-      error: (err) => console.error('Chart data error:', err)
     });
   }
 

@@ -67,7 +67,6 @@ export class AdminVolunteersComponent implements OnInit {
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error(err);
         this.errorMessage = 'Greška pri učitavanju volontera.';
         this.isLoading = false;
         this.cdr.detectChanges();
@@ -134,7 +133,6 @@ export class AdminVolunteersComponent implements OnInit {
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error(err);
         v.saving = false;
         const msg = err?.error ?? 'Greška pri snimanju. Pokušajte ponovo.';
         this.notify(msg, 'error');
@@ -158,7 +156,6 @@ export class AdminVolunteersComponent implements OnInit {
             this.loadVolunteers();
           },
           error: (err) => {
-            console.error(err);
             this.notify('Greška pri brisanju volontera.', 'error');
           }
         });

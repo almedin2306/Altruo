@@ -87,7 +87,6 @@ export class LayoutVolunteerComponent implements OnInit, OnDestroy {
         // Ako nema slike — BehaviorSubject zadržava DEFAULT_AVATAR
       },
       error: () => {
-        console.warn('Nije moguće učitati profilnu sliku.');
         // Eksplicitno emitujemo default da budemo sigurni
         this.profilePicUrl$.next(DEFAULT_AVATAR);
       }
@@ -124,7 +123,6 @@ export class LayoutVolunteerComponent implements OnInit, OnDestroy {
     const audio = new Audio();
     audio.src = `${soundName}.mp3`;
     audio.load();
-    audio.play().catch(error => console.error('Greška pri reprodukciji zvuka:', error));
   }
 
   submitReport(): void {
@@ -132,8 +130,6 @@ export class LayoutVolunteerComponent implements OnInit, OnDestroy {
       this.closeReportModal();
       this.showSnackbarNotification('Uspješno ste prijavili problem.');
       this.playSound('success');
-    } else {
-      console.log('Please fill out all fields.');
     }
   }
 

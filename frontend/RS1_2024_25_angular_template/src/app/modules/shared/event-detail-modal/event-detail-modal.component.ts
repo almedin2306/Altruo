@@ -77,8 +77,6 @@ export class EventDetailModalComponent implements OnChanges, AfterViewInit, OnDe
     // Google Maps još nije učitan — probaj ponovo za 200ms (max 20 pokušaja = 4 sekunde)
     if (attempt < 20) {
       this.pollTimer = setTimeout(() => this.waitForGoogleThenInit(attempt + 1), 200);
-    } else {
-      console.warn('Google Maps nije učitan u roku od 4 sekunde.');
     }
   }
 
@@ -130,7 +128,6 @@ export class EventDetailModalComponent implements OnChanges, AfterViewInit, OnDe
       infoWindow.open(this.map, this.marker);
 
     } catch (e) {
-      console.error('Google Maps greška:', e);
     }
   }
 

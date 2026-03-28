@@ -64,7 +64,6 @@ export class LangService {
         this._translations.next(data);
       }),
       catchError(() => {
-        console.warn(`[LangService] Nije moguće učitati prijevod za: ${code}`);
         return of({});
       })
     );

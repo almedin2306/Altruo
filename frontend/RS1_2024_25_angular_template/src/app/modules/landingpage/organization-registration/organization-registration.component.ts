@@ -138,11 +138,10 @@ export class OrganizationRegistrationComponent {
 
       this.registrationService.registerOrganizer(request).subscribe({
         next: response => {
-          console.log('Registration successful:', response);
           this.router.navigate(['/landingpage/login']);
         },
         error: err => {
-          console.error('Registration failed:', err);
+
         }
       });
     });

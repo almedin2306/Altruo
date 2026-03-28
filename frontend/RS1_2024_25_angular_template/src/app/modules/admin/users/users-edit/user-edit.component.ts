@@ -44,7 +44,6 @@ export class UserEditComponent implements OnInit{
   loadUserData(): void {
     this.userGetByIdService.handleAsync(this.userId).subscribe({
       next:(user: UserGetByIdResponse)=>(this.user = user),
-      error:(error)=>console.error('Error loading user data', error)
     });
   }
 
@@ -59,11 +58,9 @@ export class UserEditComponent implements OnInit{
       lastName:this.user.lastName,
       role:this.user.role,
     };
-    console.log('Update request', request);
 
     this.userUpdateService.handleAsync(request).subscribe({
       next:()=>this.router.navigate(['/admin/users']),
-      error:(error)=>console.error('Error updating user data', error)
     });
   }
 

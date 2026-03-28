@@ -24,8 +24,7 @@ export class UsersComponent {
   }
 
   fetchUsers():void{
-    this.userGetService.handleAsync().subscribe({next: (data) => (this.users = data),
-      error: (err) => console.error('Error fetching users:', err)});
+    this.userGetService.handleAsync().subscribe({next: (data) => (this.users = data)});
   }
 
   editUser(id: number): void {
@@ -36,10 +35,8 @@ export class UsersComponent {
     if(confirm('Are you sure you want to delete this user?')) {
       this.userDeleteService.handleAsync(id).subscribe({
         next: () => {
-          console.log(`User with ID ${id} deleted successfully`);
           this.users=this.users.filter(user => user.id !== id);
         },
-        error: (err) => console.error('Error deleting user:', err)
       });
     }
   }

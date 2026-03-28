@@ -107,8 +107,7 @@ export class VolunteerEventsComponent implements OnInit, OnDestroy {
       next: cats => {
         this.categories = cats;
         this.cdr.detectChanges();
-      },
-      error: (err) => console.error('Kategorije greška:', err)
+      }
     });
 
     this.volunteerService.getEventCities().subscribe({
@@ -116,7 +115,6 @@ export class VolunteerEventsComponent implements OnInit, OnDestroy {
         this.cities = cities;
         this.cdr.detectChanges();
       },
-      error: (err) => console.error('Gradovi greška:', err)
     });
   }
 
@@ -137,7 +135,6 @@ export class VolunteerEventsComponent implements OnInit, OnDestroy {
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Događaji greška:', err);
         this.isLoading = false;
         this.hasError  = true;
         this.cdr.detectChanges();

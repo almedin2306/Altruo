@@ -56,7 +56,6 @@ export class OrganizerSettingsComponent implements OnInit {
     this.isLoading = true;
     this.settingsService.getProfile().subscribe({
       next: (profile) => {
-        console.log('Profile received:', profile);
         this.profile = profile;
         this.profileForm.patchValue({
           organizerName: profile.organizerName,
@@ -70,7 +69,6 @@ export class OrganizerSettingsComponent implements OnInit {
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Failed to load profile:', err);
         this.snackBar.open('Failed to load profile data.', 'Close', { duration: 4000 });
         this.isLoading = false;
       }
@@ -154,7 +152,6 @@ export class OrganizerSettingsComponent implements OnInit {
         this.loadProfile(); // Reload to get fresh data
       },
       error: (err) => {
-        console.error('Update failed:', err);
         this.snackBar.open('Failed to update profile. Please try again.', 'Close', { duration: 4000 });
         this.isSaving = false;
       },
@@ -184,7 +181,6 @@ export class OrganizerSettingsComponent implements OnInit {
         this.router.navigate(['/landingpage']);
       },
       error: (err) => {
-        console.error('Delete failed:', err);
         this.snackBar.open('Failed to delete account. Please try again.', 'Close', { duration: 4000 });
       }
     });

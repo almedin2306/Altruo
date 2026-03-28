@@ -80,7 +80,6 @@ export class AdminReportComponent implements OnInit, OnDestroy {
         setTimeout(() => this.createMonthlyChart(), 200);
       },
       error: (err) => {
-        console.error('Error loading admin report:', err);
         this.isLoading = false;
         this.cdr.detectChanges();
       }
@@ -181,7 +180,6 @@ export class AdminReportComponent implements OnInit, OnDestroy {
 
       pdf.save('admin-izvjestaj-platforma.pdf');
     } catch (error) {
-      console.error('Error generating PDF:', error);
     } finally {
       this.isGeneratingPdf = false;
       this.cdr.detectChanges();

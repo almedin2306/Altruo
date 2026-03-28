@@ -27,6 +27,8 @@ export interface EventDetailDto {
   name: string;
   description?: string;
   location: string;
+  latitude?: number | null;    // ── NEW ──
+  longitude?: number | null;   // ── NEW ──
   startDate: string;
   endDate: string;
   status: string;
@@ -43,6 +45,31 @@ export interface EventDetailDto {
   completedTasks: number;
   tasks: TaskDto[];
   volunteers: EventVolunteerDto[];
+}
+
+export interface CreateEventDto {
+  name: string;
+  description?: string;
+  location: string;
+  latitude?: number | null;    // ── NEW ──
+  longitude?: number | null;   // ── NEW ──
+  startDate: string;
+  endDate: string;
+  categoryId: number;
+  image?: string;
+}
+
+export interface UpdateEventDto {
+  name: string;
+  description?: string;
+  location: string;
+  latitude?: number | null;    // ── NEW ──
+  longitude?: number | null;   // ── NEW ──
+  startDate: string;
+  endDate: string;
+  categoryId: number;
+  status?: string;
+  image?: string;
 }
 
 export interface TaskDto {
@@ -82,27 +109,6 @@ export interface EventVolunteerDto {
   interests: string[];
   assignedTaskName?: string;
   assignmentId?: number;
-}
-
-export interface CreateEventDto {
-  name: string;
-  description?: string;
-  location: string;
-  startDate: string;
-  endDate: string;
-  categoryId: number;
-  image?: string;
-}
-
-export interface UpdateEventDto {
-  name: string;
-  description?: string;
-  location: string;
-  startDate: string;
-  endDate: string;
-  categoryId: number;
-  status?: string;
-  image?: string;
 }
 
 export interface CreateTaskDto {

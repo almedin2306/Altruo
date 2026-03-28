@@ -55,6 +55,10 @@ export class CreateEventDialogComponent implements OnInit, OnDestroy {
   center: google.maps.LatLngLiteral = { lat: 43.8576, lng: 18.4094 };
   markerPosition: google.maps.LatLngLiteral = { lat: 43.8576, lng: 18.4094 };
 
+  // ── NEW: Track selected coordinates ──
+  selectedLatitude: number | null = null;
+  selectedLongitude: number | null = null;
+
   constructor(
     public dialogRef: MatDialogRef<CreateEventDialogComponent>,
     public dialog: MatDialog,
@@ -103,6 +107,9 @@ export class CreateEventDialogComponent implements OnInit, OnDestroy {
               this.center = { lat: loc.lat, lng: loc.lng };
               this.markerPosition = { lat: loc.lat, lng: loc.lng };
               this.zoom = 15;
+              // ── NEW: Save coordinates from geocoding ──
+              this.selectedLatitude = loc.lat;
+              this.selectedLongitude = loc.lng;
             }
           });
         }
@@ -144,15 +151,26 @@ export class CreateEventDialogComponent implements OnInit, OnDestroy {
       this.selectedFileName = 'Slika je već odabrana';
     }
 
-    // Geocode the location
-    this.geocodeAddress(this.eventData.location).subscribe((res: any) => {
-      if (res.results?.length > 0) {
-        const loc = res.results[0].geometry.location;
-        this.center = { lat: loc.lat, lng: loc.lng };
-        this.markerPosition = { lat: loc.lat, lng: loc.lng };
-        this.zoom = 15;
-      }
-    });
+    // ── NEW: Restore coordinates if they exist on the event ──
+    if (this.eventData.latitude != null && this.eventData.longitude != null) {
+      this.selectedLatitude = this.eventData.latitude;
+      this.selectedLongitude = this.eventData.longitude;
+      this.center = { lat: this.eventData.latitude, lng: this.eventData.longitude };
+      this.markerPosition = { lat: this.eventData.latitude, lng: this.eventData.longitude };
+      this.zoom = 15;
+    } else {
+      // Fallback: geocode the location string
+      this.geocodeAddress(this.eventData.location).subscribe((res: any) => {
+        if (res.results?.length > 0) {
+          const loc = res.results[0].geometry.location;
+          this.center = { lat: loc.lat, lng: loc.lng };
+          this.markerPosition = { lat: loc.lat, lng: loc.lng };
+          this.selectedLatitude = loc.lat;
+          this.selectedLongitude = loc.lng;
+          this.zoom = 15;
+        }
+      });
+    }
   }
 
   private formatTimeOnly(dateStr: string): string {
@@ -179,6 +197,10 @@ export class CreateEventDialogComponent implements OnInit, OnDestroy {
     this.center = { lat, lng };
     this.zoom = 15;
 
+    // ── NEW: Save coordinates from map click ──
+    this.selectedLatitude = lat;
+    this.selectedLongitude = lng;
+
     this.reverseGeocode(lat, lng).subscribe((res: any) => {
       if (res.results?.length > 0) {
         const components = res.results[0].address_components;
@@ -201,7 +223,6 @@ export class CreateEventDialogComponent implements OnInit, OnDestroy {
       const reader = new FileReader();
       reader.onload = (e) => {
         this.imagePreviewUrl = e.target?.result || null;
-        // Extract base64 without the data URI prefix
         const result = e.target?.result as string;
         this.imageBase64 = result?.split(',')[1] || null;
       };
@@ -220,7 +241,6 @@ export class CreateEventDialogComponent implements OnInit, OnDestroy {
     const startDate = new Date(basic.datum.start);
     const endDate = new Date(basic.datum.end);
 
-    // Parse time strings and set on dates
     const [sh, sm] = basic.pocetak.split(':').map(Number);
     const [eh, em] = basic.kraj.split(':').map(Number);
     startDate.setHours(sh, sm, 0, 0);
@@ -230,6 +250,8 @@ export class CreateEventDialogComponent implements OnInit, OnDestroy {
       name: basic.naziv,
       description: details.opis,
       location: basic.mjesto,
+      latitude: this.selectedLatitude,    // ── NEW ──
+      longitude: this.selectedLongitude,  // ── NEW ──
       startDate: startDate.toISOString(),
       endDate: endDate.toISOString(),
       categoryId: details.categoryId,

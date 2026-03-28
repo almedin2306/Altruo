@@ -315,6 +315,8 @@ namespace RS1_2024_25.API.Controllers
                 Name = ev.Name,
                 Description = ev.Description,
                 Location = ev.Location,
+                Latitude = ev.Latitude,       // ── NEW ──
+                Longitude = ev.Longitude,     // ── NEW ──
                 StartDate = ev.StartDate,
                 EndDate = ev.EndDate,
                 Status = ev.Status,
@@ -358,6 +360,8 @@ namespace RS1_2024_25.API.Controllers
                 Name = dto.Name,
                 Description = dto.Description,
                 Location = dto.Location,
+                Latitude = dto.Latitude,
+                Longitude = dto.Longitude,
                 StartDate = dto.StartDate,
                 EndDate = dto.EndDate,
                 OrganizerId = userId,
@@ -369,6 +373,22 @@ namespace RS1_2024_25.API.Controllers
 
             _db.Events.Add(newEvent);
             await _db.SaveChangesAsync(ct);
+
+            // ── Auto-create EventLocation if coordinates are provided ──
+            if (dto.Latitude.HasValue && dto.Longitude.HasValue)
+            {
+                var eventLocation = new EventLocation
+                {
+                    EventId = newEvent.ID,
+                    Name = dto.Name,
+                    Address = dto.Location,
+                    Latitude = dto.Latitude.Value,
+                    Longitude = dto.Longitude.Value,
+                    Description = null
+                };
+                _db.EventLocations.Add(eventLocation);
+                await _db.SaveChangesAsync(ct);
+            }
 
             // Return the created event
             var organizer = await _db.AppUsers.OfType<Organizer>().FirstOrDefaultAsync(o => o.Id == userId, ct);
@@ -408,6 +428,8 @@ namespace RS1_2024_25.API.Controllers
             ev.Name = dto.Name;
             ev.Description = dto.Description;
             ev.Location = dto.Location;
+            ev.Latitude = dto.Latitude;
+            ev.Longitude = dto.Longitude;
             ev.StartDate = dto.StartDate;
             ev.EndDate = dto.EndDate;
             ev.CategoryId = dto.CategoryId;
@@ -419,6 +441,24 @@ namespace RS1_2024_25.API.Controllers
             {
                 try { ev.Image = Convert.FromBase64String(dto.Image); }
                 catch { return BadRequest("Invalid base64 image data."); }
+            }
+
+            // ── Sync EventLocation ──
+            // Remove existing locations for this event, then re-create if coordinates exist
+            var existingLocations = await _db.EventLocations.Where(el => el.EventId == id).ToListAsync(ct);
+            _db.EventLocations.RemoveRange(existingLocations);
+
+            if (dto.Latitude.HasValue && dto.Longitude.HasValue)
+            {
+                _db.EventLocations.Add(new EventLocation
+                {
+                    EventId = id,
+                    Name = dto.Name,
+                    Address = dto.Location,
+                    Latitude = dto.Latitude.Value,
+                    Longitude = dto.Longitude.Value,
+                    Description = null
+                });
             }
 
             await _db.SaveChangesAsync(ct);

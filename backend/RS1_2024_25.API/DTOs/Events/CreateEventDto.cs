@@ -15,6 +15,10 @@ public class CreateEventDto
     [MaxLength(100)]
     public string Location { get; set; } = string.Empty;
 
+    // ── NEW: Coordinates from frontend map ──
+    public double? Latitude { get; set; }
+    public double? Longitude { get; set; }
+
     [Required]
     public DateTime StartDate { get; set; }
 

@@ -6,6 +6,7 @@ import {
 } from '../../../endpoints/organizer-endpoints/organizer-registration.service';
 import { TranslateService } from '@ngx-translate/core';
 import { Router } from '@angular/router';
+import { NotificationService } from '../../../_services/notification.service';
 
 @Component({
   selector: 'app-organization-registration',
@@ -38,7 +39,8 @@ export class OrganizationRegistrationComponent {
     private registrationService: OrganizerRegistrationService,
     private translate: TranslateService,
     private router: Router,
-    private ngZone: NgZone
+    private ngZone: NgZone,
+    private notify: NotificationService
   ) {
     this.translate.setDefaultLang('en'); // Default language
     this.firstFormGroup = this.formBuilder.group({
@@ -141,17 +143,20 @@ export class OrganizationRegistrationComponent {
 
       this.registrationService.registerOrganizer(request).subscribe({
         next: () => {
+          this.notify.success('Registracija uspješna!');
           this.router.navigate(['/landingpage/login']);
         },
         error: (err) => {
-          this.isSubmitting = false;     // Resetuj flag da korisnik može ponovo pokušati
-          console.error('Registration failed:', err);
+          this.isSubmitting = false;
+          const message = typeof err.error === 'string' ? err.error : 'Registracija nije uspjela. Pokušajte ponovo.';
+          this.notify.error(message);
         }
       });
     });
 
     reader.addEventListener('error', () => {
-      this.isSubmitting = false;         // FileReader fail — resetuj flag
+      this.isSubmitting = false;
+      this.notify.error('Greška pri čitanju slike. Pokušajte ponovo.');
     });
 
     reader.readAsDataURL(this.profilePicture);

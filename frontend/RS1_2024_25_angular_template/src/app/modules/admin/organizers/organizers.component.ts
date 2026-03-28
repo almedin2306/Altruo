@@ -4,6 +4,7 @@ import { OrganizerList, OrganizerPagedResult, OrganizersService } from '../../..
 import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
+import { NotificationService } from '../../../_services/notification.service';
 
 @Component({
   selector: 'app-all-organizers',
@@ -40,7 +41,8 @@ export class OrganizersComponent implements OnInit {
   constructor(
     private organizersService: OrganizersService,
     private dialog: MatDialog,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private notify: NotificationService
   ) {}
 
   ngOnInit(): void {
@@ -61,6 +63,7 @@ export class OrganizersComponent implements OnInit {
         this.totalCount = result.totalCount;
         this.cdr.detectChanges();
       },
+      error: () => this.notify.error('Greška pri učitavanju organizatora.')
     });
   }
 
@@ -99,8 +102,10 @@ export class OrganizersComponent implements OnInit {
     this.organizersService.updateOrganizer(element.id, updateData).subscribe({
       next: () => {
         element.editing = false;
+        this.notify.success('Organizator uspješno ažuriran.');
         this.cdr.detectChanges();
       },
+      error: () => this.notify.error('Greška pri ažuriranju organizatora.')
     });
   }
 
@@ -115,8 +120,11 @@ export class OrganizersComponent implements OnInit {
     dialogRef.afterClosed().subscribe((confirmed: boolean) => {
       if (confirmed) {
         this.organizersService.deleteOrganizer(element.id).subscribe({
-          next: () => this.loadOrganizers(),
-
+          next: () => {
+            this.notify.success('Organizator uspješno obrisan.');
+            this.loadOrganizers();
+          },
+          error: () => this.notify.error('Greška pri brisanju organizatora.')
         });
       }
     });

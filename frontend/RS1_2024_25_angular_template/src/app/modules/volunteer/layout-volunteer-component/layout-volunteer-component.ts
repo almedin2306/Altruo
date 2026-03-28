@@ -8,6 +8,7 @@ import { AccountService } from '../../../_services/account.service';
 import { MyAuthService } from '../../../services/auth-services/my-auth.service';
 import { ThemeService } from '../../../_services/theme.service';
 import { LangService } from '../../../_services/lang.service';
+import { NotificationService } from '../../../_services/notification.service';
 
 const DEFAULT_AVATAR = 'https://t4.ftcdn.net/jpg/03/64/21/11/360_F_364211147_1qgLVxv1Tcq0Ohz3FawUfrtONzz8nq3e.jpg';
 
@@ -39,14 +40,15 @@ export class LayoutVolunteerComponent implements OnInit, OnDestroy {
   private subs: Subscription[] = [];
 
   constructor(
-      public router: Router,
-      private snackBar: MatSnackBar,
-      private accountService: AccountService,
-      private sanitizer: DomSanitizer,
-      private authService: MyAuthService,
-      public themeService: ThemeService,
-      public langService: LangService,
-      private cdr: ChangeDetectorRef,
+    public router: Router,
+    private snackBar: MatSnackBar,
+    private accountService: AccountService,
+    private sanitizer: DomSanitizer,
+    private authService: MyAuthService,
+    public themeService: ThemeService,
+    public langService: LangService,
+    private cdr: ChangeDetectorRef,
+    private notify: NotificationService,
   ) {
     this.isDark$ = this.themeService.isDark$;
   }
@@ -81,13 +83,13 @@ export class LayoutVolunteerComponent implements OnInit, OnDestroy {
           const dataUri = `data:image/jpeg;base64,${me.profilePicture}`;
           // Emitujemo novu vrijednost — async pipe u HTML-u to odmah prikazuje
           this.profilePicUrl$.next(
-              this.sanitizer.bypassSecurityTrustUrl(dataUri)
+            this.sanitizer.bypassSecurityTrustUrl(dataUri)
           );
         }
         // Ako nema slike — BehaviorSubject zadržava DEFAULT_AVATAR
       },
       error: () => {
-        // Eksplicitno emitujemo default da budemo sigurni
+        this.notify.warn('Nije moguće učitati profilnu sliku.');
         this.profilePicUrl$.next(DEFAULT_AVATAR);
       }
     });
@@ -130,6 +132,8 @@ export class LayoutVolunteerComponent implements OnInit, OnDestroy {
       this.closeReportModal();
       this.showSnackbarNotification('Uspješno ste prijavili problem.');
       this.playSound('success');
+    } else {
+      this.notify.warn('Molimo popunite sva polja.');
     }
   }
 

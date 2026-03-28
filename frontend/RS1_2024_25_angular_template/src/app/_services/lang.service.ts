@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { tap, catchError } from 'rxjs/operators';
+import { environment } from '../environments/environment';
 
 export interface Language {
   code: string;
@@ -64,6 +65,9 @@ export class LangService {
         this._translations.next(data);
       }),
       catchError(() => {
+        if (!environment.production) {
+          console.warn(`[LangService] Nije moguće učitati prijevod za: ${code}`);
+        }
         return of({});
       })
     );

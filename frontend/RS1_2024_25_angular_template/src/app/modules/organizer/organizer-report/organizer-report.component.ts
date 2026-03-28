@@ -8,6 +8,7 @@ import { ReportService } from '../../../_services/report.service';
 import { OrganizerReport, OrganizerSummary, EventReportDetail, OrganizerMonthlyActivity } from '../../../_dto/ReportModels';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
+import { NotificationService } from '../../../_services/notification.service';
 
 Chart.register(...registerables);
 
@@ -36,7 +37,8 @@ export class OrganizerReportComponent implements OnInit, OnDestroy {
 
   constructor(
     private reportService: ReportService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private notify: NotificationService
   ) {}
 
   ngOnInit(): void {
@@ -69,6 +71,7 @@ export class OrganizerReportComponent implements OnInit, OnDestroy {
         setTimeout(() => this.createActivityChart(), 200);
       },
       error: (err) => {
+        this.notify.error('Greška pri učitavanju izvještaja.');
         this.isLoading = false;
         this.cdr.detectChanges();
       }
@@ -175,6 +178,7 @@ export class OrganizerReportComponent implements OnInit, OnDestroy {
 
       pdf.save('organizacijski-izvjestaj.pdf');
     } catch (error) {
+      this.notify.error('Greška pri generisanju PDF-a.');
     } finally {
       this.isGeneratingPdf = false;
       this.cdr.detectChanges();

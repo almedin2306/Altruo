@@ -19,6 +19,7 @@ export class OrganizationRegistrationComponent {
   thirdFormGroup: FormGroup;
   profilePicture: File | null = null;
   profilePicturePreview: string | null = null;
+  isSubmitting = false;
   passwordStrength: string = '';
 
   balkanCountries = [
@@ -117,8 +118,10 @@ export class OrganizationRegistrationComponent {
   }
 
   onSubmit() {
-    // Convert file to base64 at submit time instead of at upload time
+    if (this.isSubmitting) return;       // Guard clause — dupla zaštita
     if (!this.profilePicture) return;
+
+    this.isSubmitting = true;
 
     const reader = new FileReader();
     reader.addEventListener('load', () => {
@@ -137,14 +140,20 @@ export class OrganizationRegistrationComponent {
       };
 
       this.registrationService.registerOrganizer(request).subscribe({
-        next: response => {
+        next: () => {
           this.router.navigate(['/landingpage/login']);
         },
-        error: err => {
-
+        error: (err) => {
+          this.isSubmitting = false;     // Resetuj flag da korisnik može ponovo pokušati
+          console.error('Registration failed:', err);
         }
       });
     });
+
+    reader.addEventListener('error', () => {
+      this.isSubmitting = false;         // FileReader fail — resetuj flag
+    });
+
     reader.readAsDataURL(this.profilePicture);
   }
 

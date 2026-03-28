@@ -246,18 +246,6 @@ namespace RS1_2024_25.API.Controllers
             return Ok(result);
         }
 
-        // Sve kategorije — za dropdown filter na frontendu
-        [Authorize]
-        [HttpGet("events/categories")]
-        public async Task<ActionResult<List<CategoryDto>>> GetCategories(CancellationToken cancellationToken)
-        {
-            var categories = await dbContext.Categories
-                .OrderBy(c => c.Name)
-                .Select(c => new CategoryDto { Id = c.ID, Name = c.Name })
-                .ToListAsync(cancellationToken);
-
-            return Ok(categories);
-        }
 
         // Svi gradovi iz postojećih događaja — za dropdown filter
         [Authorize]

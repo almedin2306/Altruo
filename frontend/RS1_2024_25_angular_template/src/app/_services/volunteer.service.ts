@@ -94,7 +94,7 @@ export class VolunteerService {
   }
 
   getEventCategories(): Observable<CategoryDto[]> {
-    return this.http.get<CategoryDto[]>(this.baseUrl + 'events/categories');
+    return this.http.get<CategoryDto[]>(`${MyConfig.api_address}/api/Events/categories`);
   }
 
   getEventCities(): Observable<string[]> {

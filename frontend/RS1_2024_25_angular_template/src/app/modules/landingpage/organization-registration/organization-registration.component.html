@@ -161,7 +161,10 @@
         </div>
         <div>
           <button mat-button matStepperPrevious>{{ 'back' | translate }}</button>
-          <button mat-button (click)="onSubmit()" [disabled]="!profilePicture">{{ 'submit' | translate }}</button>
+          <button mat-button (click)="onSubmit()" [disabled]="!profilePicture || isSubmitting">
+            <mat-spinner *ngIf="isSubmitting" diameter="20" class="submit-spinner"></mat-spinner>
+            {{ isSubmitting ? ('submitting' | translate) : ('submit' | translate) }}
+          </button>
         </div>
       </form>
     </mat-step>

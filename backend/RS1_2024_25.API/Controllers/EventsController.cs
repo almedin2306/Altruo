@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RS1_2024_25.API.Data;
 using RS1_2024_25.API.Data.Models;
+using RS1_2024_25.API.DTOs;
 using RS1_2024_25.API.DTOs.Events;
 using RS1_2024_25.API.Helper;
 using System.Security.Claims;
@@ -758,14 +759,15 @@ namespace RS1_2024_25.API.Controllers
 
         /// <summary>
         /// GET /api/events/categories
-        /// Get all categories for dropdown
+        /// Get all event categories (public endpoint, used by all roles for dropdown filters)
         /// </summary>
         [HttpGet("categories")]
-        [AllowAnonymous]
-        public async Task<ActionResult<List<object>>> GetCategories(CancellationToken ct = default)
+        [Authorize]
+        public async Task<ActionResult<List<CategoryDto>>> GetCategories(CancellationToken ct = default)
         {
             var categories = await _db.Categories
-                .Select(c => new { c.ID, c.Name, c.Description })
+                .OrderBy(c => c.Name)
+                .Select(c => new CategoryDto { Id = c.ID, Name = c.Name })
                 .ToListAsync(ct);
             return Ok(categories);
         }

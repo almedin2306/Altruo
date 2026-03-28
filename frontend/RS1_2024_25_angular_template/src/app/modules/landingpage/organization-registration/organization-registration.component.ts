@@ -7,6 +7,7 @@ import {
 import { TranslateService } from '@ngx-translate/core';
 import { Router } from '@angular/router';
 import { NotificationService } from '../../../_services/notification.service';
+import { validateImageFile } from '../../../helper/image-validation';
 
 @Component({
   selector: 'app-organization-registration',
@@ -98,9 +99,9 @@ export class OrganizationRegistrationComponent {
   }
 
   validateFile(file: File): boolean {
-    const validTypes = ['image/png', 'image/jpeg', 'image/jpg'];
-    if (!validTypes.includes(file.type)) {
-      alert(this.translate.instant('onlyImageFilesAllowed'));
+    const validation = validateImageFile(file);
+    if (!validation.valid) {
+      alert(validation.error);
       return false;
     }
     return true;

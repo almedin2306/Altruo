@@ -348,12 +348,9 @@ namespace RS1_2024_25.API.Controllers
         {
             var userId = GetCurrentUserId();
 
-            byte[]? imageBytes = null;
-            if (!string.IsNullOrEmpty(dto.Image))
-            {
-                try { imageBytes = Convert.FromBase64String(dto.Image); }
-                catch { return BadRequest("Invalid base64 image data."); }
-            }
+            var (imageBytes, imageError) = ImageValidator.ValidateAndDecode(dto.Image);
+            if (imageError != null)
+                return BadRequest(imageError);
 
             var newEvent = new Event
             {
@@ -439,8 +436,10 @@ namespace RS1_2024_25.API.Controllers
 
             if (!string.IsNullOrEmpty(dto.Image))
             {
-                try { ev.Image = Convert.FromBase64String(dto.Image); }
-                catch { return BadRequest("Invalid base64 image data."); }
+                var (imgBytes, imgError) = ImageValidator.ValidateAndDecode(dto.Image);
+                if (imgError != null)
+                    return BadRequest(imgError);
+                ev.Image = imgBytes;
             }
 
             // ── Sync EventLocation ──

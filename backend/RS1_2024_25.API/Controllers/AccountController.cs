@@ -37,18 +37,9 @@ namespace RS1_2024_25.API.Controllers
 
             using var hmac = new HMACSHA512();
 
-            byte[]? profilePictureBytes = null;
-            if (!string.IsNullOrEmpty(dto.ProfilePicture))
-            {
-                try
-                {
-                    profilePictureBytes = Convert.FromBase64String(dto.ProfilePicture);
-                }
-                catch (FormatException)
-                {
-                    return BadRequest("Invalid base64 image data");
-                }
-            }
+            var (profilePictureBytes, imageError) = ImageValidator.ValidateAndDecode(dto.ProfilePicture);
+            if (imageError != null)
+                return BadRequest(imageError);
 
             var volunteerRole = await dbContext.Roles.FindAsync(3);
             if (volunteerRole == null) return StatusCode(500, "Role 'Volunteer' not found. Run migrations and seed.");
@@ -174,18 +165,9 @@ namespace RS1_2024_25.API.Controllers
 
             using var hmac = new HMACSHA512();
 
-            byte[]? profilePictureBytes = null;
-            if (!string.IsNullOrEmpty(dto.ProfilePicture))
-            {
-                try
-                {
-                    profilePictureBytes = Convert.FromBase64String(dto.ProfilePicture);
-                }
-                catch (FormatException)
-                {
-                    return BadRequest("Invalid base64 image data");
-                }
-            }
+            var (profilePictureBytes, imageError) = ImageValidator.ValidateAndDecode(dto.ProfilePicture);
+            if (imageError != null)
+                return BadRequest(imageError);
 
             var organizerRole = await dbContext.Roles.FindAsync(2);
             if (organizerRole == null) return StatusCode(500, "Role 'Organizer' not found. Run migrations and seed.");
@@ -245,7 +227,7 @@ namespace RS1_2024_25.API.Controllers
             if (!computedHash.SequenceEqual(storedPasswordHash))
                 return Unauthorized("Invalid password");
 
-           
+
             if (user is Organizer organizer)
             {
                 if (organizer.Status == "pending")
@@ -362,14 +344,10 @@ namespace RS1_2024_25.API.Controllers
             // Update profile picture only if a new one is provided
             if (!string.IsNullOrEmpty(dto.ProfilePicture))
             {
-                try
-                {
-                    organizer.ProfilePicture = Convert.FromBase64String(dto.ProfilePicture);
-                }
-                catch (FormatException)
-                {
-                    return BadRequest("Invalid base64 image data.");
-                }
+                var (imageBytes, imageError) = ImageValidator.ValidateAndDecode(dto.ProfilePicture);
+                if (imageError != null)
+                    return BadRequest(imageError);
+                organizer.ProfilePicture = imageBytes;
             }
 
             await dbContext.SaveChangesAsync(cancellationToken);
@@ -418,14 +396,14 @@ namespace RS1_2024_25.API.Controllers
 
             var user = stored.User!;
 
-           
+
             if (user is Organizer organizer && organizer.Status != "approved")
             {
                 stored.IsRevoked = true;
                 await dbContext.SaveChangesAsync(cancellationToken);
                 return Unauthorized("Your organizer account is no longer approved. Please contact support.");
             }
-           
+
 
 
 

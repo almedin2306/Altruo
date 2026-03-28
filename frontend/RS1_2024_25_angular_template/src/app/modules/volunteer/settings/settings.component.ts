@@ -7,6 +7,7 @@ import { VolunteerService, UpdateVolunteerRequest } from '../../../_services/vol
 import { AccountService } from '../../../_services/account.service';
 import { ThemeService } from '../../../_services/theme.service';
 import { LangService } from '../../../_services/lang.service';
+import { validateImageFile } from '../../../helper/image-validation';
 
 @Component({
   selector: 'app-settings',
@@ -221,8 +222,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
     if (!input.files?.length) return;
 
     const file = input.files[0];
-    if (!file.type.startsWith('image/')) {
-      this.snackBar.open(this.t('settings.snackbar.notImage'), this.t('settings.snackbar.close'), { duration: 3000 });
+    const validation = validateImageFile(file);
+    if (!validation.valid) {
+      this.snackBar.open(validation.error!, this.t('settings.snackbar.close'), { duration: 4000 });
+      input.value = '';
       return;
     }
 

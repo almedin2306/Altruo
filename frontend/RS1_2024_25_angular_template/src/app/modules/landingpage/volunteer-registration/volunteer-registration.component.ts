@@ -23,6 +23,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { ImageCropperComponent, ImageCroppedEvent, LoadedImage } from 'ngx-image-cropper';
 
 import { AccountService, RegisterVolunteerRequest } from '../../../_services/account.service';
+import { validateImageFile } from '../../../helper/image-validation';
 
 
 interface Gender {
@@ -132,6 +133,14 @@ export class VolunteerRegistrationComponent {
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     if (!input.files?.length) return;
+
+    const file = input.files[0];
+    const validation = validateImageFile(file);
+    if (!validation.valid) {
+      this.snackBar.open(validation.error!, 'Close', { duration: 4000 });
+      input.value = '';
+      return;
+    }
 
     this.imageChangedEvent = event;
     this.imageSelected = true;

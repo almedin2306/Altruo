@@ -13,6 +13,7 @@ import { MatChipsModule } from '@angular/material/chips';
 import { NgForOf, NgIf } from '@angular/common';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { GoogleMap, MapMarker } from '@angular/google-maps';
+import { validateImageFile } from '../../../helper/image-validation';
 import { Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { DialogTemplateComponent } from '../dialog-template/dialog-template.component';
@@ -218,17 +219,24 @@ export class CreateEventDialogComponent implements OnInit, OnDestroy {
   // ---- Image ----
   onFileSelected(event: any): void {
     const file: File = event.target.files[0];
-    if (file) {
-      this.selectedFileName = file.name;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        this.imagePreviewUrl = e.target?.result || null;
-        const result = e.target?.result as string;
-        this.imageBase64 = result?.split(',')[1] || null;
-      };
-      reader.readAsDataURL(file);
-      this.detailsFormGroup.get('profilnaSlika')?.setValue(file);
+    if (!file) return;
+
+    const validation = validateImageFile(file);
+    if (!validation.valid) {
+      alert(validation.error);
+      event.target.value = '';
+      return;
     }
+
+    this.selectedFileName = file.name;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      this.imagePreviewUrl = e.target?.result || null;
+      const result = e.target?.result as string;
+      this.imageBase64 = result?.split(',')[1] || null;
+    };
+    reader.readAsDataURL(file);
+    this.detailsFormGroup.get('profilnaSlika')?.setValue(file);
   }
 
   // ---- Submit ----

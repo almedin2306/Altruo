@@ -9,6 +9,7 @@ import {
 } from '../../../_services/organizer-settings.service';
 import { MyAuthService } from '../../../services/auth-services/my-auth.service';
 import { ChangeDetectorRef } from '@angular/core';
+import { validateImageFile } from '../../../helper/image-validation';
 
 @Component({
   selector: 'app-organizer-settings',
@@ -100,11 +101,14 @@ export class OrganizerSettingsComponent implements OnInit {
     const input = event.target as HTMLInputElement;
     if (input.files && input.files[0]) {
       const file = input.files[0];
-      const validTypes = ['image/png', 'image/jpeg', 'image/jpg'];
-      if (!validTypes.includes(file.type)) {
-        this.snackBar.open('Only PNG and JPEG images are allowed.', 'Close', { duration: 3000 });
+
+      const validation = validateImageFile(file);
+      if (!validation.valid) {
+        this.snackBar.open(validation.error!, 'Close', { duration: 4000 });
+        input.value = '';
         return;
       }
+
       const reader = new FileReader();
       reader.onload = () => {
         const dataUri = reader.result as string;

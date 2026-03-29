@@ -20,6 +20,7 @@ import {MatIcon, MatIconModule} from "@angular/material/icon";
 import { MatTableModule } from '@angular/material/table';
 import { MatDialogModule } from '@angular/material/dialog';
 import {TranslatePipe} from '@ngx-translate/core';
+import {MatProgressSpinner} from "@angular/material/progress-spinner";
 
 
 
@@ -32,23 +33,24 @@ import {TranslatePipe} from '@ngx-translate/core';
     LoginComponent,
 
   ],
-  imports: [
-    CommonModule,
-    LandingpageRoutingModule,
-    ReactiveFormsModule,
-    MatStepperModule,
-    MatInputModule,
-    MatButtonModule,
-    MatSelectModule,
-    FormsModule,
-    MatFormFieldModule,
-    MatIconModule,
-    MatTableModule,
-    MatDialogModule,
-    TranslatePipe,
-    VolunteerRegistrationComponent,
+    imports: [
+        CommonModule,
+        LandingpageRoutingModule,
+        ReactiveFormsModule,
+        MatStepperModule,
+        MatInputModule,
+        MatButtonModule,
+        MatSelectModule,
+        FormsModule,
+        MatFormFieldModule,
+        MatIconModule,
+        MatTableModule,
+        MatDialogModule,
+        TranslatePipe,
+        VolunteerRegistrationComponent,
+        MatProgressSpinner,
 
-  ]
+    ]
 })
 export class LandingpageModule {
 

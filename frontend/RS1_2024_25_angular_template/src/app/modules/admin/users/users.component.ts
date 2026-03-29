@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { UserGetAllEndpointService, UserGetAllResponse} from '../../../endpoints/user-endpoints/user-get-all-endpoint.service';
 import { UserDeleteEndpointService } from '../../../endpoints/user-endpoints/user-delete-endpoint.service';
+import { NotificationService } from '../../../_services/notification.service';
 
 
 @Component({
@@ -16,7 +17,8 @@ export class UsersComponent {
   constructor(
     private router: Router,
     private userGetService: UserGetAllEndpointService,
-    private userDeleteService: UserDeleteEndpointService
+    private userDeleteService: UserDeleteEndpointService,
+    private notify: NotificationService
   ) {}
 
   ngOnInit(): void {
@@ -24,8 +26,10 @@ export class UsersComponent {
   }
 
   fetchUsers():void{
-    this.userGetService.handleAsync().subscribe({next: (data) => (this.users = data),
-      error: (err) => console.error('Error fetching users:', err)});
+    this.userGetService.handleAsync().subscribe({
+      next: (data) => (this.users = data),
+      error: () => this.notify.error('Greška pri učitavanju korisnika.')
+    });
   }
 
   editUser(id: number): void {
@@ -36,10 +40,10 @@ export class UsersComponent {
     if(confirm('Are you sure you want to delete this user?')) {
       this.userDeleteService.handleAsync(id).subscribe({
         next: () => {
-          console.log(`User with ID ${id} deleted successfully`);
           this.users=this.users.filter(user => user.id !== id);
+          this.notify.success('Korisnik uspješno obrisan.');
         },
-        error: (err) => console.error('Error deleting user:', err)
+        error: () => this.notify.error('Greška pri brisanju korisnika.')
       });
     }
   }

@@ -4,6 +4,7 @@ import {
   AfterViewInit, ViewChild, ElementRef, OnDestroy
 } from '@angular/core';
 import { AvailableEventDto } from '../../../_services/volunteer.service';
+import { NotificationService } from '../../../_services/notification.service';
 
 declare var google: any;
 
@@ -46,6 +47,8 @@ export class EventDetailModalComponent implements OnChanges, AfterViewInit, OnDe
   private marker: any = null;
   private pollTimer: any = null;
 
+  constructor(private notify: NotificationService) {}
+
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['event'] && this.event) {
       this.imageUrl     = CATEGORY_IMAGES[this.event.categoryName] ?? FALLBACK_IMAGE;
@@ -78,7 +81,7 @@ export class EventDetailModalComponent implements OnChanges, AfterViewInit, OnDe
     if (attempt < 20) {
       this.pollTimer = setTimeout(() => this.waitForGoogleThenInit(attempt + 1), 200);
     } else {
-      console.warn('Google Maps nije učitan u roku od 4 sekunde.');
+      this.notify.warn('Google Maps nije učitan. Mapa lokacije nije dostupna.');
     }
   }
 
@@ -130,7 +133,7 @@ export class EventDetailModalComponent implements OnChanges, AfterViewInit, OnDe
       infoWindow.open(this.map, this.marker);
 
     } catch (e) {
-      console.error('Google Maps greška:', e);
+      this.notify.error('Greška pri učitavanju mape.');
     }
   }
 

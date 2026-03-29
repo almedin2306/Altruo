@@ -11,6 +11,7 @@ import {
 } from '../../../_services/volunteer.service';
 import { EventCard } from '../../shared/event-card/event-card.component';
 import { LangService } from '../../../_services/lang.service';
+import { NotificationService } from '../../../_services/notification.service';
 
 const MONTHS = ['JAN','FEB','MAR','APR','MAJ','JUN','JUL','AUG','SEP','OKT','NOV','DEC'];
 
@@ -62,6 +63,7 @@ export class VolunteerEventsComponent implements OnInit, OnDestroy {
     private volunteerService: VolunteerService,
     private cdr: ChangeDetectorRef,
     public  langService: LangService,
+    private notify: NotificationService,
   ) {}
 
   t(key: string): string { return this.langService.instant(key); }
@@ -108,7 +110,7 @@ export class VolunteerEventsComponent implements OnInit, OnDestroy {
         this.categories = cats;
         this.cdr.detectChanges();
       },
-      error: (err) => console.error('Kategorije greška:', err)
+      error: () => this.notify.error('Greška pri učitavanju kategorija.')
     });
 
     this.volunteerService.getEventCities().subscribe({
@@ -116,7 +118,7 @@ export class VolunteerEventsComponent implements OnInit, OnDestroy {
         this.cities = cities;
         this.cdr.detectChanges();
       },
-      error: (err) => console.error('Gradovi greška:', err)
+      error: () => this.notify.error('Greška pri učitavanju gradova.')
     });
   }
 
@@ -137,9 +139,9 @@ export class VolunteerEventsComponent implements OnInit, OnDestroy {
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Događaji greška:', err);
         this.isLoading = false;
         this.hasError  = true;
+        this.notify.error('Greška pri učitavanju događaja.');
         this.cdr.detectChanges();
       }
     });

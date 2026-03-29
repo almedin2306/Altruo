@@ -39,7 +39,7 @@ export class LoginComponent {
         error: (err) => {
           const message = typeof err.error === 'string' ? err.error : 'Login failed';
           this.openSnackBar(message, 'Close');
-          console.log('Login error:', err);
+
         }
       });
     }

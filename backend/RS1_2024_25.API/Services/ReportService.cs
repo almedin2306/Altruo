@@ -87,9 +87,33 @@ namespace RS1_2024_25.API.Services
 
             report.Events = eventDetails.OrderByDescending(e => e.StartDate).ToList();
 
-            // Monthly activity (last 12 months)
+            // ──────────────────────────────────────────────────────────────
+            // FIX #1: Monthly activity
+            // BEFORE: for loop with CountAsync() per month = 12 SQL queries
+            // AFTER:  single GroupBy query, dictionary lookup in memory
+            // ──────────────────────────────────────────────────────────────
+
             var monthlyActivity = new OrganizerMonthlyActivityDto();
             var now = DateTime.Now;
+
+            // SINGLE QUERY: get distinct volunteer counts grouped by year+month
+            var monthlyVolunteerCounts = await _context.UserEvents
+                .Where(ue => eventIds.Contains(ue.EventId))
+                .Join(_context.Events,
+                    ue => ue.EventId,
+                    e => e.ID,
+                    (ue, e) => new { ue.UserId, e.StartDate })
+                .GroupBy(x => new { x.StartDate.Year, x.StartDate.Month })
+                .Select(g => new
+                {
+                    Year = g.Key.Year,
+                    Month = g.Key.Month,
+                    Count = g.Select(x => x.UserId).Distinct().Count()
+                })
+                .ToDictionaryAsync(
+                    x => $"{x.Year}-{x.Month}",
+                    x => x.Count
+                );
 
             for (int i = 11; i >= 0; i--)
             {
@@ -97,20 +121,14 @@ namespace RS1_2024_25.API.Services
                 var label = date.ToString("MMM yyyy", CultureInfo.CurrentCulture);
                 monthlyActivity.Labels.Add(label);
 
-                var eventsInMonth = events.Count(e => e.StartDate.Year == date.Year && e.StartDate.Month == date.Month);
+                // In-memory lookup — events were already loaded above
+                var eventsInMonth = events.Count(e =>
+                    e.StartDate.Year == date.Year && e.StartDate.Month == date.Month);
                 monthlyActivity.EventCounts.Add(eventsInMonth);
 
-                var volunteersInMonth = await _context.UserEvents
-                    .Where(ue => eventIds.Contains(ue.EventId))
-                    .Join(_context.Events,
-                        ue => ue.EventId,
-                        e => e.ID,
-                        (ue, e) => new { ue.UserId, e.StartDate })
-                    .Where(x => x.StartDate.Year == date.Year && x.StartDate.Month == date.Month)
-                    .Select(x => x.UserId)
-                    .Distinct()
-                    .CountAsync();
-
+                // In-memory dictionary lookup instead of CountAsync()
+                var key = $"{date.Year}-{date.Month}";
+                monthlyVolunteerCounts.TryGetValue(key, out int volunteersInMonth);
                 monthlyActivity.VolunteerCounts.Add(volunteersInMonth);
             }
 
@@ -125,18 +143,41 @@ namespace RS1_2024_25.API.Services
         {
             var report = new AdminReportDto();
 
-            // --- Summary ---
-            var totalOrgs = await _context.AppUsers.CountAsync(u => u.RoleId == 2);
-            var totalVols = await _context.AppUsers.CountAsync(u => u.RoleId == 3);
-            var totalEvents = await _context.Events.CountAsync();
-            var activeEvents = await _context.Events.CountAsync(e => e.Status == "active");
-            var completedEvents = await _context.Events.CountAsync(e => e.Status == "completed");
+            // ──────────────────────────────────────────────────────────────
+            // BONUS FIX: Summary section
+            // BEFORE: 7 separate CountAsync() + full ToListAsync of all events
+            // AFTER:  grouped counts + lightweight date-only projection
+            // ──────────────────────────────────────────────────────────────
+
+            // Single query for role-based user counts
+            var roleCounts = await _context.AppUsers
+                .GroupBy(u => u.RoleId)
+                .Select(g => new { RoleId = g.Key, Count = g.Count() })
+                .ToDictionaryAsync(x => x.RoleId, x => x.Count);
+
+            var totalOrgs = roleCounts.GetValueOrDefault(2, 0);
+            var totalVols = roleCounts.GetValueOrDefault(3, 0);
+
+            // Single query for event status counts (reused later for EventStatusDistribution)
+            var eventStatusCounts = await _context.Events
+                .GroupBy(e => e.Status)
+                .Select(g => new { Status = g.Key, Count = g.Count() })
+                .ToDictionaryAsync(x => x.Status, x => x.Count);
+
+            var totalEvents = eventStatusCounts.Values.Sum();
+            var activeEvents = eventStatusCounts.GetValueOrDefault("active", 0);
+            var completedEvents = eventStatusCounts.GetValueOrDefault("completed", 0);
+
             var pendingOrgs = await _context.AppUsers.OfType<Organizer>()
                 .CountAsync(o => o.Status == "pending");
 
-            // Total hours: sum of all event durations
-            var allEvents = await _context.Events.ToListAsync();
-            int totalHours = allEvents.Sum(e => MyExtensionMethods.CalculateEventHours(e.StartDate, e.EndDate));
+            // Lightweight projection: fetch only dates, not full entities with Image blobs
+            var eventDates = await _context.Events
+                .Select(e => new { e.StartDate, e.EndDate })
+                .ToListAsync();
+
+            int totalHours = eventDates.Sum(e =>
+                MyExtensionMethods.CalculateEventHours(e.StartDate, e.EndDate));
 
             report.Summary = new AdminPlatformSummaryDto
             {
@@ -149,48 +190,53 @@ namespace RS1_2024_25.API.Services
                 PendingOrganizations = pendingOrgs
             };
 
-            // --- Top Organizers ---
-            var topOrganizers = await _context.Events
-                .GroupBy(e => e.OrganizerId)
-                .Select(g => new
+            // ──────────────────────────────────────────────────────────────
+            // FIX #2: Top Organizers
+            // BEFORE: foreach with 3 queries per organizer × 5 = 15 queries
+            // AFTER:  single joined + grouped query = 1 query
+            // ──────────────────────────────────────────────────────────────
+
+            report.TopOrganizers = await _context.Events
+                .Join(
+                    _context.AppUsers.OfType<Organizer>(),
+                    e => e.OrganizerId,
+                    o => o.Id,
+                    (e, o) => new { Event = e, Organizer = o }
+                )
+                .GroupBy(x => new
                 {
-                    OrganizerId = g.Key,
-                    EventCount = g.Count()
+                    x.Organizer.Id,
+                    x.Organizer.OrganizerName,
+                    x.Organizer.Email
+                })
+                .Select(g => new TopOrganizerDto
+                {
+                    OrganizerId = g.Key.Id,
+                    OrganizerName = g.Key.OrganizerName,
+                    Email = g.Key.Email,
+                    EventCount = g.Count(),
+                    // Correlated subquery — EF translates this to a single SQL subselect
+                    TotalVolunteers = _context.UserEvents
+                        .Where(ue => _context.Events
+                            .Where(e => e.OrganizerId == g.Key.Id)
+                            .Select(e => e.ID)
+                            .Contains(ue.EventId))
+                        .Select(ue => ue.UserId)
+                        .Distinct()
+                        .Count()
                 })
                 .OrderByDescending(x => x.EventCount)
                 .Take(5)
                 .ToListAsync();
 
-            foreach (var to in topOrganizers)
-            {
-                var organizer = await _context.AppUsers.OfType<Organizer>()
-                    .FirstOrDefaultAsync(o => o.Id == to.OrganizerId);
+            // ──────────────────────────────────────────────────────────────
+            // FIX #3: Top Volunteers
+            // BEFORE: foreach with 3 queries per volunteer × 5 = 15 queries
+            // AFTER:  3 batch queries + in-memory assembly = 3 queries total
+            // ──────────────────────────────────────────────────────────────
 
-                if (organizer == null) continue;
-
-                var orgEventIds = await _context.Events
-                    .Where(e => e.OrganizerId == to.OrganizerId)
-                    .Select(e => e.ID)
-                    .ToListAsync();
-
-                var totalVol = await _context.UserEvents
-                    .Where(ue => orgEventIds.Contains(ue.EventId))
-                    .Select(ue => ue.UserId)
-                    .Distinct()
-                    .CountAsync();
-
-                report.TopOrganizers.Add(new TopOrganizerDto
-                {
-                    OrganizerId = organizer.Id,
-                    OrganizerName = organizer.OrganizerName,
-                    Email = organizer.Email,
-                    EventCount = to.EventCount,
-                    TotalVolunteers = totalVol
-                });
-            }
-
-            // --- Top Volunteers ---
-            var topVolunteers = await _context.UserEvents
+            // Step 1: Get top 5 volunteer IDs + event counts (1 query)
+            var topVolunteerData = await _context.UserEvents
                 .GroupBy(ue => ue.UserId)
                 .Select(g => new
                 {
@@ -201,24 +247,37 @@ namespace RS1_2024_25.API.Services
                 .Take(5)
                 .ToListAsync();
 
-            foreach (var tv in topVolunteers)
+            var topVolunteerIds = topVolunteerData.Select(x => x.UserId).ToList();
+
+            // Step 2: Batch-fetch volunteer details (1 query)
+            var volunteerDetails = await _context.AppUsers.OfType<Volunteer>()
+                .Where(v => topVolunteerIds.Contains(v.Id))
+                .ToDictionaryAsync(v => v.Id);
+
+            // Step 3: Batch-fetch event dates for all top volunteers (1 query)
+            var volunteerEventDates = await _context.UserEvents
+                .Where(ue => topVolunteerIds.Contains(ue.UserId))
+                .Join(_context.Events,
+                    ue => ue.EventId,
+                    e => e.ID,
+                    (ue, e) => new { ue.UserId, e.StartDate, e.EndDate })
+                .ToListAsync();
+
+            var volunteerHoursDict = volunteerEventDates
+                .GroupBy(x => x.UserId)
+                .ToDictionary(
+                    g => g.Key,
+                    g => g.Sum(e =>
+                        MyExtensionMethods.CalculateEventHours(e.StartDate, e.EndDate))
+                );
+
+            // Step 4: Pure in-memory assembly — zero additional queries
+            foreach (var tv in topVolunteerData)
             {
-                var volunteer = await _context.AppUsers.OfType<Volunteer>()
-                    .FirstOrDefaultAsync(v => v.Id == tv.UserId);
+                if (!volunteerDetails.TryGetValue(tv.UserId, out var volunteer))
+                    continue;
 
-                if (volunteer == null) continue;
-
-                // Calculate total hours for this volunteer
-                var volEventIds = await _context.UserEvents
-                    .Where(ue => ue.UserId == tv.UserId)
-                    .Select(ue => ue.EventId)
-                    .ToListAsync();
-
-                var volEvents = await _context.Events
-                    .Where(e => volEventIds.Contains(e.ID))
-                    .ToListAsync();
-
-                int volHours = volEvents.Sum(e => MyExtensionMethods.CalculateEventHours(e.StartDate, e.EndDate));
+                volunteerHoursDict.TryGetValue(tv.UserId, out int volHours);
 
                 report.TopVolunteers.Add(new TopVolunteerDto
                 {
@@ -230,7 +289,7 @@ namespace RS1_2024_25.API.Services
                 });
             }
 
-            // --- Category Distribution ---
+            // --- Category Distribution (already efficient — unchanged) ---
             var categories = await _context.Events
                 .Include(e => e.EventCategory)
                 .GroupBy(e => e.EventCategory!.Name)
@@ -244,19 +303,16 @@ namespace RS1_2024_25.API.Services
 
             report.CategoryDistribution = categories;
 
-            // --- Event Status Distribution ---
-            var statusDist = await _context.Events
-                .GroupBy(e => e.Status)
-                .Select(g => new EventStatusDistributionDto
+            // --- Event Status Distribution (reuse data from summary) ---
+            report.EventStatusDistribution = eventStatusCounts
+                .Select(kvp => new EventStatusDistributionDto
                 {
-                    Status = g.Key,
-                    Count = g.Count()
+                    Status = kvp.Key,
+                    Count = kvp.Value
                 })
-                .ToListAsync();
+                .ToList();
 
-            report.EventStatusDistribution = statusDist;
-
-            // --- Monthly Activity ---
+            // --- Monthly Activity (already efficient — unchanged) ---
             var monthlyActivity = new PlatformMonthlyActivityDto();
             var now = DateTime.Now;
 
@@ -284,14 +340,14 @@ namespace RS1_2024_25.API.Services
                 var label = date.ToString("MMM yyyy", CultureInfo.CurrentCulture);
 
                 monthlyActivity.Labels.Add(label);
-                monthlyActivity.NewOrganizations.Add(orgsByYearMonth.ContainsKey(key) ? orgsByYearMonth[key] : 0);
-                monthlyActivity.NewVolunteers.Add(volsByYearMonth.ContainsKey(key) ? volsByYearMonth[key] : 0);
-                monthlyActivity.NewEvents.Add(eventsByYearMonth.ContainsKey(key) ? eventsByYearMonth[key] : 0);
+                monthlyActivity.NewOrganizations.Add(orgsByYearMonth.GetValueOrDefault(key, 0));
+                monthlyActivity.NewVolunteers.Add(volsByYearMonth.GetValueOrDefault(key, 0));
+                monthlyActivity.NewEvents.Add(eventsByYearMonth.GetValueOrDefault(key, 0));
             }
 
             report.MonthlyActivity = monthlyActivity;
 
-            // --- Recent Events ---
+            // --- Recent Events (already efficient — unchanged) ---
             var recentEvents = await _context.Events
                 .Include(e => e.Organizer)
                 .OrderByDescending(e => e.CreatedAt)

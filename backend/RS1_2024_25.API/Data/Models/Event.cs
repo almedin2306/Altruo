@@ -21,6 +21,10 @@ public class Event : IMyBaseEntity
     [MaxLength(100)]
     public string Location { get; set; }
 
+    // ── NEW: Coordinates from map ──
+    public double? Latitude { get; set; }
+    public double? Longitude { get; set; }
+
     [Required]
     public DateTime StartDate { get; set; }
 

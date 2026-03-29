@@ -39,13 +39,13 @@ namespace RS1_2024_25.API.Services
                 })
                 .OrderByDescending(x => x.EventCount)
                 .Take(5)
-                .Join(_context.AppUsers,
+                .Join(_context.Set<Organizer>(),
                       eventGroup => eventGroup.OrganizerId,
-                      user => user.Id,
-                      (eventGroup, user) => new ActiveOrganizerDto
+                      organizer => organizer.Id,
+                      (eventGroup, organizer) => new ActiveOrganizerDto
                       {
-                          OrganizerName = user.Email,
-                          Email = user.Email,
+                          OrganizerName = organizer.OrganizerName,
+                          Email = organizer.Email,
                           EventCount = eventGroup.EventCount
                       })
                 .ToListAsync();

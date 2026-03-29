@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UserUpdateOrInsertEndpointService, UserUpdateOrInsertRequest} from '../../../../endpoints/user-endpoints/user-update-or-insert-endpoint.service';
 import { UserGetByIdEndpointService, UserGetByIdResponse} from '../../../../endpoints/user-endpoints/user-get-by-id-endpoint.service';
+import { NotificationService } from '../../../../_services/notification.service';
 
 
 
@@ -29,7 +30,8 @@ export class UserEditComponent implements OnInit{
     private route: ActivatedRoute,
     private router: Router,
     private userGetByIdService: UserGetByIdEndpointService,
-    private userUpdateService: UserUpdateOrInsertEndpointService) {
+    private userUpdateService: UserUpdateOrInsertEndpointService,
+    private notify: NotificationService) {
     this.userId=0;
   }
 
@@ -44,7 +46,7 @@ export class UserEditComponent implements OnInit{
   loadUserData(): void {
     this.userGetByIdService.handleAsync(this.userId).subscribe({
       next:(user: UserGetByIdResponse)=>(this.user = user),
-      error:(error)=>console.error('Error loading user data', error)
+      error: () => this.notify.error('Greška pri učitavanju podataka korisnika.')
     });
   }
 
@@ -59,11 +61,13 @@ export class UserEditComponent implements OnInit{
       lastName:this.user.lastName,
       role:this.user.role,
     };
-    console.log('Update request', request);
 
     this.userUpdateService.handleAsync(request).subscribe({
-      next:()=>this.router.navigate(['/admin/users']),
-      error:(error)=>console.error('Error updating user data', error)
+      next:() => {
+        this.notify.success('Korisnik uspješno ažuriran.');
+        this.router.navigate(['/admin/users']);
+      },
+      error: () => this.notify.error('Greška pri ažuriranju korisnika.')
     });
   }
 

@@ -1,9 +1,10 @@
 import {
   Component, Input, Output, EventEmitter,
   OnChanges, SimpleChanges, HostListener,
-  AfterViewInit, ViewChild, ElementRef, OnDestroy
+  AfterViewInit, ViewChild, ElementRef, OnDestroy,
+  ChangeDetectorRef
 } from '@angular/core';
-import { AvailableEventDto } from '../../../_services/volunteer.service';
+import { AvailableEventDto, VolunteerService } from '../../../_services/volunteer.service';
 
 declare var google: any;
 
@@ -33,7 +34,8 @@ const CATEGORY_ICONS: Record<string, string> = {
 export class EventDetailModalComponent implements OnChanges, AfterViewInit, OnDestroy {
 
   @Input()  event: AvailableEventDto | null = null;
-  @Output() closed = new EventEmitter<void>();
+  @Output() closed     = new EventEmitter<void>();
+  @Output() registered = new EventEmitter<void>();  // emituje kad se prijava promijeni
 
   @ViewChild('mapContainer') mapContainer?: ElementRef<HTMLElement>;
 
@@ -41,10 +43,14 @@ export class EventDetailModalComponent implements OnChanges, AfterViewInit, OnDe
   categoryIcon  = '📌';
   fullDateRange = '';
   timeRange     = '';
+  isSubmitting  = false;
+  statusMessage: { text: string; isError: boolean } | null = null;
 
   private map: any    = null;
   private marker: any = null;
   private pollTimer: any = null;
+
+  constructor(private volunteerService: VolunteerService, private cdr: ChangeDetectorRef) {}
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['event'] && this.event) {
@@ -145,6 +151,52 @@ export class EventDetailModalComponent implements OnChanges, AfterViewInit, OnDe
 
     this.timeRange     = `${pad(start.getHours())}:${pad(start.getMinutes())} – ${pad(end.getHours())}:${pad(end.getMinutes())}`;
     this.fullDateRange = startStr === endStr ? startStr : `${startStr} – ${endStr}`;
+  }
+
+  onRegister(): void {
+    if (!this.event || this.isSubmitting) return;
+    this.isSubmitting = true;
+    this.statusMessage = null;
+
+    this.volunteerService.registerForEvent(this.event.id).subscribe({
+      next: () => {
+        this.event!.isRegistered    = true;
+        this.event!.registeredCount++;
+        this.statusMessage = { text: 'Uspješno ste se prijavili!', isError: false };
+        this.isSubmitting  = false;
+        this.cdr.detectChanges();
+        this.registered.emit();
+      },
+      error: (err) => {
+        const msg = err?.error?.message ?? err?.error ?? 'Prijava nije uspjela. Pokušajte ponovo.';
+        this.statusMessage = { text: msg, isError: true };
+        this.isSubmitting  = false;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  onUnregister(): void {
+    if (!this.event || this.isSubmitting) return;
+    this.isSubmitting = true;
+    this.statusMessage = null;
+
+    this.volunteerService.unregisterFromEvent(this.event.id).subscribe({
+      next: () => {
+        this.event!.isRegistered    = false;
+        this.event!.registeredCount = Math.max(0, this.event!.registeredCount - 1);
+        this.statusMessage = { text: 'Odjava je uspješna.', isError: false };
+        this.isSubmitting  = false;
+        this.cdr.detectChanges();
+        this.registered.emit();
+      },
+      error: (err) => {
+        const msg = err?.error?.message ?? err?.error ?? 'Odjava nije uspjela. Pokušajte ponovo.';
+        this.statusMessage = { text: msg, isError: true };
+        this.isSubmitting  = false;
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   encodeURIComponent(s: string): string { return encodeURIComponent(s); }

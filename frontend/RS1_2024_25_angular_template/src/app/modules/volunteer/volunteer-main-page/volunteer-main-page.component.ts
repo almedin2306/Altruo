@@ -9,6 +9,7 @@ import { Subscription } from 'rxjs';
 import { EventCard } from '../../shared/event-card/event-card.component';
 import { TaskCard } from '../../shared/task-card/task-card.component';
 import { LangService } from '../../../_services/lang.service';
+import { AvailableEventDto, VolunteerService } from '../../../_services/volunteer.service';
 
 @Component({
   selector: 'app-volunteer-main-page',
@@ -24,6 +25,7 @@ export class VolunteerMainPageComponent implements OnInit, OnDestroy, AfterViewI
 
   activeTasks: TaskCard[] = [];
   myEvents: EventCard[] = [];
+  selectedEvent: AvailableEventDto | null = null;
 
   @ViewChild('tasksContainer') tasksContainer!: ElementRef<HTMLElement>;
   private intersectionObserver: IntersectionObserver | undefined;
@@ -38,6 +40,7 @@ export class VolunteerMainPageComponent implements OnInit, OnDestroy, AfterViewI
     private dialog: MatDialog,
     private snackBar: MatSnackBar,
     public  langService: LangService,
+    private volunteerService: VolunteerService,
   ) {}
 
   t(key: string): string {
@@ -47,7 +50,7 @@ export class VolunteerMainPageComponent implements OnInit, OnDestroy, AfterViewI
   ngOnInit(): void {
     this.updateClock();
     this.clockInterval = setInterval(() => this.updateClock(), 1000);
-    this.loadMockData();
+    this.loadRegisteredEvents();
 
     // Re-render UI kad se jezik promijeni
     this.langSub = this.langService.translations$.subscribe(() => {
@@ -86,32 +89,54 @@ export class VolunteerMainPageComponent implements OnInit, OnDestroy, AfterViewI
     setTimeout(() => { this.showNotification = false; }, 3000);
   }
 
-  loadMockData(): void {
-    this.activeTasks = [
-      { eventName: 'Akcija pošumljavanja', organizationName: 'Lovačko društvo Sarajevo', location: 'Skladište',   time: '08:30', duration: '30min',    taskTitle: 'Prikupljanje sadnica', isBlurred: false },
-      { eventName: 'Akcija pošumljavanja', organizationName: 'Lovačko društvo Sarajevo', location: 'Skladište',   time: '09:00', duration: '45min',    taskTitle: 'Transport sadnica',   isBlurred: false },
-      { eventName: 'Akcija pošumljavanja', organizationName: 'Lovačko društvo Sarajevo', location: 'Lok. Akcije', time: '09:45', duration: '45min',    taskTitle: 'Priprema terena',     isBlurred: false },
-      { eventName: 'Akcija pošumljavanja', organizationName: 'Lovačko društvo Sarajevo', location: 'Lok. Akcije', time: '10:30', duration: '3h 30min', taskTitle: 'Sadnja stabala',      isBlurred: false },
-      { eventName: 'Akcija pošumljavanja', organizationName: 'Lovačko društvo Sarajevo', location: 'Lok. Akcije', time: '14:00', duration: '1h',       taskTitle: 'Zalijevanje sadnica', isBlurred: false },
-    ];
+  private loadRegisteredEvents(): void {
+    this.volunteerService.getMyRegisteredEvents().subscribe({
+      next: (events) => {
+        const MONTHS = ['JAN','FEB','MAR','APR','MAJ','JUN','JUL','AUG','SEP','OKT','NOV','DEC'];
+        const CATEGORY_IMAGES: Record<string, string> = {
+          'Ekologija':           'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=600',
+          'Obrazovanje':         'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=600',
+          'Socijalna pomoć':     'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=600',
+          'Zdravlje':            'https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=600',
+          'Sport i rekreacija':  'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=600',
+          'Kultura i tradicija': 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=600',
+        };
+        const FALLBACK = 'https://images.unsplash.com/photo-1559027615-cd4628902d4a?w=600';
 
-    this.myEvents = [
-      { day: 16, month: 'SEP', title: 'Pomoć starijim osobama', location: 'Sarajevo',
-        timeRange: '10:00 - 12:00', remainingPlaces: '50 mjesta preostalo',
-        organizerName: 'Pomozi.ba',
-        organizerLogoUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDcMbHHJ_KgUrfjFob1lNjPR4-_yI0SSoqAw&s',
-        imageUrl: 'https://www.gcs.ba/images/post-images/zgrada7.png' },
-      { day: 20, month: 'SEP', title: 'Renoviranje igrališta', location: 'Sarajevo',
-        timeRange: '14:00 - 17:00', remainingPlaces: '20 mjesta preostalo',
-        organizerName: 'Rastimo zajedno',
-        organizerLogoUrl: 'https://yt3.googleusercontent.com/ytc/AIdro_kPsD9ZZp5jy72i_i9sw0ZEuDJOq_E8ioHyjEkDcPbHF6U=s900-c-k-c0x00ffffff-no-rj',
-        imageUrl: 'https://storage.radiosarajevo.ba/image/467670/1180x732/demolirani_park_betanija1.jpg' },
-      { day: 25, month: 'SEP', title: 'Čišćenje obale rijeke', location: 'Mostar',
-        timeRange: '09:00 - 13:00', remainingPlaces: '30 mjesta preostalo',
-        organizerName: 'Mostar Zeleni',
-        organizerLogoUrl: 'https://cdn-icons-png.flaticon.com/512/2809/2809930.png',
-        imageUrl: 'https://www.vecernji.hr/media/img/76/0b/1b2c91b5ecd80322ebf4.jpeg' },
-    ];
+        this.myEvents = events.map(e => {
+          const start = new Date(e.startDate);
+          const end   = new Date(e.endDate);
+          const pad   = (n: number) => String(n).padStart(2, '0');
+          return {
+            day:             start.getDate(),
+            month:           MONTHS[start.getMonth()],
+            title:           e.name,
+            location:        e.location,
+            timeRange:       `${pad(start.getHours())}:${pad(start.getMinutes())} – ${pad(end.getHours())}:${pad(end.getMinutes())}`,
+            remainingPlaces: `${e.totalVolunteersNeeded} mjesta`,
+            organizerName:    e.organizerName,
+            organizerLogoUrl: `https://ui-avatars.com/api/?name=${encodeURIComponent(e.organizerName)}&background=f97828&color=fff&size=64`,
+            imageUrl:         CATEGORY_IMAGES[e.categoryName] ?? FALLBACK,
+            eventDto:         e,
+          } as EventCard;
+        });
+
+        this.activeTasks = [
+          { eventName: 'Akcija pošumljavanja', organizationName: 'Lovačko društvo Sarajevo', location: 'Skladište',   time: '08:30', duration: '30min',    taskTitle: 'Prikupljanje sadnica', isBlurred: false },
+          { eventName: 'Akcija pošumljavanja', organizationName: 'Lovačko društvo Sarajevo', location: 'Skladište',   time: '09:00', duration: '45min',    taskTitle: 'Transport sadnica',   isBlurred: false },
+          { eventName: 'Akcija pošumljavanja', organizationName: 'Lovačko društvo Sarajevo', location: 'Lok. Akcije', time: '09:45', duration: '45min',    taskTitle: 'Priprema terena',     isBlurred: false },
+          { eventName: 'Akcija pošumljavanja', organizationName: 'Lovačko društvo Sarajevo', location: 'Lok. Akcije', time: '10:30', duration: '3h 30min', taskTitle: 'Sadnja stabala',      isBlurred: false },
+          { eventName: 'Akcija pošumljavanja', organizationName: 'Lovačko društvo Sarajevo', location: 'Lok. Akcije', time: '14:00', duration: '1h',       taskTitle: 'Zalijevanje sadnica', isBlurred: false },
+        ];
+
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Greška pri učitavanju prijavljenih događaja:', err);
+        this.myEvents = [];
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   scrollTasks(direction: 'left' | 'right'): void {
@@ -164,5 +189,19 @@ export class VolunteerMainPageComponent implements OnInit, OnDestroy, AfterViewI
       this.myEvents.splice(index, 1);
       this.showSnackbarNotification(this.t('main.cancelSuccess'));
     }
+  }
+
+  openModal(event: AvailableEventDto): void {
+    this.selectedEvent = event;
+    document.body.style.overflow = 'hidden';
+  }
+
+  closeModal(): void {
+    this.selectedEvent = null;
+    document.body.style.overflow = '';
+  }
+
+  onRegistrationChanged(): void {
+    this.loadRegisteredEvents();
   }
 }

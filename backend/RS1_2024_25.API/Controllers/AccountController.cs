@@ -29,11 +29,42 @@ namespace RS1_2024_25.API.Controllers
                string.IsNullOrEmpty(dto.FirstName) ||
                string.IsNullOrEmpty(dto.LastName))
             {
-                return BadRequest("Some of required fields are not filled");
+                return BadRequest("Some of required fields are not filled.");
+            }
+
+            // Email format
+            if (!System.Text.RegularExpressions.Regex.IsMatch(dto.Email,
+                @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+            {
+                return BadRequest("Invalid email format.");
+            }
+
+            // Password strength — isti kriteriji kao za organizatora
+            if (dto.Password.Length < 8 ||
+                !System.Text.RegularExpressions.Regex.IsMatch(dto.Password, @"[A-Z]") ||
+                !System.Text.RegularExpressions.Regex.IsMatch(dto.Password, @"[a-z]") ||
+                !System.Text.RegularExpressions.Regex.IsMatch(dto.Password, @"\d") ||
+                !System.Text.RegularExpressions.Regex.IsMatch(dto.Password, @"[!@#$%^&*(),.?"":{}|<>]"))
+            {
+                return BadRequest("Password must be at least 8 characters and contain uppercase, lowercase, number, and special character.");
+            }
+
+            // Ime i prezime — minimalna dužina
+            if (dto.FirstName.Trim().Length < 2)
+                return BadRequest("First name must be at least 2 characters.");
+
+            if (dto.LastName.Trim().Length < 2)
+                return BadRequest("Last name must be at least 2 characters.");
+
+            // Broj telefona — isti format kao za organizatora
+            if (!System.Text.RegularExpressions.Regex.IsMatch(dto.PhoneNumber.Trim(),
+                @"^\+?\d[\d\s]{7,14}\d$"))
+            {
+                return BadRequest("Invalid phone number format.");
             }
 
             if (await EmailExists(dto.Email, cancellationToken))
-                return BadRequest("The account with the entered email already exists");
+                return BadRequest("The account with the entered email already exists.");
 
             using var hmac = new HMACSHA512();
 
@@ -245,30 +276,29 @@ namespace RS1_2024_25.API.Controllers
             if (!computedHash.SequenceEqual(storedPasswordHash))
                 return Unauthorized("Invalid password");
 
-           
+
             if (user is Organizer organizer)
             {
                 if (organizer.Status == "pending")
                     return Unauthorized("Your account is awaiting admin approval. Please try again later.");
 
                 if (organizer.Status == "rejected")
-                    return Unauthorized("Your account has been rejected. Please contact support for more information.");
+                    return StatusCode(403, "Your account has been rejected. Please contact support for more information.");
 
                 // Samo "approved" organizatori prolaze dalje
                 if (organizer.Status != "approved")
-                    return Unauthorized("Your account status does not allow login.");
+                    return StatusCode(403, "Your account status does not allow login. Your account may still be pending admin approval.");
             }
 
             // Kreiranje access + refresh tokena
             var accessToken = tokenService.CreateToken(user);
             var refreshToken = tokenService.CreateRefreshToken();
 
-            // Čuvanje refresh tokena u bazi (stari se revokuju)
-            var existingTokens = dbContext.RefreshTokens
-                .Where(rt => rt.UserId == user.Id && !rt.IsRevoked);
+            // Stari tokeni se samo revokuju (soft delete) — čuva se audit trail
+            var existingTokens = await dbContext.RefreshTokens
+                .Where(rt => rt.UserId == user.Id && !rt.IsRevoked)
+                .ToListAsync(cancellationToken);
             foreach (var old in existingTokens) old.IsRevoked = true;
-
-            dbContext.RefreshTokens.RemoveRange(existingTokens);
 
             dbContext.RefreshTokens.Add(new RefreshToken
             {
@@ -418,14 +448,14 @@ namespace RS1_2024_25.API.Controllers
 
             var user = stored.User!;
 
-           
+
             if (user is Organizer organizer && organizer.Status != "approved")
             {
                 stored.IsRevoked = true;
                 await dbContext.SaveChangesAsync(cancellationToken);
                 return Unauthorized("Your organizer account is no longer approved. Please contact support.");
             }
-           
+
 
 
 

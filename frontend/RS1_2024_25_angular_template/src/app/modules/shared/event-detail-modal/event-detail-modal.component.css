@@ -350,3 +350,46 @@
   color: #aaa;
   margin: 0;
 }
+
+/* ── Odjava dugme ───────────────────────────────────────────── */
+.btn-unregister {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.65rem 1.4rem;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 2px solid #dc3545;
+  background: transparent;
+  color: #dc3545;
+  transition: background 0.18s, color 0.18s;
+}
+.btn-unregister:hover:not(:disabled) {
+  background: #dc3545;
+  color: #fff;
+}
+.btn-unregister:disabled,
+.btn-apply:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+/* ── Status poruka u footeru ────────────────────────────────── */
+.status-message {
+  flex: 1;
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+}
+.status-success {
+  color: #166534;
+  background: #dcfce7;
+}
+.status-error {
+  color: #991b1b;
+  background: #fee2e2;
+}

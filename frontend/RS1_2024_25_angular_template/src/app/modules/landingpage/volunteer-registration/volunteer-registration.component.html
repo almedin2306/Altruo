@@ -22,6 +22,9 @@
               <mat-error *ngIf="firstFormGroup.get('firstName')?.hasError('required')">
                 First name is required.
               </mat-error>
+              <mat-error *ngIf="firstFormGroup.get('firstName')?.hasError('minlength')">
+                First name must be at least 2 characters.
+              </mat-error>
             </mat-form-field>
 
             <mat-form-field>
@@ -29,6 +32,9 @@
               <input matInput formControlName="lastName" required>
               <mat-error *ngIf="firstFormGroup.get('lastName')?.hasError('required')">
                 Last name is required.
+              </mat-error>
+              <mat-error *ngIf="firstFormGroup.get('lastName')?.hasError('minlength')">
+                Last name must be at least 2 characters.
               </mat-error>
             </mat-form-field>
           </div>
@@ -76,9 +82,12 @@
 
           <mat-form-field>
             <mat-label>Phone Number</mat-label>
-            <input matInput formControlName="phoneNumber" required>
+            <input matInput formControlName="phoneNumber" required placeholder="+38761234567">
             <mat-error *ngIf="firstFormGroup.get('phoneNumber')?.hasError('required')">
               Phone number is required.
+            </mat-error>
+            <mat-error *ngIf="firstFormGroup.get('phoneNumber')?.hasError('pattern')">
+              Invalid format. Use digits only, optionally starting with + (e.g. +38761234567).
             </mat-error>
           </mat-form-field>
 
@@ -129,7 +138,7 @@
             <p [class]="getConditionClass(hasLowerCase)">Must contain at least one lowercase letter</p>
             <p [class]="getConditionClass(hasUpperCase)">Must contain at least one uppercase letter</p>
             <p [class]="getConditionClass(hasNumber)">Must contain at least one number</p>
-            <p [class]="getConditionClass(hasSpecialChar)">Must contain at least one special character ($, !, %, *, ?, &)</p>
+            <p [class]="getConditionClass(hasSpecialChar)">Must contain at least one special character (@, $, !, %, *, ?, &amp;, #, ^, etc.)</p>
             <p [class]="getConditionClass(isMinLength)">Must be at least 8 characters long</p>
           </div>
 

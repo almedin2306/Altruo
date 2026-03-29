@@ -120,7 +120,7 @@ export class VolunteerEventsComponent implements OnInit, OnDestroy {
     });
   }
 
-  private loadEvents(): void {
+  loadEvents(): void {
     this.isLoading = true;
     this.hasError  = false;
     this.cdr.detectChanges();
@@ -186,5 +186,10 @@ export class VolunteerEventsComponent implements OnInit, OnDestroy {
   closeModal(): void {
     this.selectedEvent = null;
     document.body.style.overflow = '';
+  }
+
+  // Poziva se kad volonter promijeni status prijave unutar modala
+  onEventRegistrationChanged(): void {
+    this.loadEvents();
   }
 }

@@ -47,12 +47,27 @@
   <section>
     <h2 class="section-title" style="margin-top:0; padding-top:0; padding-bottom: 5px;">{{ t('main.registeredEvents') }}</h2>
     <div class="my-events">
-      <app-event-card *ngFor="let myEvent of myEvents" [event]="myEvent"></app-event-card>
+      <app-event-card
+        *ngFor="let myEvent of myEvents"
+        [event]="myEvent"
+        (cardClicked)="openModal($event)">
+      </app-event-card>
+      <p *ngIf="myEvents.length === 0" style="color:#888; font-size:0.9rem; padding: 1rem 0;">
+        Niste prijavljeni ni na jedan događaj.
+      </p>
     </div>
   </section>
 
   <div class="custom-snackbar" *ngIf="showNotification">
     {{ notificationMessage }}
   </div>
+
+  <!-- ── EVENT DETAIL MODAL ── -->
+  <app-event-detail-modal
+    *ngIf="selectedEvent"
+    [event]="selectedEvent"
+    (closed)="closeModal()"
+    (registered)="onRegistrationChanged()">
+  </app-event-detail-modal>
 
 </div>

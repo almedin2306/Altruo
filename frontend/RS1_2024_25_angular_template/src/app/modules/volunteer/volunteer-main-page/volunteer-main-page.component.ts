@@ -10,6 +10,7 @@ import { EventCard } from '../../shared/event-card/event-card.component';
 import { TaskCard } from '../../shared/task-card/task-card.component';
 import { LangService } from '../../../_services/lang.service';
 import { AvailableEventDto, VolunteerService } from '../../../_services/volunteer.service';
+import { NotificationService } from '../../../_services/notification.service';
 
 @Component({
   selector: 'app-volunteer-main-page',
@@ -41,6 +42,7 @@ export class VolunteerMainPageComponent implements OnInit, OnDestroy, AfterViewI
     private snackBar: MatSnackBar,
     public  langService: LangService,
     private volunteerService: VolunteerService,
+    private notify: NotificationService,
   ) {}
 
   t(key: string): string {
@@ -132,7 +134,8 @@ export class VolunteerMainPageComponent implements OnInit, OnDestroy, AfterViewI
         this.cdr.detectChanges();
       },
       error: (err) => {
-        console.error('Greška pri učitavanju prijavljenih događaja:', err);
+        this.notify.devError('Greška pri učitavanju prijavljenih događaja:', err);
+        this.notify.error('Greška pri učitavanju događaja. Pokušajte ponovo.');
         this.myEvents = [];
         this.cdr.detectChanges();
       }

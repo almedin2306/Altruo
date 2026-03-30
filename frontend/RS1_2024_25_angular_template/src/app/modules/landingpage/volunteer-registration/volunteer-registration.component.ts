@@ -85,13 +85,13 @@ export class VolunteerRegistrationComponent {
 
   // ─── Step 1: Lični podaci ─────────────────────────────────────
   firstFormGroup = this._formBuilder.group({
-    firstName:   ['', Validators.required],
-    lastName:    ['', Validators.required],
+    firstName:   ['', [Validators.required, Validators.minLength(2)]],
+    lastName:    ['', [Validators.required, Validators.minLength(2)]],
     country:     ['', Validators.required],
     city:        ['', Validators.required],
     dateOfBirth: ['', Validators.required],
     gender:      ['', Validators.required],
-    phoneNumber: ['', Validators.required],
+    phoneNumber: ['', [Validators.required, Validators.pattern(/^\+?\d[\d\s]{7,14}\d$/)]],
   });
 
   // ─── Step 2: Account podaci ───────────────────────────────────

@@ -11,15 +11,11 @@ using System.Text;
 
 JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();
 
-var config = new ConfigurationBuilder()
-    .AddJsonFile("appsettings.json", false)
-    .Build();
-
 var builder = WebApplication.CreateBuilder(args);
 
 // ============ DATABASE ============
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(config.GetConnectionString("db1")));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("db1")));
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -101,27 +97,30 @@ app.UseCors(
 
 
 app.UseAuthentication();
-app.Use(async (context, next) =>
+if (app.Environment.IsDevelopment())
 {
-    var user = context.User;
-    Console.WriteLine($"=== AUTH DEBUG === Path: {context.Request.Path}");
-    Console.WriteLine($"  IsAuthenticated: {user.Identity?.IsAuthenticated}");
-    Console.WriteLine($"  AuthType: {user.Identity?.AuthenticationType ?? "NULL"}");
-    if (user.Identity?.IsAuthenticated == true)
+    app.Use(async (context, next) =>
     {
-        foreach (var claim in user.Claims)
+        var user = context.User;
+        Console.WriteLine($"=== AUTH DEBUG === Path: {context.Request.Path}");
+        Console.WriteLine($"  IsAuthenticated: {user.Identity?.IsAuthenticated}");
+        Console.WriteLine($"  AuthType: {user.Identity?.AuthenticationType ?? "NULL"}");
+        if (user.Identity?.IsAuthenticated == true)
         {
-            Console.WriteLine($"  Claim: {claim.Type} = {claim.Value}");
+            foreach (var claim in user.Claims)
+            {
+                Console.WriteLine($"  Claim: {claim.Type} = {claim.Value}");
+            }
         }
-    }
-    else
-    {
-        var authHeader = context.Request.Headers["Authorization"].FirstOrDefault();
-        Console.WriteLine($"  Auth Header: {authHeader ?? "MISSING"}");
-    }
-    Console.WriteLine("==================");
-    await next();
-});
+        else
+        {
+            var authHeader = context.Request.Headers["Authorization"].FirstOrDefault();
+            Console.WriteLine($"  Auth Header: {authHeader ?? "MISSING"}");
+        }
+        Console.WriteLine("==================");
+        await next();
+    });
+}
 app.UseAuthorization();
 
 app.MapControllers();

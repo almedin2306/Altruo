@@ -52,6 +52,8 @@ export interface AvailableEventDto {
   organizerName: string;
   taskCount: number;
   totalVolunteersNeeded: number;
+  registeredCount: number;     // broj aktivnih prijava
+  isRegistered: boolean;       // da li je trenutni user prijavljen
   eventLocation?: EventLocationDto;  // koordinate za Google Maps
 }
 
@@ -99,6 +101,18 @@ export class VolunteerService {
 
   getEventCities(): Observable<string[]> {
     return this.http.get<string[]>(this.baseUrl + 'events/cities');
+  }
+
+  registerForEvent(eventId: number): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.baseUrl}events/${eventId}/register`, {});
+  }
+
+  unregisterFromEvent(eventId: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}events/${eventId}/register`);
+  }
+
+  getMyRegisteredEvents(): Observable<AvailableEventDto[]> {
+    return this.http.get<AvailableEventDto[]>(this.baseUrl + 'events/registered');
   }
 
 }

@@ -117,9 +117,35 @@
 
     <!-- ── FOOTER ─────────────────────────────────────────────── -->
     <div class="modal-footer">
+      <!-- Status poruka (uspjeh / greška) -->
+      <span
+        *ngIf="statusMessage"
+        class="status-message"
+        [class.status-success]="!statusMessage.isError"
+        [class.status-error]="statusMessage.isError">
+        {{ statusMessage.text }}
+      </span>
+
       <button class="btn-cancel" (click)="close()">Zatvori</button>
-      <button class="btn-apply">
-        <span>🙋</span> Prijavi se
+
+      <!-- Odjavi se (prikazano ako je već prijavljen) -->
+      <button
+        *ngIf="event?.isRegistered"
+        class="btn-unregister"
+        [disabled]="isSubmitting"
+        (click)="onUnregister()">
+        <span>{{ isSubmitting ? '⏳' : '❌' }}</span>
+        {{ isSubmitting ? 'Odjavljivanje...' : 'Odjavi se' }}
+      </button>
+
+      <!-- Prijavi se (prikazano ako nije prijavljen) -->
+      <button
+        *ngIf="!event?.isRegistered"
+        class="btn-apply"
+        [disabled]="isSubmitting"
+        (click)="onRegister()">
+        <span>{{ isSubmitting ? '⏳' : '🙋' }}</span>
+        {{ isSubmitting ? 'Prijava...' : 'Prijavi se' }}
       </button>
     </div>
 

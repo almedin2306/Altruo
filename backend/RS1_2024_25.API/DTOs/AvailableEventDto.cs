@@ -15,8 +15,8 @@
         public string OrganizerName { get; set; } = string.Empty;
         public int TaskCount { get; set; }
         public int TotalVolunteersNeeded { get; set; }
-
-        // Lokacija sa koordinatama (null ako EventLocation nije unesena)
+        public int RegisteredCount { get; set; }
+        public bool IsRegistered { get; set; }
         public EventLocationDto? EventLocation { get; set; }
     }
 

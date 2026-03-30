@@ -218,32 +218,51 @@ namespace RS1_2024_25.API.Controllers
             };
 
             var events = await query.ToListAsync(cancellationToken);
+            var eventIds = events.Select(e => e.ID).ToList();
 
-            var result = events.Select(e => new AvailableEventDto
+            var userIdStr = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            int.TryParse(userIdStr, out var userId);
+
+            // Jednim upitom dohvatamo sve aktivne prijave za ove evente
+            var registrations = await dbContext.UserEvents
+                .Where(ue => eventIds.Contains(ue.EventId) && ue.Status != "cancelled")
+                .GroupBy(ue => ue.EventId)
+                .Select(g => new { EventId = g.Key, Count = g.Count(), UserRegistered = g.Any(ue => ue.UserId == userId) })
+                .ToListAsync(cancellationToken);
+
+            var regLookup = registrations.ToDictionary(r => r.EventId);
+
+            var result = events.Select(e =>
             {
-                Id = e.ID,
-                Name = e.Name,
-                Description = e.Description,
-                Location = e.Location,
-                City = ExtractCity(e.Location),
-                StartDate = e.StartDate,
-                EndDate = e.EndDate,
-                Status = e.Status,
-                CategoryName = e.EventCategory?.Name ?? "",
-                CategoryId = e.CategoryId,
-                OrganizerName = e.Organizer?.OrganizerName ?? "",
-                TaskCount = e.Tasks?.Count ?? 0,
-                TotalVolunteersNeeded = e.Tasks?.Sum(t => t.RequiredVolunteers) ?? 0,
-                EventLocation = e.EventLocations != null && e.EventLocations.Any()
-                    ? new EventLocationDto
-                    {
-                        Name = e.EventLocations.First().Name,
-                        Address = e.EventLocations.First().Address,
-                        Latitude = e.EventLocations.First().Latitude,
-                        Longitude = e.EventLocations.First().Longitude,
-                        Description = e.EventLocations.First().Description
-                    }
-                    : null
+                regLookup.TryGetValue(e.ID, out var reg);
+                return new AvailableEventDto
+                {
+                    Id = e.ID,
+                    Name = e.Name,
+                    Description = e.Description,
+                    Location = e.Location,
+                    City = ExtractCity(e.Location),
+                    StartDate = e.StartDate,
+                    EndDate = e.EndDate,
+                    Status = e.Status,
+                    CategoryName = e.EventCategory?.Name ?? "",
+                    CategoryId = e.CategoryId,
+                    OrganizerName = e.Organizer?.OrganizerName ?? "",
+                    TaskCount = e.Tasks?.Count ?? 0,
+                    TotalVolunteersNeeded = e.Tasks?.Sum(t => t.RequiredVolunteers) ?? 0,
+                    RegisteredCount = reg?.Count ?? 0,
+                    IsRegistered = reg?.UserRegistered ?? false,
+                    EventLocation = e.EventLocations != null && e.EventLocations.Any()
+                        ? new EventLocationDto
+                        {
+                            Name = e.EventLocations.First().Name,
+                            Address = e.EventLocations.First().Address,
+                            Latitude = e.EventLocations.First().Latitude,
+                            Longitude = e.EventLocations.First().Longitude,
+                            Description = e.EventLocations.First().Description
+                        }
+                        : null
+                };
             }).ToList();
 
             return Ok(result);
@@ -375,6 +394,137 @@ namespace RS1_2024_25.API.Controllers
             await dbContext.SaveChangesAsync(cancellationToken);
 
             return NoContent();
+        }
+
+        // ─────────────────────────────────────────────────────────────────
+        // Prijava volontera na event
+        // POST /api/Volunteer/events/{eventId}/register
+        // ─────────────────────────────────────────────────────────────────
+        [Authorize]
+        [HttpPost("events/{eventId}/register")]
+        public async Task<IActionResult> RegisterForEvent(int eventId, CancellationToken cancellationToken)
+        {
+            var userIdStr = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (!int.TryParse(userIdStr, out var userId))
+                return Unauthorized("Nevažeći token");
+
+            var ev = await dbContext.Events
+                .Include(e => e.Tasks)
+                .FirstOrDefaultAsync(e => e.ID == eventId, cancellationToken);
+
+            if (ev == null)
+                return NotFound("Događaj nije pronađen");
+
+            if (ev.Status != "active")
+                return BadRequest("Prijava nije moguća — događaj nije aktivan");
+
+            if (ev.StartDate <= DateTime.UtcNow)
+                return BadRequest("Prijava nije moguća — događaj je već počeo");
+
+            // Provjera duplicate prijave (ignorišemo cancelled)
+            var existing = await dbContext.UserEvents
+                .FirstOrDefaultAsync(ue => ue.EventId == eventId && ue.UserId == userId && ue.Status != "cancelled", cancellationToken);
+
+            if (existing != null)
+                return Conflict("Već ste prijavljeni na ovaj događaj");
+
+            // Provjera dostupnih mjesta
+            var totalNeeded = ev.Tasks?.Sum(t => t.RequiredVolunteers) ?? 0;
+            if (totalNeeded > 0)
+            {
+                var activeRegistrations = await dbContext.UserEvents
+                    .CountAsync(ue => ue.EventId == eventId && ue.Status != "cancelled", cancellationToken);
+
+                if (activeRegistrations >= totalNeeded)
+                    return BadRequest("Nema više slobodnih mjesta za ovaj događaj");
+            }
+
+            dbContext.UserEvents.Add(new UserEvent
+            {
+                UserId = userId,
+                EventId = eventId,
+                Status = "signed_up",
+                IsPresent = false
+            });
+            await dbContext.SaveChangesAsync(cancellationToken);
+
+            return Ok(new { message = "Uspješno ste se prijavili na događaj" });
+        }
+
+        // ─────────────────────────────────────────────────────────────────
+        // Odjava volontera sa eventa
+        // DELETE /api/Volunteer/events/{eventId}/register
+        // ─────────────────────────────────────────────────────────────────
+        [Authorize]
+        [HttpDelete("events/{eventId}/register")]
+        public async Task<IActionResult> UnregisterFromEvent(int eventId, CancellationToken cancellationToken)
+        {
+            var userIdStr = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (!int.TryParse(userIdStr, out var userId))
+                return Unauthorized("Nevažeći token");
+
+            // ExecuteUpdateAsync — direktan SQL UPDATE, bez fetch + change tracking
+            var affected = await dbContext.UserEvents
+                .Where(ue => ue.EventId == eventId && ue.UserId == userId && ue.Status != "cancelled")
+                .ExecuteUpdateAsync(s => s.SetProperty(ue => ue.Status, "cancelled"), cancellationToken);
+
+            if (affected == 0)
+                return NotFound("Niste prijavljeni na ovaj događaj");
+
+            return NoContent();
+        }
+
+        // ─────────────────────────────────────────────────────────────────
+        // Moji prijavljeni eventi — za početnu stranicu volontera
+        // GET /api/Volunteer/events/registered
+        // ─────────────────────────────────────────────────────────────────
+        [Authorize]
+        [HttpGet("events/registered")]
+        public async Task<ActionResult<List<AvailableEventDto>>> GetMyRegisteredEvents(CancellationToken cancellationToken)
+        {
+            var userIdStr = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (!int.TryParse(userIdStr, out var userId))
+                return Unauthorized("Nevažeći token");
+
+            var events = await dbContext.Events
+                .Include(e => e.EventCategory)
+                .Include(e => e.Organizer)
+                .Include(e => e.Tasks)
+                .Include(e => e.EventLocations)
+                .Where(e => dbContext.UserEvents
+                    .Any(ue => ue.EventId == e.ID && ue.UserId == userId && ue.Status == "signed_up"))
+                .OrderBy(e => e.StartDate)
+                .ToListAsync(cancellationToken);
+
+            var result = events.Select(e => new AvailableEventDto
+            {
+                Id = e.ID,
+                Name = e.Name,
+                Description = e.Description,
+                Location = e.Location,
+                City = ExtractCity(e.Location),
+                StartDate = e.StartDate,
+                EndDate = e.EndDate,
+                Status = e.Status,
+                CategoryName = e.EventCategory?.Name ?? "",
+                CategoryId = e.CategoryId,
+                OrganizerName = e.Organizer?.OrganizerName ?? "",
+                TaskCount = e.Tasks?.Count ?? 0,
+                TotalVolunteersNeeded = e.Tasks?.Sum(t => t.RequiredVolunteers) ?? 0,
+                IsRegistered = true,
+                EventLocation = e.EventLocations != null && e.EventLocations.Any()
+                    ? new EventLocationDto
+                    {
+                        Name = e.EventLocations.First().Name,
+                        Address = e.EventLocations.First().Address,
+                        Latitude = e.EventLocations.First().Latitude,
+                        Longitude = e.EventLocations.First().Longitude,
+                        Description = e.EventLocations.First().Description
+                    }
+                    : null
+            }).ToList();
+
+            return Ok(result);
         }
 
         private static string ExtractCity(string location)

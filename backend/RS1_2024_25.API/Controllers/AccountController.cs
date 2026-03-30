@@ -29,7 +29,7 @@ namespace RS1_2024_25.API.Controllers
 
             // Business rule: email uniqueness (requires DB check, not a DTO concern)
             if (await EmailExists(dto.Email, cancellationToken))
-                return BadRequest("The account with the entered email already exists");
+                return BadRequest("The account with the entered email already exists.");
 
             using var hmac = new HMACSHA512();
 
@@ -183,23 +183,22 @@ namespace RS1_2024_25.API.Controllers
                     return Unauthorized("Your account is awaiting admin approval. Please try again later.");
 
                 if (organizer.Status == "rejected")
-                    return Unauthorized("Your account has been rejected. Please contact support for more information.");
+                    return StatusCode(403, "Your account has been rejected. Please contact support for more information.");
 
                 // Samo "approved" organizatori prolaze dalje
                 if (organizer.Status != "approved")
-                    return Unauthorized("Your account status does not allow login.");
+                    return StatusCode(403, "Your account status does not allow login. Your account may still be pending admin approval.");
             }
 
             // Kreiranje access + refresh tokena
             var accessToken = tokenService.CreateToken(user);
             var refreshToken = tokenService.CreateRefreshToken();
 
-            // Čuvanje refresh tokena u bazi (stari se revokuju)
-            var existingTokens = dbContext.RefreshTokens
-                .Where(rt => rt.UserId == user.Id && !rt.IsRevoked);
+            // Stari tokeni se samo revokuju (soft delete) — čuva se audit trail
+            var existingTokens = await dbContext.RefreshTokens
+                .Where(rt => rt.UserId == user.Id && !rt.IsRevoked)
+                .ToListAsync(cancellationToken);
             foreach (var old in existingTokens) old.IsRevoked = true;
-
-            dbContext.RefreshTokens.RemoveRange(existingTokens);
 
             dbContext.RefreshTokens.Add(new RefreshToken
             {

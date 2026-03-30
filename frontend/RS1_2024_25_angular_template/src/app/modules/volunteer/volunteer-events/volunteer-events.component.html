@@ -131,7 +131,8 @@
   <app-event-detail-modal
     *ngIf="selectedEvent"
     [event]="selectedEvent"
-    (closed)="closeModal()">
+    (closed)="closeModal()"
+    (registered)="onEventRegistrationChanged()">
   </app-event-detail-modal>
 
 </div>

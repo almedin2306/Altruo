@@ -23,63 +23,19 @@ namespace RS1_2024_25.API.Controllers
         public async Task<ActionResult<RegisterResponseDto>> RegisterVolunteer(
             RegisterVolunteerDto dto, CancellationToken cancellationToken = default)
         {
-            if (string.IsNullOrEmpty(dto.Email) ||
-               string.IsNullOrEmpty(dto.Password) ||
-               string.IsNullOrEmpty(dto.PhoneNumber) ||
-               string.IsNullOrEmpty(dto.FirstName) ||
-               string.IsNullOrEmpty(dto.LastName))
-            {
-                return BadRequest("Some of required fields are not filled.");
-            }
+            // Input validation (required, format, length, password strength, gender, DOB)
+            // is now handled automatically by Data Annotations + IValidatableObject on RegisterVolunteerDto.
+            // [ApiController] returns 400 before we reach this point if validation fails.
 
-            // Email format
-            if (!System.Text.RegularExpressions.Regex.IsMatch(dto.Email,
-                @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
-            {
-                return BadRequest("Invalid email format.");
-            }
-
-            // Password strength — isti kriteriji kao za organizatora
-            if (dto.Password.Length < 8 ||
-                !System.Text.RegularExpressions.Regex.IsMatch(dto.Password, @"[A-Z]") ||
-                !System.Text.RegularExpressions.Regex.IsMatch(dto.Password, @"[a-z]") ||
-                !System.Text.RegularExpressions.Regex.IsMatch(dto.Password, @"\d") ||
-                !System.Text.RegularExpressions.Regex.IsMatch(dto.Password, @"[!@#$%^&*(),.?"":{}|<>]"))
-            {
-                return BadRequest("Password must be at least 8 characters and contain uppercase, lowercase, number, and special character.");
-            }
-
-            // Ime i prezime — minimalna dužina
-            if (dto.FirstName.Trim().Length < 2)
-                return BadRequest("First name must be at least 2 characters.");
-
-            if (dto.LastName.Trim().Length < 2)
-                return BadRequest("Last name must be at least 2 characters.");
-
-            // Broj telefona — isti format kao za organizatora
-            if (!System.Text.RegularExpressions.Regex.IsMatch(dto.PhoneNumber.Trim(),
-                @"^\+?\d[\d\s]{7,14}\d$"))
-            {
-                return BadRequest("Invalid phone number format.");
-            }
-
+            // Business rule: email uniqueness (requires DB check, not a DTO concern)
             if (await EmailExists(dto.Email, cancellationToken))
                 return BadRequest("The account with the entered email already exists.");
 
             using var hmac = new HMACSHA512();
 
-            byte[]? profilePictureBytes = null;
-            if (!string.IsNullOrEmpty(dto.ProfilePicture))
-            {
-                try
-                {
-                    profilePictureBytes = Convert.FromBase64String(dto.ProfilePicture);
-                }
-                catch (FormatException)
-                {
-                    return BadRequest("Invalid base64 image data");
-                }
-            }
+            var (profilePictureBytes, imageError) = ImageValidator.ValidateAndDecode(dto.ProfilePicture);
+            if (imageError != null)
+                return BadRequest(imageError);
 
             var volunteerRole = await dbContext.Roles.FindAsync(3);
             if (volunteerRole == null) return StatusCode(500, "Role 'Volunteer' not found. Run migrations and seed.");
@@ -148,75 +104,19 @@ namespace RS1_2024_25.API.Controllers
         public async Task<ActionResult<RegisterResponseDto>> RegisterOrganizer(
             [FromBody] RegisterOrganizerDto dto, CancellationToken cancellationToken = default)
         {
-            if (string.IsNullOrEmpty(dto.Email) ||
-                string.IsNullOrEmpty(dto.Password) ||
-                string.IsNullOrEmpty(dto.PhoneNumber) ||
-                string.IsNullOrEmpty(dto.OrganizerName) ||
-                string.IsNullOrEmpty(dto.City) ||
-                string.IsNullOrEmpty(dto.Country))
-            {
-                return BadRequest("Some required fields are not filled.");
-            }
+            // Input validation (required, format, length, password strength) is now handled
+            // automatically by Data Annotations + IValidatableObject on RegisterOrganizerDto.
+            // [ApiController] returns 400 before we reach this point if validation fails.
 
-            // Email format
-            if (!System.Text.RegularExpressions.Regex.IsMatch(dto.Email,
-                @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
-            {
-                return BadRequest("Invalid email format.");
-            }
-
-            // Password strength
-            if (dto.Password.Length < 8 ||
-                !System.Text.RegularExpressions.Regex.IsMatch(dto.Password, @"[A-Z]") ||
-                !System.Text.RegularExpressions.Regex.IsMatch(dto.Password, @"[a-z]") ||
-                !System.Text.RegularExpressions.Regex.IsMatch(dto.Password, @"\d") ||
-                !System.Text.RegularExpressions.Regex.IsMatch(dto.Password, @"[!@#$%^&*(),.?"":{}|<>]"))
-            {
-                return BadRequest("Password must be at least 8 characters and contain uppercase, lowercase, number, and special character.");
-            }
-
-            // Organizer name min length
-            if (dto.OrganizerName.Trim().Length < 2)
-            {
-                return BadRequest("Organizer name must be at least 2 characters.");
-            }
-
-            // Phone number format: optional +, then digits and spaces, 9-16 chars total
-            if (!System.Text.RegularExpressions.Regex.IsMatch(dto.PhoneNumber.Trim(),
-                @"^\+?\d[\d\s]{7,14}\d$"))
-            {
-                return BadRequest("Invalid phone number format.");
-            }
-
-            // City min length
-            if (dto.City.Trim().Length < 2)
-            {
-                return BadRequest("City must be at least 2 characters.");
-            }
-
-            // Address (optional, but if provided must be >= 2 chars)
-            if (!string.IsNullOrEmpty(dto.Address) && dto.Address.Trim().Length < 2)
-            {
-                return BadRequest("Address must be at least 2 characters if provided.");
-            }
-
+            // Business rule: email uniqueness (requires DB check, not a DTO concern)
             if (await EmailExists(dto.Email, cancellationToken))
                 return BadRequest("The account with the entered email already exists.");
 
             using var hmac = new HMACSHA512();
 
-            byte[]? profilePictureBytes = null;
-            if (!string.IsNullOrEmpty(dto.ProfilePicture))
-            {
-                try
-                {
-                    profilePictureBytes = Convert.FromBase64String(dto.ProfilePicture);
-                }
-                catch (FormatException)
-                {
-                    return BadRequest("Invalid base64 image data");
-                }
-            }
+            var (profilePictureBytes, imageError) = ImageValidator.ValidateAndDecode(dto.ProfilePicture);
+            if (imageError != null)
+                return BadRequest(imageError);
 
             var organizerRole = await dbContext.Roles.FindAsync(2);
             if (organizerRole == null) return StatusCode(500, "Role 'Organizer' not found. Run migrations and seed.");
@@ -374,14 +274,8 @@ namespace RS1_2024_25.API.Controllers
 
             if (organizer == null) return NotFound("Organizer not found.");
 
-            // Validate required fields
-            if (string.IsNullOrEmpty(dto.OrganizerName) ||
-                string.IsNullOrEmpty(dto.PhoneNumber) ||
-                string.IsNullOrEmpty(dto.City) ||
-                string.IsNullOrEmpty(dto.Country))
-            {
-                return BadRequest("Organization name, phone number, city, and country are required.");
-            }
+            // Input validation (required, format, length) is now handled
+            // automatically by Data Annotations on OrganizerProfileUpdateDto.
 
             organizer.OrganizerName = dto.OrganizerName;
             organizer.PhoneNumber = dto.PhoneNumber;
@@ -392,14 +286,10 @@ namespace RS1_2024_25.API.Controllers
             // Update profile picture only if a new one is provided
             if (!string.IsNullOrEmpty(dto.ProfilePicture))
             {
-                try
-                {
-                    organizer.ProfilePicture = Convert.FromBase64String(dto.ProfilePicture);
-                }
-                catch (FormatException)
-                {
-                    return BadRequest("Invalid base64 image data.");
-                }
+                var (imageBytes, imageError) = ImageValidator.ValidateAndDecode(dto.ProfilePicture);
+                if (imageError != null)
+                    return BadRequest(imageError);
+                organizer.ProfilePicture = imageBytes;
             }
 
             await dbContext.SaveChangesAsync(cancellationToken);

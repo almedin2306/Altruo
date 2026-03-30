@@ -6,6 +6,7 @@ using Microsoft.OpenApi.Models;
 using RS1_2024_25.API.Data;
 using RS1_2024_25.API.Data.Models;
 using RS1_2024_25.API.DTOs;
+using RS1_2024_25.API.Helper;
 using Swashbuckle.AspNetCore.SwaggerGen;
 using System.Security.Claims;
 
@@ -118,8 +119,10 @@ namespace RS1_2024_25.API.Controllers
 
             if (!string.IsNullOrEmpty(dto.ProfilePicture))
             {
-                try { volunteer.ProfilePicture = Convert.FromBase64String(dto.ProfilePicture); }
-                catch (FormatException) { return BadRequest("Nevažeći format slike (base64)"); }
+                var (imgBytes, imgError) = ImageValidator.ValidateAndDecode(dto.ProfilePicture);
+                if (imgError != null)
+                    return BadRequest(imgError);
+                volunteer.ProfilePicture = imgBytes;
             }
 
             await dbContext.SaveChangesAsync(cancellationToken);
@@ -265,18 +268,6 @@ namespace RS1_2024_25.API.Controllers
             return Ok(result);
         }
 
-        // Sve kategorije — za dropdown filter na frontendu
-        [Authorize]
-        [HttpGet("events/categories")]
-        public async Task<ActionResult<List<CategoryDto>>> GetCategories(CancellationToken cancellationToken)
-        {
-            var categories = await dbContext.Categories
-                .OrderBy(c => c.Name)
-                .Select(c => new CategoryDto { Id = c.ID, Name = c.Name })
-                .ToListAsync(cancellationToken);
-
-            return Ok(categories);
-        }
 
         // Svi gradovi iz postojećih događaja — za dropdown filter
         [Authorize]

@@ -9,6 +9,7 @@ import { FormsModule } from '@angular/forms';
 import { Chart, registerables } from 'chart.js';
 import { DashboardService } from '../../../_services/dashboard.service';
 import { ActiveOrganizer, DashboardCounts } from '../../../_dto/DashboardModels';
+import { NotificationService } from '../../../_services/notification.service';
 
 Chart.register(...registerables);
 
@@ -50,7 +51,8 @@ export class HomeComponent implements OnInit, AfterViewInit {
 
   constructor(
     private dashboardService: DashboardService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private notify: NotificationService
   ) {}
 
   ngOnInit(): void {
@@ -67,7 +69,7 @@ export class HomeComponent implements OnInit, AfterViewInit {
         this.dashboardData = data;
         this.cdr.detectChanges();
       },
-      error: (err) => console.error('Dashboard counts error:', err)
+      error: () => this.notify.error('Greška pri učitavanju statistika.')
     });
 
     this.dashboardService.getActiveOrganizations().subscribe({
@@ -75,7 +77,7 @@ export class HomeComponent implements OnInit, AfterViewInit {
         this.activeOrganizations = data;
         this.cdr.detectChanges();
       },
-      error: (err) => console.error('Active orgs error:', err)
+      error: () => this.notify.error('Greška pri učitavanju aktivnih organizacija.')
     });
 
     this.fetchChartData();
@@ -92,7 +94,7 @@ export class HomeComponent implements OnInit, AfterViewInit {
         }
         this.cdr.detectChanges();
       },
-      error: (err) => console.error('Chart data error:', err)
+      error: () => this.notify.error('Greška pri učitavanju podataka za grafikon.')
     });
   }
 

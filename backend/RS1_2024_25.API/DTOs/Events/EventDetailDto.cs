@@ -6,6 +6,8 @@ public class EventDetailDto
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
     public string Location { get; set; } = string.Empty;
+    public double? Latitude { get; set; }      // ── NEW ──
+    public double? Longitude { get; set; }     // ── NEW ──
     public DateTime StartDate { get; set; }
     public DateTime EndDate { get; set; }
     public string Status { get; set; } = string.Empty;

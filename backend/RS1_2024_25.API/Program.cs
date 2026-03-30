@@ -24,7 +24,7 @@ builder.Services.AddScoped<ReportService>();
 
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.Limits.MaxRequestBodySize = 50 * 1024 * 1024; // 50MB
+    options.Limits.MaxRequestBodySize = 10 * 1024 * 1024; // 10 MB (5 MB image ≈ 6.7 MB Base64 + JSON overhead)
 });
 
 // ============ SWAGGER SA JWT SUPPORT ============

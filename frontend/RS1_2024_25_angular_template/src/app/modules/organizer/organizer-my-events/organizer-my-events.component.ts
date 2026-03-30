@@ -14,6 +14,7 @@ import { CreateEventDialogComponent } from '../create-event-dialog/create-event-
 import { CreateTaskDialogComponent } from '../create-task-dialog/create-task-dialog.component';
 import { DialogTemplateComponent } from '../dialog-template/dialog-template.component';
 import { Chart, registerables } from 'chart.js';
+import { NotificationService } from '../../../_services/notification.service';
 
 Chart.register(...registerables);
 
@@ -72,7 +73,8 @@ export class OrganizerMyEventsComponent implements OnInit {
   constructor(
     private eventService: EventService,
     private dialog: MatDialog,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private notify: NotificationService
   ) {}
 
   ngOnInit(): void {
@@ -111,7 +113,8 @@ export class OrganizerMyEventsComponent implements OnInit {
           const start = new Date(e.startDate);
           return start > now;
         });
-      }
+      },
+      error: () => this.notify.error('Greška pri učitavanju aktivnih događaja.')
     });
 
     this.eventService.getMyEvents('upcoming').subscribe({
@@ -121,7 +124,8 @@ export class OrganizerMyEventsComponent implements OnInit {
         events.forEach(e => {
           if (!existingIds.has(e.id)) this.upcomingEvents.push(e);
         });
-      }
+      },
+      error: () => this.notify.error('Greška pri učitavanju nadolazećih događaja.')
     });
 
     this.eventService.getMyEvents('past').subscribe({
@@ -129,7 +133,10 @@ export class OrganizerMyEventsComponent implements OnInit {
         this.pastEvents = events;
         this.loading = false;
       },
-      error: () => this.loading = false
+      error: () => {
+        this.notify.error('Greška pri učitavanju prošlih događaja.');
+        this.loading = false;
+      }
     });
   }
 
@@ -157,7 +164,10 @@ export class OrganizerMyEventsComponent implements OnInit {
           this.createActivityChart();
         });
       },
-      error: () => this.loading = false
+      error: () => {
+        this.notify.error('Greška pri učitavanju detalja događaja.');
+        this.loading = false;
+      }
     });
   }
 
@@ -274,7 +284,8 @@ export class OrganizerMyEventsComponent implements OnInit {
           next: () => {
             this.showSnackbarNotification('Zadatak uspješno obrisan!');
             this.refreshEventDetail();
-          }
+          },
+          error: () => this.notify.error('Greška pri brisanju zadatka.')
         });
       }
     });
@@ -299,7 +310,8 @@ export class OrganizerMyEventsComponent implements OnInit {
             next: () => {
               volunteer.isPresent = false;
               this.selectedEvent!.presentVolunteers--;
-            }
+            },
+            error: () => this.notify.error('Greška pri promjeni prisustva.')
           });
         }
       });
@@ -308,7 +320,8 @@ export class OrganizerMyEventsComponent implements OnInit {
         next: () => {
           volunteer.isPresent = true;
           this.selectedEvent!.presentVolunteers++;
-        }
+        },
+        error: () => this.notify.error('Greška pri promjeni prisustva.')
       });
     }
   }
@@ -329,7 +342,8 @@ export class OrganizerMyEventsComponent implements OnInit {
           next: () => {
             this.showSnackbarNotification(`Volonter ${volunteer.fullName} uspješno uklonjen`);
             this.refreshEventDetail();
-          }
+          },
+          error: () => this.notify.error('Greška pri uklanjanju volontera.')
         });
       }
     });
@@ -390,7 +404,8 @@ export class OrganizerMyEventsComponent implements OnInit {
     this.eventService.removeAssignment(assignmentId).subscribe({
       next: () => {
         this.refreshEventDetail();
-      }
+      },
+      error: () => this.notify.error('Greška pri uklanjanju rasporeda.')
     });
   }
 
@@ -496,7 +511,8 @@ export class OrganizerMyEventsComponent implements OnInit {
         this.unassignedVolunteers = detail.volunteers.filter(v => !v.assignmentId);
         this.allTasks = detail.tasks;
         this.cdr.detectChanges();
-      }
+      },
+      error: () => this.notify.error('Greška pri osvježavanju podataka.')
     });
   }
 

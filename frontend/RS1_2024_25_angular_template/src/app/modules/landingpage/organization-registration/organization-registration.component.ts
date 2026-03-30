@@ -6,6 +6,8 @@ import {
 } from '../../../endpoints/organizer-endpoints/organizer-registration.service';
 import { TranslateService } from '@ngx-translate/core';
 import { Router } from '@angular/router';
+import { NotificationService } from '../../../_services/notification.service';
+import { validateImageFile } from '../../../helper/image-validation';
 
 @Component({
   selector: 'app-organization-registration',
@@ -19,6 +21,7 @@ export class OrganizationRegistrationComponent {
   thirdFormGroup: FormGroup;
   profilePicture: File | null = null;
   profilePicturePreview: string | null = null;
+  isSubmitting = false;
   passwordStrength: string = '';
 
   balkanCountries = [
@@ -37,7 +40,8 @@ export class OrganizationRegistrationComponent {
     private registrationService: OrganizerRegistrationService,
     private translate: TranslateService,
     private router: Router,
-    private ngZone: NgZone
+    private ngZone: NgZone,
+    private notify: NotificationService
   ) {
     this.translate.setDefaultLang('en'); // Default language
     this.firstFormGroup = this.formBuilder.group({
@@ -95,9 +99,9 @@ export class OrganizationRegistrationComponent {
   }
 
   validateFile(file: File): boolean {
-    const validTypes = ['image/png', 'image/jpeg', 'image/jpg'];
-    if (!validTypes.includes(file.type)) {
-      alert(this.translate.instant('onlyImageFilesAllowed'));
+    const validation = validateImageFile(file);
+    if (!validation.valid) {
+      alert(validation.error);
       return false;
     }
     return true;
@@ -117,8 +121,10 @@ export class OrganizationRegistrationComponent {
   }
 
   onSubmit() {
-    // Convert file to base64 at submit time instead of at upload time
+    if (this.isSubmitting) return;       // Guard clause — dupla zaštita
     if (!this.profilePicture) return;
+
+    this.isSubmitting = true;
 
     const reader = new FileReader();
     reader.addEventListener('load', () => {
@@ -137,15 +143,23 @@ export class OrganizationRegistrationComponent {
       };
 
       this.registrationService.registerOrganizer(request).subscribe({
-        next: response => {
-          console.log('Registration successful:', response);
+        next: () => {
+          this.notify.success('Registracija uspješna!');
           this.router.navigate(['/landingpage/login']);
         },
-        error: err => {
-          console.error('Registration failed:', err);
+        error: (err) => {
+          this.isSubmitting = false;
+          const message = typeof err.error === 'string' ? err.error : 'Registracija nije uspjela. Pokušajte ponovo.';
+          this.notify.error(message);
         }
       });
     });
+
+    reader.addEventListener('error', () => {
+      this.isSubmitting = false;
+      this.notify.error('Greška pri čitanju slike. Pokušajte ponovo.');
+    });
+
     reader.readAsDataURL(this.profilePicture);
   }
 

@@ -188,10 +188,16 @@ namespace RS1_2024_25.API.Migrations
                     b.Property<byte[]>("Image")
                         .HasColumnType("varbinary(max)");
 
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("float");
+
                     b.Property<string>("Location")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("float");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -679,7 +685,7 @@ namespace RS1_2024_25.API.Migrations
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.EventLocation", b =>
                 {
                     b.HasOne("RS1_2024_25.API.Data.Models.Event", "Event")
-                        .WithMany()
+                        .WithMany("EventLocations")
                         .HasForeignKey("EventId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
@@ -853,6 +859,8 @@ namespace RS1_2024_25.API.Migrations
 
             modelBuilder.Entity("RS1_2024_25.API.Data.Models.Event", b =>
                 {
+                    b.Navigation("EventLocations");
+
                     b.Navigation("Tasks");
                 });
 #pragma warning restore 612, 618

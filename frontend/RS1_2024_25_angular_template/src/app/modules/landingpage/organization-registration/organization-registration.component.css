@@ -326,3 +326,14 @@ form > div:last-child {
 .mat-step.ng-star-inserted {
   animation: fadeIn 0.4s ease-in-out;
 }
+
+/* Submit spinner */
+.submit-spinner {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+
+::ng-deep .submit-spinner circle {
+  stroke: white !important;
+}

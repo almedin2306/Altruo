@@ -2,6 +2,7 @@
 import { HttpClient } from '@angular/common/http';
 import { MyConfig } from '../my-config';
 import { Observable } from 'rxjs';
+import { OrganizerStatusType } from '../constants/status.constants';
 
 export interface OrganizerProfile {
   id: number;
@@ -12,7 +13,7 @@ export interface OrganizerProfile {
   city: string;
   country: string;
   profilePictureBase64: string | null;
-  status: string;
+  status: OrganizerStatusType;
   dateOfRegistration: string;
 }
 

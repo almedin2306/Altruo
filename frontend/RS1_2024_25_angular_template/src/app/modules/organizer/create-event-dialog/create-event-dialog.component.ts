@@ -1,14 +1,21 @@
 ﻿import { Component, Inject, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
-import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+  AbstractControl,
+  ValidationErrors
+} from '@angular/forms';
 import { MatStep, MatStepLabel, MatStepper, MatStepperNext, MatStepperPrevious } from '@angular/material/stepper';
 import { MatIconButton, MatButtonModule } from '@angular/material/button';
-import { MatFormField, MatLabel, MatFormFieldModule } from '@angular/material/form-field';
+import { MatFormField, MatLabel, MatFormFieldModule, MatError } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatIcon, MatIconModule } from '@angular/material/icon';
-import { MatDatepickerModule, MatDateRangeInput, MatStartDate, MatEndDate } from '@angular/material/datepicker';
-import { MatNativeDateModule } from '@angular/material/core';
-import { MatSelectModule, MatSelectChange } from '@angular/material/select';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { DateAdapter, MAT_DATE_FORMATS } from '@angular/material/core';
+import { MatSelectModule } from '@angular/material/select';
 import { MatChipsModule } from '@angular/material/chips';
 import { NgForOf, NgIf } from '@angular/common';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
@@ -18,17 +25,103 @@ import { Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { DialogTemplateComponent } from '../dialog-template/dialog-template.component';
 import { EventService, CategoryDto, EventDetailDto } from '../../../_services/event.service';
+import { EuropeanDateAdapter, EUROPEAN_DATE_FORMATS } from './european-date-adapter';
+
+/**
+ * Cross-field validator for the basicInfoFormGroup.
+ *
+ * Why a GROUP-level validator instead of per-control?
+ *   We need to compare values across multiple controls simultaneously:
+ *   - datum.start vs datum.end (date ordering)
+ *   - pocetak vs kraj (time ordering when same day)
+ *   Per-control validators only see their own value.
+ *
+ * Why a factory function with `isEditing` parameter?
+ *   When editing an existing event, the start date may already be in the past
+ *   (e.g., an ongoing event). We skip the "no past dates" check for edits.
+ *
+ * Returns null when valid, or an object with error keys when invalid.
+ * The stepper's [stepControl] automatically disables "Dalje" when errors exist.
+ */
+function dateRangeValidator(isEditing: boolean) {
+  return (group: AbstractControl): ValidationErrors | null => {
+    const datumGroup = group.get('datum');
+    const startDate: Date | null = datumGroup?.get('start')?.value;
+    const endDate: Date | null = datumGroup?.get('end')?.value;
+    const startTime: string = group.get('pocetak')?.value || '';
+    const endTime: string = group.get('kraj')?.value || '';
+
+    const errors: ValidationErrors = {};
+
+    // If dates are not filled in yet, skip — Validators.required handles that
+    if (!startDate || !endDate) {
+      return null;
+    }
+
+    // Check 1: Start date not in the past (new events only)
+    if (!isEditing) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const startCopy = new Date(startDate);
+      startCopy.setHours(0, 0, 0, 0);
+
+      if (startCopy < today) {
+        errors['startDateInPast'] = true;
+      }
+    }
+
+    // Check 2: End date must be on or after start date
+    const startOnly = new Date(startDate);
+    startOnly.setHours(0, 0, 0, 0);
+    const endOnly = new Date(endDate);
+    endOnly.setHours(0, 0, 0, 0);
+
+    if (endOnly < startOnly) {
+      errors['endBeforeStart'] = true;
+    }
+
+    // Check 3: If same calendar day, end time must be AFTER start time
+    if (startTime && endTime && startOnly.getTime() === endOnly.getTime()) {
+      const [sh, sm] = startTime.split(':').map(Number);
+      const [eh, em] = endTime.split(':').map(Number);
+      const startMinutes = sh * 60 + sm;
+      const endMinutes = eh * 60 + em;
+
+      if (endMinutes <= startMinutes) {
+        errors['endTimeBeforeStartTime'] = true;
+      }
+    }
+
+    return Object.keys(errors).length > 0 ? errors : null;
+  };
+}
 
 @Component({
   selector: 'app-create-event-dialog',
   imports: [
     MatStep, ReactiveFormsModule, MatStepper, MatDialogTitle,
-    MatIconButton, MatStepLabel, MatFormField, MatLabel, MatIcon,
+    MatIconButton, MatStepLabel, MatFormField, MatLabel, MatIcon, MatError,
     MatInputModule, MatFormFieldModule, MatButtonModule, MatIconModule,
-    MatDatepickerModule, MatNativeDateModule, HttpClientModule,
+    MatDatepickerModule, HttpClientModule,
     MatChipsModule, MatSelectModule, MatStepperPrevious, MatStepperNext,
-    NgIf, NgForOf, MatDateRangeInput, MatStartDate, MatEndDate,
+    NgIf, NgForOf,
     GoogleMap, MapMarker
+  ],
+  /**
+   * KEY FIX: Provide DateAdapter and MAT_DATE_FORMATS at the COMPONENT level.
+   *
+   * The old code imported MatNativeDateModule in the imports array, but for
+   * standalone components this does NOT register the DateAdapter provider
+   * in the injector → the calendar popup silently fails to open.
+   *
+   * By providing our custom EuropeanDateAdapter here, we fix:
+   *   1. Calendar opens (DateAdapter is now available)
+   *   2. Dates parse correctly as dd.MM.yyyy (not US month-first)
+   *   3. Calendar displays Bosnian month/day names + Monday-first weeks
+   */
+  providers: [
+    { provide: DateAdapter, useClass: EuropeanDateAdapter },
+    { provide: MAT_DATE_FORMATS, useValue: EUROPEAN_DATE_FORMATS },
   ],
   templateUrl: './create-event-dialog.component.html',
   standalone: true,
@@ -50,13 +143,20 @@ export class CreateEventDialogComponent implements OnInit, OnDestroy {
   isEditing = false;
   eventData: EventDetailDto | null = null;
 
+  /**
+   * Minimum selectable date in the calendar popup.
+   * Set to today — past dates are greyed out so the user can't click them.
+   * This is a UX guard; the cross-field validator catches it too.
+   * For editing, we set minDate to null so existing past dates are allowed.
+   */
+  minDate: Date | null;
+
   private locationSubscription: Subscription | undefined;
 
   zoom = 12;
   center: google.maps.LatLngLiteral = { lat: 43.8576, lng: 18.4094 };
   markerPosition: google.maps.LatLngLiteral = { lat: 43.8576, lng: 18.4094 };
 
-  // ── NEW: Track selected coordinates ──
   selectedLatitude: number | null = null;
   selectedLongitude: number | null = null;
 
@@ -68,15 +168,27 @@ export class CreateEventDialogComponent implements OnInit, OnDestroy {
     private http: HttpClient,
     private eventService: EventService
   ) {
+    // Determine editing mode BEFORE building the form,
+    // because the validator factory needs isEditing
+    if (this.data?.isEditing) {
+      this.isEditing = true;
+      this.eventData = this.data.eventData;
+    }
+
+    // Set minDate: today for new events, null for editing
+    this.minDate = this.isEditing ? null : new Date();
+
     this.basicInfoFormGroup = this.fb.group({
       naziv: ['', Validators.required],
       datum: this.fb.group({
-        start: ['', Validators.required],
-        end: ['', Validators.required]
+        start: [null, Validators.required],
+        end: [null, Validators.required]
       }),
       pocetak: ['', Validators.required],
       kraj: ['', Validators.required],
       mjesto: ['', Validators.required]
+    }, {
+      validators: dateRangeValidator(this.isEditing)
     });
 
     this.detailsFormGroup = this.fb.group({
@@ -84,11 +196,6 @@ export class CreateEventDialogComponent implements OnInit, OnDestroy {
       categoryId: [null, Validators.required],
       profilnaSlika: [null]
     });
-
-    if (this.data?.isEditing) {
-      this.isEditing = true;
-      this.eventData = this.data.eventData;
-    }
   }
 
   ngOnInit(): void {
@@ -108,7 +215,6 @@ export class CreateEventDialogComponent implements OnInit, OnDestroy {
               this.center = { lat: loc.lat, lng: loc.lng };
               this.markerPosition = { lat: loc.lat, lng: loc.lng };
               this.zoom = 15;
-              // ── NEW: Save coordinates from geocoding ──
               this.selectedLatitude = loc.lat;
               this.selectedLongitude = loc.lng;
             }
@@ -152,7 +258,6 @@ export class CreateEventDialogComponent implements OnInit, OnDestroy {
       this.selectedFileName = 'Slika je već odabrana';
     }
 
-    // ── NEW: Restore coordinates if they exist on the event ──
     if (this.eventData.latitude != null && this.eventData.longitude != null) {
       this.selectedLatitude = this.eventData.latitude;
       this.selectedLongitude = this.eventData.longitude;
@@ -160,7 +265,6 @@ export class CreateEventDialogComponent implements OnInit, OnDestroy {
       this.markerPosition = { lat: this.eventData.latitude, lng: this.eventData.longitude };
       this.zoom = 15;
     } else {
-      // Fallback: geocode the location string
       this.geocodeAddress(this.eventData.location).subscribe((res: any) => {
         if (res.results?.length > 0) {
           const loc = res.results[0].geometry.location;
@@ -198,7 +302,6 @@ export class CreateEventDialogComponent implements OnInit, OnDestroy {
     this.center = { lat, lng };
     this.zoom = 15;
 
-    // ── NEW: Save coordinates from map click ──
     this.selectedLatitude = lat;
     this.selectedLongitude = lng;
 
@@ -254,12 +357,17 @@ export class CreateEventDialogComponent implements OnInit, OnDestroy {
     startDate.setHours(sh, sm, 0, 0);
     endDate.setHours(eh, em, 0, 0);
 
+    /**
+     * toISOString() produces UTC ISO 8601 format: "2026-04-01T10:00:00.000Z"
+     * The C# backend receives this as DateTime and ASP.NET Core's JSON
+     * deserializer handles ISO 8601 natively — no format adjustment needed.
+     */
     const result = {
       name: basic.naziv,
       description: details.opis,
       location: basic.mjesto,
-      latitude: this.selectedLatitude,    // ── NEW ──
-      longitude: this.selectedLongitude,  // ── NEW ──
+      latitude: this.selectedLatitude,
+      longitude: this.selectedLongitude,
       startDate: startDate.toISOString(),
       endDate: endDate.toISOString(),
       categoryId: details.categoryId,

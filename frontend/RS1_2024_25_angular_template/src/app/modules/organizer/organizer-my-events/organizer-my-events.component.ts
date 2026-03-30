@@ -15,6 +15,7 @@ import { CreateTaskDialogComponent } from '../create-task-dialog/create-task-dia
 import { DialogTemplateComponent } from '../dialog-template/dialog-template.component';
 import { Chart, registerables } from 'chart.js';
 import { NotificationService } from '../../../_services/notification.service';
+import { EventFilter, TaskAssignmentStatus } from '../../../constants/status.constants';
 
 Chart.register(...registerables);
 
@@ -99,7 +100,7 @@ export class OrganizerMyEventsComponent implements OnInit {
   loadEvents(): void {
     this.loading = true;
 
-    this.eventService.getMyEvents('active').subscribe({
+    this.eventService.getMyEvents(EventFilter.Active).subscribe({
       next: (events) => {
         this.activeEvents = events.filter(e => {
           const now = new Date();
@@ -117,7 +118,7 @@ export class OrganizerMyEventsComponent implements OnInit {
       error: () => this.notify.error('Greška pri učitavanju aktivnih događaja.')
     });
 
-    this.eventService.getMyEvents('upcoming').subscribe({
+    this.eventService.getMyEvents(EventFilter.Upcoming).subscribe({
       next: (events) => {
         // Merge with any active-status future events
         const existingIds = new Set(this.upcomingEvents.map(e => e.id));
@@ -128,7 +129,7 @@ export class OrganizerMyEventsComponent implements OnInit {
       error: () => this.notify.error('Greška pri učitavanju nadolazećih događaja.')
     });
 
-    this.eventService.getMyEvents('past').subscribe({
+    this.eventService.getMyEvents(EventFilter.Past).subscribe({
       next: (events) => {
         this.pastEvents = events;
         this.loading = false;
@@ -229,15 +230,15 @@ export class OrganizerMyEventsComponent implements OnInit {
 
   // ======================== TASKS ========================
   getExecutingTasks(): TaskDto[] {
-    return this.selectedEvent?.tasks.filter(t => t.status === 'in_progress') ?? [];
+    return this.selectedEvent?.tasks.filter(t => t.status === TaskAssignmentStatus.InProgress) ?? [];
   }
 
   getPendingTasks(): TaskDto[] {
-    return this.selectedEvent?.tasks.filter(t => t.status === 'pending') ?? [];
+    return this.selectedEvent?.tasks.filter(t => t.status === TaskAssignmentStatus.NotAssigned) ?? [];
   }
 
   getCompletedTasks(): TaskDto[] {
-    return this.selectedEvent?.tasks.filter(t => t.status === 'completed') ?? [];
+    return this.selectedEvent?.tasks.filter(t => t.status === TaskAssignmentStatus.Completed) ?? [];
   }
 
   openCreateTaskDialog(): void {

@@ -9,6 +9,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using RS1_2024_25.API.Helper;
+using RS1_2024_25.API.Validators;
 
 namespace RS1_2024_25.API.Controllers
 {
@@ -135,7 +136,7 @@ namespace RS1_2024_25.API.Controllers
                 Country = dto.Country,
                 ProfilePicture = profilePictureBytes,
                 DateOfRegistration = DateTime.UtcNow,
-                Status = "pending"
+                Status = DomainConstants.OrganizerStatus.Pending
             };
 
             dbContext.AppUsers.Add(newOrganizer);
@@ -179,14 +180,14 @@ namespace RS1_2024_25.API.Controllers
 
             if (user is Organizer organizer)
             {
-                if (organizer.Status == "pending")
+                if (organizer.Status == DomainConstants.OrganizerStatus.Pending)
                     return Unauthorized("Your account is awaiting admin approval. Please try again later.");
 
-                if (organizer.Status == "rejected")
+                if (organizer.Status == DomainConstants.OrganizerStatus.Rejected)
                     return StatusCode(403, "Your account has been rejected. Please contact support for more information.");
 
                 // Samo "approved" organizatori prolaze dalje
-                if (organizer.Status != "approved")
+                if (organizer.Status != DomainConstants.OrganizerStatus.Approved)
                     return StatusCode(403, "Your account status does not allow login. Your account may still be pending admin approval.");
             }
 
@@ -339,7 +340,7 @@ namespace RS1_2024_25.API.Controllers
             var user = stored.User!;
 
 
-            if (user is Organizer organizer && organizer.Status != "approved")
+            if (user is Organizer organizer && organizer.Status != DomainConstants.OrganizerStatus.Approved)
             {
                 stored.IsRevoked = true;
                 await dbContext.SaveChangesAsync(cancellationToken);

@@ -22,7 +22,7 @@ namespace RS1_2024_25.API.DTOs
         public string PhoneNumber { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Status is required.")]
-        [AllowedStringValues("pending", "approved", "rejected")]
+        [AllowedStringValues(DomainConstants.OrganizerStatus.Pending, DomainConstants.OrganizerStatus.Approved, DomainConstants.OrganizerStatus.Rejected)]
         public string Status { get; set; } = string.Empty;
     }
 }

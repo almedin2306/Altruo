@@ -2,12 +2,13 @@
 import { HttpClient } from '@angular/common/http';
 import { MyConfig } from '../../my-config';
 import { MyBaseEndpointAsync } from '../../helper/my-base-endpoint-async.interface';
+import { OrganizerStatusType } from '../../constants/status.constants';
 
 export interface OrganizerGetAllResponse {
   organizerId: number;
   username: string;
   organizationName: string;
-  status: string;
+  status: OrganizerStatusType;
 }
 
 @Injectable({

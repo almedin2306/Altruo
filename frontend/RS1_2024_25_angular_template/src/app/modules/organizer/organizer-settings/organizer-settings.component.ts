@@ -10,6 +10,7 @@ import {
 import { MyAuthService } from '../../../services/auth-services/my-auth.service';
 import { ChangeDetectorRef } from '@angular/core';
 import { validateImageFile } from '../../../helper/image-validation';
+import { OrganizerStatus, OrganizerStatusType } from '../../../constants/status.constants';
 
 @Component({
   selector: 'app-organizer-settings',
@@ -190,20 +191,20 @@ export class OrganizerSettingsComponent implements OnInit {
     });
   }
 
-  getStatusColor(status: string): string {
+  getStatusColor(status: OrganizerStatusType): string {
     switch (status?.toLowerCase()) {
-      case 'approved': return '#16a34a';
-      case 'pending': return '#d97706';
-      case 'rejected': return '#dc2626';
+      case OrganizerStatus.Approved: return '#16a34a';
+      case OrganizerStatus.Pending: return '#d97706';
+      case OrganizerStatus.Rejected: return '#dc2626';
       default: return '#6b7280';
     }
   }
 
-  getStatusIcon(status: string): string {
+  getStatusIcon(status: OrganizerStatusType): string {
     switch (status?.toLowerCase()) {
-      case 'approved': return 'check_circle';
-      case 'pending': return 'schedule';
-      case 'rejected': return 'cancel';
+      case OrganizerStatus.Approved: return 'check_circle';
+      case OrganizerStatus.Pending: return 'schedule';
+      case OrganizerStatus.Rejected: return 'cancel';
       default: return 'help';
     }
   }

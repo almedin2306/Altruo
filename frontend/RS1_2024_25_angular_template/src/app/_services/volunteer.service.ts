@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { MyConfig } from '../my-config';
 import { Observable } from 'rxjs';
+import { EventStatusType } from '../constants/status.constants';
 
 export interface VolunteerDetailsResponse {
   id: number;
@@ -46,7 +47,7 @@ export interface AvailableEventDto {
   city: string;
   startDate: string;
   endDate: string;
-  status: string;
+  status: EventStatusType;
   categoryName: string;
   categoryId: number;
   organizerName: string;

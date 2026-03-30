@@ -2,6 +2,7 @@
 import { HttpClient } from '@angular/common/http';
 import { MyConfig } from '../../my-config';
 import { MyBaseEndpointAsync } from '../../helper/my-base-endpoint-async.interface';
+import { OrganizerStatusType } from '../../constants/status.constants';
 
 export interface OrganizerGetByIdResponse {
   organizerId: number;
@@ -12,7 +13,7 @@ export interface OrganizerGetByIdResponse {
   email: string;
   phoneNumber: string;
   organizationName: string;
-  status: string;
+  status: OrganizerStatusType;
 }
 
 @Injectable({

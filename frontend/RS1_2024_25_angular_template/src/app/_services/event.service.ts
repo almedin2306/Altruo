@@ -2,8 +2,7 @@
 import { HttpClient } from '@angular/common/http';
 import { MyConfig } from '../my-config';
 import { Observable } from 'rxjs';
-
-// ==================== INTERFACES ====================
+import { EventStatusType, TaskAssignmentStatusType, UserEventStatusType, EventFilterType, EventFilter } from '../constants/status.constants';
 
 export interface EventListDto {
   id: number;
@@ -12,7 +11,7 @@ export interface EventListDto {
   location: string;
   startDate: string;
   endDate: string;
-  status: string;
+  status: EventStatusType;
   categoryId: number;
   categoryName: string;
   organizerName: string;
@@ -31,7 +30,7 @@ export interface EventDetailDto {
   longitude?: number | null;   // ── NEW ──
   startDate: string;
   endDate: string;
-  status: string;
+  status: EventStatusType;
   categoryId: number;
   categoryName: string;
   organizerName: string;
@@ -68,7 +67,7 @@ export interface UpdateEventDto {
   startDate: string;
   endDate: string;
   categoryId: number;
-  status?: string;
+  status?: EventStatusType;
   image?: string;
 }
 
@@ -78,7 +77,7 @@ export interface TaskDto {
   description?: string;
   requiredVolunteers: number;
   assignedVolunteersCount: number;
-  status: string;
+  status: TaskAssignmentStatusType;
   eventId: number;
   eventName: string;
   assignedVolunteers: TaskVolunteerDto[];
@@ -91,7 +90,7 @@ export interface TaskVolunteerDto {
   email: string;
   gender?: string;
   assignedAt: string;
-  status: string;
+  status: TaskAssignmentStatusType;
 }
 
 export interface EventVolunteerDto {
@@ -102,7 +101,7 @@ export interface EventVolunteerDto {
   fullName: string;
   email: string;
   gender?: string;
-  status: string;
+  status: UserEventStatusType;
   isPresent: boolean;
   totalHours: number;
   totalParticipations: number;
@@ -139,8 +138,8 @@ export class EventService {
 
   constructor(private http: HttpClient) {}
 
-  // ---- Events ----
-  getMyEvents(filter: string = 'all'): Observable<EventListDto[]> {
+
+  getMyEvents(filter: EventFilterType = EventFilter.All): Observable<EventListDto[]> {
     return this.http.get<EventListDto[]>(`${this.apiUrl}/my-events`, { params: { filter } });
   }
 

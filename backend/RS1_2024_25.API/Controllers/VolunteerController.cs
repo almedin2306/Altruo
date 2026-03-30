@@ -7,6 +7,7 @@ using RS1_2024_25.API.Data;
 using RS1_2024_25.API.Data.Models;
 using RS1_2024_25.API.DTOs;
 using RS1_2024_25.API.Helper;
+using RS1_2024_25.API.Validators;
 using Swashbuckle.AspNetCore.SwaggerGen;
 using System.Security.Claims;
 
@@ -187,7 +188,7 @@ namespace RS1_2024_25.API.Controllers
                 .Include(e => e.Organizer)
                 .Include(e => e.Tasks)
                 .Include(e => e.EventLocations)
-                .Where(e => e.Status == "active" && e.StartDate > DateTime.UtcNow)
+                .Where(e => e.Status == DomainConstants.EventStatus.Active && e.StartDate > DateTime.UtcNow)
                 .AsQueryable();
 
             // ── Search: naziv događaja, organizacija ili lokacija ──
@@ -225,7 +226,7 @@ namespace RS1_2024_25.API.Controllers
 
             // Jednim upitom dohvatamo sve aktivne prijave za ove evente
             var registrations = await dbContext.UserEvents
-                .Where(ue => eventIds.Contains(ue.EventId) && ue.Status != "cancelled")
+                .Where(ue => eventIds.Contains(ue.EventId) && ue.Status != DomainConstants.UserEventStatus.Cancelled)
                 .GroupBy(ue => ue.EventId)
                 .Select(g => new { EventId = g.Key, Count = g.Count(), UserRegistered = g.Any(ue => ue.UserId == userId) })
                 .ToListAsync(cancellationToken);
@@ -275,7 +276,7 @@ namespace RS1_2024_25.API.Controllers
         public async Task<ActionResult<List<string>>> GetEventCities(CancellationToken cancellationToken)
         {
             var locations = await dbContext.Events
-                .Where(e => e.Status == "active" && e.StartDate > DateTime.UtcNow)
+                .Where(e => e.Status == DomainConstants.EventStatus.Active && e.StartDate > DateTime.UtcNow)
                 .Select(e => e.Location)
                 .Distinct()
                 .ToListAsync(cancellationToken);
@@ -415,7 +416,7 @@ namespace RS1_2024_25.API.Controllers
             if (ev == null)
                 return NotFound("Događaj nije pronađen");
 
-            if (ev.Status != "active")
+            if (ev.Status != DomainConstants.EventStatus.Active)
                 return BadRequest("Prijava nije moguća — događaj nije aktivan");
 
             if (ev.StartDate <= DateTime.UtcNow)
@@ -423,7 +424,7 @@ namespace RS1_2024_25.API.Controllers
 
             // Provjera duplicate prijave (ignorišemo cancelled)
             var existing = await dbContext.UserEvents
-                .FirstOrDefaultAsync(ue => ue.EventId == eventId && ue.UserId == userId && ue.Status != "cancelled", cancellationToken);
+                .FirstOrDefaultAsync(ue => ue.EventId == eventId && ue.UserId == userId && ue.Status != DomainConstants.UserEventStatus.Cancelled, cancellationToken);
 
             if (existing != null)
                 return Conflict("Već ste prijavljeni na ovaj događaj");
@@ -433,7 +434,7 @@ namespace RS1_2024_25.API.Controllers
             if (totalNeeded > 0)
             {
                 var activeRegistrations = await dbContext.UserEvents
-                    .CountAsync(ue => ue.EventId == eventId && ue.Status != "cancelled", cancellationToken);
+                    .CountAsync(ue => ue.EventId == eventId && ue.Status != DomainConstants.UserEventStatus.Cancelled, cancellationToken);
 
                 if (activeRegistrations >= totalNeeded)
                     return BadRequest("Nema više slobodnih mjesta za ovaj događaj");
@@ -443,7 +444,7 @@ namespace RS1_2024_25.API.Controllers
             {
                 UserId = userId,
                 EventId = eventId,
-                Status = "signed_up",
+                Status = DomainConstants.UserEventStatus.SignedUp   ,
                 IsPresent = false
             });
             await dbContext.SaveChangesAsync(cancellationToken);
@@ -465,8 +466,8 @@ namespace RS1_2024_25.API.Controllers
 
             // ExecuteUpdateAsync — direktan SQL UPDATE, bez fetch + change tracking
             var affected = await dbContext.UserEvents
-                .Where(ue => ue.EventId == eventId && ue.UserId == userId && ue.Status != "cancelled")
-                .ExecuteUpdateAsync(s => s.SetProperty(ue => ue.Status, "cancelled"), cancellationToken);
+                .Where(ue => ue.EventId == eventId && ue.UserId == userId && ue.Status != DomainConstants.UserEventStatus.Cancelled)
+                .ExecuteUpdateAsync(s => s.SetProperty(ue => ue.Status, DomainConstants.UserEventStatus.Cancelled), cancellationToken);
 
             if (affected == 0)
                 return NotFound("Niste prijavljeni na ovaj događaj");
@@ -492,7 +493,7 @@ namespace RS1_2024_25.API.Controllers
                 .Include(e => e.Tasks)
                 .Include(e => e.EventLocations)
                 .Where(e => dbContext.UserEvents
-                    .Any(ue => ue.EventId == e.ID && ue.UserId == userId && ue.Status == "signed_up"))
+                    .Any(ue => ue.EventId == e.ID && ue.UserId == userId && ue.Status == DomainConstants.UserEventStatus.SignedUp))
                 .OrderBy(e => e.StartDate)
                 .ToListAsync(cancellationToken);
 

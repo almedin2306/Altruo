@@ -16,6 +16,7 @@ import {
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import { NotificationService } from '../../../_services/notification.service';
+import { EventStatus, EventStatusType } from '../../../constants/status.constants';
 
 Chart.register(...registerables);
 
@@ -190,15 +191,11 @@ export class AdminReportComponent implements OnInit, OnDestroy {
     }
   }
 
-  getStatusClass(status: string): string {
-    switch (status?.toLowerCase()) {
-      case 'active':
-      case 'aktivno': return 'status-active';
-      case 'completed':
-      case 'završeno': return 'status-completed';
-      case 'cancelled':
-      case 'otkazano': return 'status-cancelled';
-      case 'planirano': return 'status-planned';
+  getStatusClass(status: EventStatusType): string {
+    switch (status) {
+      case EventStatus.Active: return 'status-active';
+      case EventStatus.Completed: return 'status-completed';
+      case EventStatus.Cancelled: return 'status-cancelled';
       default: return '';
     }
   }

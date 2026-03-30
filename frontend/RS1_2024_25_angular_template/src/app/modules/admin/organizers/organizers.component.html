@@ -7,9 +7,9 @@
       <mat-label>Status</mat-label>
       <mat-select [(ngModel)]="statusFilter" (selectionChange)="onFilterChange()">
         <mat-option value="">All</mat-option>
-        <mat-option value="pending">Pending</mat-option>
-        <mat-option value="approved">Approved</mat-option>
-        <mat-option value="rejected">Rejected</mat-option>
+        <mat-option [value]="OrganizerStatus.Pending">Pending</mat-option>
+        <mat-option [value]="OrganizerStatus.Approved">Approved</mat-option>
+        <mat-option [value]="OrganizerStatus.Rejected">Rejected</mat-option>
       </mat-select>
     </mat-form-field>
 
@@ -87,9 +87,9 @@
           <mat-form-field appearance="fill">
             <mat-label>Status</mat-label>
             <mat-select [(ngModel)]="element.status">
-              <mat-option [value]="'pending'">pending</mat-option>
-              <mat-option [value]="'approved'">approved</mat-option>
-              <mat-option [value]="'rejected'">rejected</mat-option>
+              <mat-option [value]="OrganizerStatus.Pending">pending</mat-option>
+              <mat-option [value]="OrganizerStatus.Approved">approved</mat-option>
+              <mat-option [value]="OrganizerStatus.Rejected">rejected</mat-option>
             </mat-select>
           </mat-form-field>
         </ng-template>

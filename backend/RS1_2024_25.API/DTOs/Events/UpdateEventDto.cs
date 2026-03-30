@@ -37,7 +37,7 @@ public class UpdateEventDto : IValidatableObject
     [Range(1, int.MaxValue, ErrorMessage = "CategoryId must be a positive number.")]
     public int CategoryId { get; set; }
 
-    [AllowedStringValues("active", "completed", "cancelled")]
+    [AllowedStringValues(DomainConstants.EventStatus.Active, DomainConstants.EventStatus.Completed, DomainConstants.EventStatus.Cancelled)]
     [MaxLength(20)]
     public string? Status { get; set; }
 

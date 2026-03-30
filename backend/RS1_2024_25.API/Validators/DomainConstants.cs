@@ -49,10 +49,22 @@ public static class DomainConstants
     /// <summary>Task assignment statuses.</summary>
     public static class TaskAssignmentStatus
     {
+        public const string NotAssigned = "notassigned";
         public const string Assigned = "assigned";
         public const string InProgress = "in_progress";
         public const string Completed = "completed";
 
-        public static readonly string[] All = { Assigned, InProgress, Completed };
+        public static readonly string[] All = { NotAssigned, Assigned, InProgress, Completed };
+    }
+
+    /// <summary>Event query filter values (used in GET /my-events?filter=...).</summary>
+    public static class EventFilter
+    {
+        public const string All = "all";
+        public const string Active = "active";
+        public const string Past = "past";
+        public const string Upcoming = "upcoming";
+
+        public static readonly string[] All_Values = { All, Active, Past, Upcoming };
     }
 }

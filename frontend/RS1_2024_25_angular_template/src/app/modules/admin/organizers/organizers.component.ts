@@ -5,6 +5,7 @@ import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dial
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { NotificationService } from '../../../_services/notification.service';
+import { OrganizerStatus, ALL_ORGANIZER_STATUSES} from '../../../constants/status.constants';
 
 @Component({
   selector: 'app-all-organizers',
@@ -14,6 +15,8 @@ import { NotificationService } from '../../../_services/notification.service';
 })
 export class OrganizersComponent implements OnInit {
 
+  readonly OrganizerStatus = OrganizerStatus;
+  readonly allOrganizerStatuses = ALL_ORGANIZER_STATUSES;
   displayedColumns: string[] = [
     'id',
     'organizerName',

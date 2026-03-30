@@ -12,47 +12,103 @@
     <ng-template matStepLabel>Osnovne informacije</ng-template>
     <form [formGroup]="basicInfoFormGroup">
       <div class="dialog-content">
+
+        <!-- Naziv -->
         <label class="input-label">Naziv događaja</label>
         <mat-form-field appearance="outline">
           <input matInput formControlName="naziv">
-          <mat-error *ngIf="basicInfoFormGroup.get('naziv')?.invalid && basicInfoFormGroup.get('naziv')?.touched">
+          <mat-error *ngIf="basicInfoFormGroup.get('naziv')?.hasError('required')">
             Naziv događaja je obavezan.
           </mat-error>
         </mat-form-field>
 
+        <!-- Datum (date range picker) -->
         <label class="input-label">Datum održavanja</label>
         <mat-form-field appearance="outline">
-          <mat-date-range-input [rangePicker]="picker" formGroupName="datum">
-            <input matStartDate formControlName="start">
-            <input matEndDate formControlName="end">
+          <mat-date-range-input [rangePicker]="picker" formGroupName="datum" [min]="minDate">
+            <input matStartDate formControlName="start" placeholder="Početni datum">
+            <input matEndDate formControlName="end" placeholder="Krajnji datum">
           </mat-date-range-input>
           <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
           <mat-date-range-picker #picker></mat-date-range-picker>
+
+          <!-- Per-control errors from Validators.required -->
+          <mat-error *ngIf="basicInfoFormGroup.get('datum.start')?.hasError('required')">
+            Početni datum je obavezan.
+          </mat-error>
+          <mat-error *ngIf="basicInfoFormGroup.get('datum.end')?.hasError('required') && !basicInfoFormGroup.get('datum.start')?.hasError('required')">
+            Krajnji datum je obavezan.
+          </mat-error>
+
+          <!-- Per-control errors from [min] directive on the datepicker -->
+          <mat-error *ngIf="basicInfoFormGroup.get('datum.start')?.hasError('matDatepickerMin')">
+            Početni datum ne može biti u prošlosti.
+          </mat-error>
+          <mat-error *ngIf="basicInfoFormGroup.get('datum.end')?.hasError('matDatepickerMin')">
+            Krajnji datum ne može biti u prošlosti.
+          </mat-error>
+
+          <!-- Per-control errors from invalid manual input (date doesn't exist, e.g. 32.13.2026) -->
+          <mat-error *ngIf="basicInfoFormGroup.get('datum.start')?.hasError('matDatepickerParse')">
+            Neispravan format datuma. Koristite dd.MM.yyyy (npr. 01.04.2026).
+          </mat-error>
+          <mat-error *ngIf="basicInfoFormGroup.get('datum.end')?.hasError('matDatepickerParse')">
+            Neispravan format krajnjeg datuma. Koristite dd.MM.yyyy (npr. 05.04.2026).
+          </mat-error>
         </mat-form-field>
 
+        <!-- Cross-field validation errors (group-level) -->
+        <div class="validation-errors">
+          <div class="cross-field-error" *ngIf="basicInfoFormGroup.hasError('startDateInPast')">
+            <mat-icon>error_outline</mat-icon>
+            <span>Datum početka ne može biti u prošlosti.</span>
+          </div>
+          <div class="cross-field-error" *ngIf="basicInfoFormGroup.hasError('endBeforeStart')">
+            <mat-icon>error_outline</mat-icon>
+            <span>Krajnji datum mora biti nakon početnog datuma.</span>
+          </div>
+          <div class="cross-field-error" *ngIf="basicInfoFormGroup.hasError('endTimeBeforeStartTime')">
+            <mat-icon>error_outline</mat-icon>
+            <span>Vrijeme kraja mora biti nakon vremena početka kada je isti dan.</span>
+          </div>
+        </div>
+
+        <!-- Vrijeme -->
         <div class="time-picker-group">
           <div class="time-picker-item">
             <label class="input-label">Vrijeme početka</label>
             <mat-form-field appearance="outline">
               <input matInput type="time" formControlName="pocetak">
+              <mat-error *ngIf="basicInfoFormGroup.get('pocetak')?.hasError('required')">
+                Vrijeme početka je obavezno.
+              </mat-error>
             </mat-form-field>
           </div>
           <div class="time-picker-item">
             <label class="input-label">Vrijeme kraja</label>
             <mat-form-field appearance="outline">
               <input matInput type="time" formControlName="kraj">
+              <mat-error *ngIf="basicInfoFormGroup.get('kraj')?.hasError('required')">
+                Vrijeme kraja je obavezno.
+              </mat-error>
             </mat-form-field>
           </div>
         </div>
 
+        <!-- Mjesto -->
         <label class="input-label">Mjesto održavanja</label>
         <mat-form-field appearance="outline">
           <input matInput formControlName="mjesto">
+          <mat-error *ngIf="basicInfoFormGroup.get('mjesto')?.hasError('required')">
+            Mjesto održavanja je obavezno.
+          </mat-error>
         </mat-form-field>
 
+        <!-- Mapa -->
         <google-map height="300px" width="100%" [center]="center" [zoom]="zoom" (mapClick)="onMapClicked($event)">
           <map-marker [position]="markerPosition" [options]="{ animation: google.maps.Animation.DROP }"></map-marker>
         </google-map>
+
       </div>
     </form>
     <div class="action-buttons-container single-button-step">
@@ -68,6 +124,9 @@
         <label class="input-label">Opis događaja</label>
         <mat-form-field appearance="outline">
           <textarea matInput placeholder="Detaljan opis događaja..." formControlName="opis" rows="4"></textarea>
+          <mat-error *ngIf="detailsFormGroup.get('opis')?.hasError('required')">
+            Opis događaja je obavezan.
+          </mat-error>
         </mat-form-field>
 
         <label class="input-label">Kategorija događaja</label>
@@ -75,6 +134,9 @@
           <mat-select formControlName="categoryId">
             <mat-option *ngFor="let cat of categories" [value]="cat.id">{{ cat.name }}</mat-option>
           </mat-select>
+          <mat-error *ngIf="detailsFormGroup.get('categoryId')?.hasError('required')">
+            Kategorija je obavezna.
+          </mat-error>
         </mat-form-field>
 
         <label class="input-label">Profilna slika događaja</label>

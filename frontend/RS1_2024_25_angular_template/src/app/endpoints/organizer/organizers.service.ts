@@ -2,13 +2,14 @@
 import { HttpClient } from '@angular/common/http';
 import { MyConfig } from '../../my-config';
 import { Observable } from 'rxjs';
+import { OrganizerStatusType } from '../../constants/status.constants';
 
 export interface OrganizerList {
   id: number;
   organizerName: string;
   city: string;
   phoneNumber: string;
-  status: string;
+  status: OrganizerStatusType;
 }
 
 // For updating
@@ -16,7 +17,7 @@ export interface OrganizerUpdate {
   organizerName: string;
   city: string;
   phoneNumber: string;
-  status: string;
+  status: OrganizerStatusType;
 }
 
 // For paginated results from backend

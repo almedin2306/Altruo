@@ -1,4 +1,5 @@
-﻿// ==================== ORGANIZER REPORT ====================
+﻿import { EventStatusType } from '../constants/status.constants';
+// ==================== ORGANIZER REPORT ====================
 
 export interface OrganizerSummary {
   totalEvents: number;
@@ -14,7 +15,7 @@ export interface EventReportDetail {
   volunteers: number;
   hours: number;
   tasks: number;
-  status: string;
+  status: EventStatusType;
   startDate: string;
 }
 
@@ -64,7 +65,7 @@ export interface CategoryDistribution {
 }
 
 export interface EventStatusDistribution {
-  status: string;
+  status: EventStatusType;
   count: number;
 }
 
@@ -79,7 +80,7 @@ export interface RecentEvent {
   id: number;
   name: string;
   organizerName: string;
-  status: string;
+  status: EventStatusType;
   startDate: string;
   location: string;
 }

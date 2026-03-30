@@ -7,6 +7,7 @@ using RS1_2024_25.API.DTOs;
 using RS1_2024_25.API.DTOs.Events;
 using RS1_2024_25.API.Helper;
 using System.Security.Claims;
+using RS1_2024_25.API.Validators;
 
 namespace RS1_2024_25.API.Controllers
 {
@@ -43,7 +44,7 @@ namespace RS1_2024_25.API.Controllers
         [HttpGet("my-events")]
         [Authorize(Roles = "Organizer")]
         public async Task<ActionResult<List<EventListDto>>> GetMyEvents(
-            [FromQuery] string filter = "all",
+            [FromQuery] string filter = DomainConstants.EventFilter.All,
             CancellationToken ct = default)
         {
             var userId = GetCurrentUserId();
@@ -57,9 +58,9 @@ namespace RS1_2024_25.API.Controllers
 
             query = filter switch
             {
-                "active" => query.Where(e => e.StartDate <= now && e.EndDate >= now && e.Status != "cancelled"),
-                "past" => query.Where(e => e.EndDate < now || e.Status == "completed"),
-                "upcoming" => query.Where(e => e.StartDate > now && e.Status != "cancelled"),
+                DomainConstants.EventFilter.Active => query.Where(e => e.StartDate <= now && e.EndDate >= now && e.Status != DomainConstants.EventStatus.Cancelled),
+                DomainConstants.EventFilter.Past => query.Where(e => e.EndDate < now || e.Status == DomainConstants.EventStatus.Completed),
+                DomainConstants.EventFilter.Upcoming => query.Where(e => e.StartDate > now && e.Status != DomainConstants.EventStatus.Cancelled),
                 _ => query
             };
 
@@ -77,7 +78,7 @@ namespace RS1_2024_25.API.Controllers
                     CategoryName = e.EventCategory != null ? e.EventCategory.Name : "",
                     OrganizerName = e.Organizer != null ? e.Organizer.OrganizerName : "",
                     OrganizerId = e.OrganizerId,
-                    VolunteerCount = _db.UserEvents.Count(ue => ue.EventId == e.ID && ue.Status != "cancelled"),
+                    VolunteerCount = _db.UserEvents.Count(ue => ue.EventId == e.ID && ue.Status != DomainConstants.UserEventStatus.Cancelled),
                     TaskCount = _db.MyTasks.Count(t => t.EventId == e.ID),
                     Image = e.Image != null ? Convert.ToBase64String(e.Image) : null
                 })
@@ -116,7 +117,7 @@ namespace RS1_2024_25.API.Controllers
 
                 // Pre-fetch: which tasks in this event have a "completed" assignment?
                 var completedTaskIds = (await _db.EventTaskAssignments
-                    .Where(a => a.Task!.EventId == id && a.Status == "completed")
+                    .Where(a => a.Task!.EventId == id && a.Status == DomainConstants.TaskAssignmentStatus.Completed)
                     .Select(a => a.TaskId)
                     .Distinct()
                     .ToListAsync(ct))
@@ -138,13 +139,13 @@ namespace RS1_2024_25.API.Controllers
                 foreach (var pt in publicTasks)
                 {
                     if (pt.AssignedVolunteersCount == 0)
-                        pt.Status = "pending";
+                        pt.Status = DomainConstants.TaskAssignmentStatus.NotAssigned;
                     else
-                        pt.Status = completedTaskIds.Contains(pt.Id) ? "completed" : "in_progress";
+                        pt.Status = completedTaskIds.Contains(pt.Id) ? DomainConstants.TaskAssignmentStatus.Completed : DomainConstants.TaskAssignmentStatus.InProgress;
                 }
 
                 var volunteerCount = await _db.UserEvents
-                    .CountAsync(ue => ue.EventId == id && ue.Status != "cancelled", ct);
+                    .CountAsync(ue => ue.EventId == id && ue.Status != DomainConstants.UserEventStatus.Cancelled, ct);
 
                 var publicDetail = new EventPublicDetailDto
                 {
@@ -207,11 +208,11 @@ namespace RS1_2024_25.API.Controllers
             foreach (var t in tasks)
             {
                 if (t.AssignedVolunteersCount == 0)
-                    t.Status = "pending";
-                else if (t.AssignedVolunteers.Any(a => a.Status == "completed"))
-                    t.Status = "completed";
+                    t.Status = DomainConstants.TaskAssignmentStatus.NotAssigned;
+                else if (t.AssignedVolunteers.Any(a => a.Status == DomainConstants.TaskAssignmentStatus.Completed))
+                    t.Status = DomainConstants.TaskAssignmentStatus.Completed;
                 else
-                    t.Status = "in_progress";
+                    t.Status = DomainConstants.TaskAssignmentStatus.InProgress;
             }
 
             // ──────────────────────────────────────────────────────────────
@@ -224,7 +225,7 @@ namespace RS1_2024_25.API.Controllers
 
             // Get volunteers signed up for this event
             var userEvents = await _db.UserEvents
-                .Where(ue => ue.EventId == id && ue.Status != "cancelled")
+                .Where(ue => ue.EventId == id && ue.Status != DomainConstants.UserEventStatus.Cancelled)
                 .ToListAsync(ct);
 
             var volunteerIds = userEvents.Select(ue => ue.UserId).ToList();
@@ -235,7 +236,7 @@ namespace RS1_2024_25.API.Controllers
 
             // BATCH 1: Total participations for all volunteers (1 query)
             var participationCounts = await _db.UserEvents
-                .Where(u => volunteerIds.Contains(u.UserId) && u.Status != "cancelled")
+                .Where(u => volunteerIds.Contains(u.UserId) && u.Status != DomainConstants.UserEventStatus.Cancelled)
                 .GroupBy(u => u.UserId)
                 .Select(g => new { UserId = g.Key, Count = g.Count() })
                 .ToDictionaryAsync(x => x.UserId, x => x.Count, ct);
@@ -243,7 +244,7 @@ namespace RS1_2024_25.API.Controllers
             // BATCH 2: Total hours for all volunteers (1 query)
             // Fetch event dates for all events these volunteers participated in
             var volunteerEventData = await _db.UserEvents
-                .Where(u => volunteerIds.Contains(u.UserId) && u.Status != "cancelled")
+                .Where(u => volunteerIds.Contains(u.UserId) && u.Status != DomainConstants.UserEventStatus.Cancelled)
                 .Join(_db.Events,
                     ue => ue.EventId,
                     e => e.ID,
@@ -328,9 +329,9 @@ namespace RS1_2024_25.API.Controllers
                 TotalVolunteers = volunteerDtos.Count,
                 PresentVolunteers = volunteerDtos.Count(v => v.IsPresent),
                 TotalTasks = tasks.Count,
-                PendingTasks = tasks.Count(t => t.Status == "pending"),
-                InProgressTasks = tasks.Count(t => t.Status == "in_progress"),
-                CompletedTasks = tasks.Count(t => t.Status == "completed"),
+                PendingTasks = tasks.Count(t => t.Status == DomainConstants.TaskAssignmentStatus.NotAssigned),
+                InProgressTasks = tasks.Count(t => t.Status == DomainConstants.TaskAssignmentStatus.InProgress),
+                CompletedTasks = tasks.Count(t => t.Status == DomainConstants.TaskAssignmentStatus.Completed),
                 Tasks = tasks,
                 Volunteers = volunteerDtos
             };
@@ -363,7 +364,7 @@ namespace RS1_2024_25.API.Controllers
                 EndDate = dto.EndDate,
                 OrganizerId = userId,
                 CreatedAt = DateTime.UtcNow,
-                Status = "active",
+                Status = DomainConstants.EventStatus.Active,
                 CategoryId = dto.CategoryId,
                 Image = imageBytes
             };
@@ -543,7 +544,7 @@ namespace RS1_2024_25.API.Controllers
                 Description = task.Description,
                 RequiredVolunteers = task.RequiredVolunteers,
                 AssignedVolunteersCount = 0,
-                Status = "pending",
+                Status = DomainConstants.TaskAssignmentStatus.NotAssigned,
                 EventId = eventId,
                 EventName = ev.Name,
                 AssignedVolunteers = new()
@@ -669,7 +670,7 @@ namespace RS1_2024_25.API.Controllers
             var isSignedUp = await _db.UserEvents
                 .AnyAsync(ue => ue.EventId == task.EventId
                              && ue.UserId == dto.VolunteerId
-                             && ue.Status != "cancelled", ct);
+                             && ue.Status != DomainConstants.UserEventStatus.Cancelled, ct);
             if (!isSignedUp)
                 return BadRequest("Volunteer is not signed up for this event.");
 
@@ -695,7 +696,7 @@ namespace RS1_2024_25.API.Controllers
                 TaskId = dto.TaskId,
                 VolunteerId = dto.VolunteerId,
                 AssignedAt = DateTime.UtcNow,
-                Status = "assigned"
+                Status = DomainConstants.TaskAssignmentStatus.Assigned
             };
 
             _db.EventTaskAssignments.Add(assignment);
@@ -749,7 +750,7 @@ namespace RS1_2024_25.API.Controllers
 
             // Get all volunteer IDs signed up for this event
             var signedUpVolunteerIds = await _db.UserEvents
-                .Where(ue => ue.EventId == eventId && ue.Status != "cancelled")
+                .Where(ue => ue.EventId == eventId && ue.Status != DomainConstants.UserEventStatus.Cancelled)
                 .Select(ue => ue.UserId)
                 .ToListAsync(ct);
 
@@ -783,7 +784,7 @@ namespace RS1_2024_25.API.Controllers
                     TaskId = selectedTask.ID,
                     VolunteerId = volId,
                     AssignedAt = DateTime.UtcNow,
-                    Status = "assigned"
+                    Status = DomainConstants.TaskAssignmentStatus.Assigned
                 });
 
                 taskAssignmentCounts[selectedTask.ID]++;

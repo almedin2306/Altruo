@@ -23,5 +23,5 @@ public class EventTaskAssignment : IMyBaseEntity
 
     [Required]
     [MaxLength(20)]
-    public string Status { get; set; } // "assigned", "completed", "in_progress"
+    public string Status { get; set; } // "assigned", "in_progress", "completed" (za dodjele); derivirani task status koristi i "notassigned"
 }

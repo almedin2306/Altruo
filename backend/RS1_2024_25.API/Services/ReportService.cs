@@ -4,6 +4,7 @@ using RS1_2024_25.API.Data.Models;
 using RS1_2024_25.API.DTOs.Report;
 using System.Globalization;
 using RS1_2024_25.API.Helper;
+using RS1_2024_25.API.Validators;
 
 
 namespace RS1_2024_25.API.Services
@@ -165,11 +166,11 @@ namespace RS1_2024_25.API.Services
                 .ToDictionaryAsync(x => x.Status, x => x.Count);
 
             var totalEvents = eventStatusCounts.Values.Sum();
-            var activeEvents = eventStatusCounts.GetValueOrDefault("active", 0);
-            var completedEvents = eventStatusCounts.GetValueOrDefault("completed", 0);
+            var activeEvents = eventStatusCounts.GetValueOrDefault(DomainConstants.EventStatus.Active, 0);
+            var completedEvents = eventStatusCounts.GetValueOrDefault(DomainConstants.EventStatus.Completed, 0);
 
             var pendingOrgs = await _context.AppUsers.OfType<Organizer>()
-                .CountAsync(o => o.Status == "pending");
+                .CountAsync(o => o.Status == DomainConstants.OrganizerStatus.Pending);
 
             // Lightweight projection: fetch only dates, not full entities with Image blobs
             var eventDates = await _context.Events
@@ -368,4 +369,4 @@ namespace RS1_2024_25.API.Services
             return report;
         }
     }
-}
+}   

@@ -1,10 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-
-import { TranslateService } from '@ngx-translate/core';
-
-import { OnDestroy, OnInit } from '@angular/core';
 import { Subscription } from 'rxjs';
+
+import { MyAuthService } from '../../../services/auth-services/my-auth.service';
+import { NotificationService } from '../../../_services/notification.service';
 
 // Interface za obavijesti
 interface Notification {
@@ -36,9 +35,11 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
     return this.notifications.filter(n => !n.read).length;
   }
 
-  constructor(public router: Router) {
-
-  }
+  constructor(
+    public router: Router,
+    private authService: MyAuthService,
+    private notify: NotificationService,
+  ) {}
 
   ngOnInit(): void {
   }
@@ -66,5 +67,16 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
 
   isLinkActive(url: string): boolean {
     return this.router.url === url || (url === '/home' && this.router.url === '/');
+  }
+
+  /** Prikazuje info notifikaciju za neimplementirane stavke menija */
+  notImplemented(): void {
+    this.notify.info('Nije implementirano u trenutnoj verziji.');
+  }
+
+  /** Odjava korisnika i preusmjeravanje na login */
+  logout(): void {
+    this.authService.logout();
+    this.router.navigate(['/landingpage/login']);
   }
 }

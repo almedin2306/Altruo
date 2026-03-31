@@ -1,6 +1,5 @@
-﻿import { Injectable } from '@angular/core';
+﻿import { Injectable, isDevMode } from '@angular/core';
 import { MatSnackBar, MatSnackBarConfig } from '@angular/material/snack-bar';
-import { environment } from '../environments/environment';
 
 /**
  * NotificationService
@@ -15,7 +14,7 @@ import { environment } from '../environments/environment';
  *      behavior — no scattered MatSnackBar.open() calls with inconsistent
  *      configs across 15+ components.
  *   3. In production, console output is suppressed. In development, it
- *      is preserved for debugging — toggled via `environment.production`.
+ *      is preserved for debugging — toggled via Angular's `isDevMode()`.
  *
  * USAGE:
  *   constructor(private notify: NotificationService) {}
@@ -36,6 +35,9 @@ export class NotificationService {
   private readonly defaultDuration = 4000;
   private readonly position: MatSnackBarConfig['horizontalPosition'] = 'end';
   private readonly verticalPos: MatSnackBarConfig['verticalPosition'] = 'bottom';
+
+  /** Cache the result once at service creation — isDevMode() is stable after bootstrap */
+  private readonly isDev = isDevMode();
 
   constructor(private snackBar: MatSnackBar) {}
 
@@ -66,19 +68,19 @@ export class NotificationService {
   // console clean while preserving debug output during development.
 
   devLog(...args: any[]): void {
-    if (!environment.production) {
+    if (this.isDev) {
       console.log('[DEV]', ...args);
     }
   }
 
   devWarn(...args: any[]): void {
-    if (!environment.production) {
+    if (this.isDev) {
       console.warn('[DEV]', ...args);
     }
   }
 
   devError(...args: any[]): void {
-    if (!environment.production) {
+    if (this.isDev) {
       console.error('[DEV]', ...args);
     }
   }

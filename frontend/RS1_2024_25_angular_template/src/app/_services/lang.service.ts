@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { tap, catchError } from 'rxjs/operators';
-import { environment } from '../environments/environment';
+import { NotificationService } from './notification.service';
 
 export interface Language {
   code: string;
@@ -36,7 +36,10 @@ export class LangService {
 
   get current(): string { return this._current.value; }
 
-  constructor(private http: HttpClient) {
+  constructor(
+    private http: HttpClient,
+    private notify: NotificationService,
+  ) {
     this.load(this.current).subscribe();
   }
 
@@ -65,9 +68,7 @@ export class LangService {
         this._translations.next(data);
       }),
       catchError(() => {
-        if (!environment.production) {
-          console.warn(`[LangService] Nije moguće učitati prijevod za: ${code}`);
-        }
+        this.notify.devWarn(`[LangService] Nije moguće učitati prijevod za: ${code}`);
         return of({});
       })
     );

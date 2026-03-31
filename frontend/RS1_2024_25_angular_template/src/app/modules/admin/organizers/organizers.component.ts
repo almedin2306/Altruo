@@ -5,7 +5,7 @@ import { ConfirmDialogComponent } from '../../shared/confirm-dialog/confirm-dial
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { NotificationService } from '../../../_services/notification.service';
-import { OrganizerStatus, ALL_ORGANIZER_STATUSES} from '../../../constants/status.constants';
+import { OrganizerStatus, ALL_ORGANIZER_STATUSES, OrganizerStatusType, getAllowedStatusOptions} from '../../../constants/status.constants';
 
 @Component({
   selector: 'app-all-organizers',
@@ -87,7 +87,16 @@ export class OrganizersComponent implements OnInit {
   }
 
   startEdit(element: any) {
+    element._originalStatus = element.status; // remember status before editing
     element.editing = true;
+  }
+
+  /**
+   * Returns only the statuses this organizer is allowed to transition to.
+   * Uses the original status (before any dropdown changes) as the source of truth.
+   */
+  getAvailableStatuses(element: any): OrganizerStatusType[] {
+    return getAllowedStatusOptions(element._originalStatus ?? element.status);
   }
 
   cancelEdit(element: any) {

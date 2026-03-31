@@ -5,6 +5,7 @@ using RS1_2024_25.API.Data;
 using RS1_2024_25.API.Data.Models;
 using RS1_2024_25.API.DTOs;
 using RS1_2024_25.API.Helper;
+using RS1_2024_25.API.Validators;
 
 namespace RS1_2024_25.API.Controllers
 {
@@ -89,6 +90,15 @@ namespace RS1_2024_25.API.Controllers
 
             if (organizer == null)
                 return NotFound("Organizer not found.");
+
+            // --- State machine validation ---
+            if (!DomainConstants.OrganizerStatus.IsTransitionAllowed(organizer.Status, updateDto.Status))
+            {
+                return BadRequest(
+                    $"Status transition from '{organizer.Status}' to '{updateDto.Status}' is not allowed. " +
+                    $"Allowed transitions from '{organizer.Status}': " +
+                    $"{string.Join(", ", DomainConstants.OrganizerStatus.AllowedTransitions.GetValueOrDefault(organizer.Status, Array.Empty<string>()))}.");
+            }
 
             organizer.OrganizerName = updateDto.OrganizerName;
             organizer.City = updateDto.City;

@@ -64,27 +64,47 @@ namespace RS1_2024_25.API.Controllers
                 _ => query
             };
 
-            var events = await query.OrderByDescending(e => e.StartDate)
-                .Select(e => new EventListDto
-                {
-                    Id = e.ID,
-                    Name = e.Name,
-                    Description = e.Description,
-                    Location = e.Location,
-                    StartDate = e.StartDate,
-                    EndDate = e.EndDate,
-                    Status = e.Status,
-                    CategoryId = e.CategoryId,
-                    CategoryName = e.EventCategory != null ? e.EventCategory.Name : "",
-                    OrganizerName = e.Organizer != null ? e.Organizer.OrganizerName : "",
-                    OrganizerId = e.OrganizerId,
-                    VolunteerCount = _db.UserEvents.Count(ue => ue.EventId == e.ID && ue.Status != DomainConstants.UserEventStatus.Cancelled),
-                    TaskCount = _db.MyTasks.Count(t => t.EventId == e.ID),
-                    Image = e.Image != null ? Convert.ToBase64String(e.Image) : null
-                })
+            // Step 1: Materialize filtered events
+            var events = await query
+                .OrderByDescending(e => e.StartDate)
                 .ToListAsync(ct);
 
-            return Ok(events);
+            var eventIds = events.Select(e => e.ID).ToList();
+
+            // Step 2: Batch count queries (2 SQL queries instead of 2×N correlated subqueries)
+            var volunteerCounts = await _db.UserEvents
+                .Where(ue => eventIds.Contains(ue.EventId)
+                          && ue.Status != DomainConstants.UserEventStatus.Cancelled)
+                .GroupBy(ue => ue.EventId)
+                .Select(g => new { EventId = g.Key, Count = g.Count() })
+                .ToDictionaryAsync(x => x.EventId, x => x.Count, ct);
+
+            var taskCounts = await _db.MyTasks
+                .Where(t => eventIds.Contains(t.EventId))
+                .GroupBy(t => t.EventId)
+                .Select(g => new { EventId = g.Key, Count = g.Count() })
+                .ToDictionaryAsync(x => x.EventId, x => x.Count, ct);
+
+            // Step 3: In-memory projection with dictionary lookup
+            var result = events.Select(e => new EventListDto
+            {
+                Id = e.ID,
+                Name = e.Name,
+                Description = e.Description,
+                Location = e.Location,
+                StartDate = e.StartDate,
+                EndDate = e.EndDate,
+                Status = e.Status,
+                CategoryId = e.CategoryId,
+                CategoryName = e.EventCategory != null ? e.EventCategory.Name : "",
+                OrganizerName = e.Organizer != null ? e.Organizer.OrganizerName : "",
+                OrganizerId = e.OrganizerId,
+                VolunteerCount = volunteerCounts.GetValueOrDefault(e.ID),
+                TaskCount = taskCounts.GetValueOrDefault(e.ID),
+                Image = e.Image != null ? Convert.ToBase64String(e.Image) : null
+            }).ToList();
+
+            return Ok(result);
         }
 
         /// <summary>
@@ -110,39 +130,55 @@ namespace RS1_2024_25.API.Controllers
             if (!isOwner && !isAdmin)
             {
                 // ──────────────────────────────────────────────────────────
-                // FIX #4: Public view task status derivation
-                // BEFORE: AnyAsync() per task inside foreach = N queries
-                // AFTER:  single batch query for completed task IDs as HashSet
+                // FIX #4: Public view — batch assignment counts + status
+                // BEFORE: correlated Count() subquery per task + separate
+                //         completedTaskIds query = N+1 subqueries
+                // AFTER:  2 batch queries + in-memory assembly
                 // ──────────────────────────────────────────────────────────
 
-                // Pre-fetch: which tasks in this event have a "completed" assignment?
-                var completedTaskIds = (await _db.EventTaskAssignments
-                    .Where(a => a.Task!.EventId == id && a.Status == DomainConstants.TaskAssignmentStatus.Completed)
-                    .Select(a => a.TaskId)
-                    .Distinct()
-                    .ToListAsync(ct))
-                    .ToHashSet();
-
-                var publicTasks = await _db.MyTasks
+                // Materialize tasks
+                var publicTaskEntities = await _db.MyTasks
                     .Where(t => t.EventId == id)
-                    .Select(t => new PublicTaskDto
+                    .ToListAsync(ct);
+
+                var publicTaskIds = publicTaskEntities.Select(t => t.ID).ToList();
+
+                // Single batch: all assignments for this event's tasks, grouped by TaskId
+                var assignmentData = await _db.EventTaskAssignments
+                    .Where(a => publicTaskIds.Contains(a.TaskId))
+                    .GroupBy(a => a.TaskId)
+                    .Select(g => new
+                    {
+                        TaskId = g.Key,
+                        Count = g.Count(),
+                        HasCompleted = g.Any(a => a.Status == DomainConstants.TaskAssignmentStatus.Completed)
+                    })
+                    .ToDictionaryAsync(x => x.TaskId, ct);
+
+                // In-memory assembly — zero additional queries
+                var publicTasks = publicTaskEntities.Select(t =>
+                {
+                    assignmentData.TryGetValue(t.ID, out var data);
+                    var count = data?.Count ?? 0;
+
+                    string status;
+                    if (count == 0)
+                        status = DomainConstants.TaskAssignmentStatus.NotAssigned;
+                    else if (data!.HasCompleted)
+                        status = DomainConstants.TaskAssignmentStatus.Completed;
+                    else
+                        status = DomainConstants.TaskAssignmentStatus.InProgress;
+
+                    return new PublicTaskDto
                     {
                         Id = t.ID,
                         Name = t.Name,
                         Description = t.Description,
                         RequiredVolunteers = t.RequiredVolunteers,
-                        AssignedVolunteersCount = _db.EventTaskAssignments.Count(a => a.TaskId == t.ID),
-                    })
-                    .ToListAsync(ct);
-
-                // Derive status in memory — zero extra queries
-                foreach (var pt in publicTasks)
-                {
-                    if (pt.AssignedVolunteersCount == 0)
-                        pt.Status = DomainConstants.TaskAssignmentStatus.NotAssigned;
-                    else
-                        pt.Status = completedTaskIds.Contains(pt.Id) ? DomainConstants.TaskAssignmentStatus.Completed : DomainConstants.TaskAssignmentStatus.InProgress;
-                }
+                        AssignedVolunteersCount = count,
+                        Status = status
+                    };
+                }).ToList();
 
                 var volunteerCount = await _db.UserEvents
                     .CountAsync(ue => ue.EventId == id && ue.Status != DomainConstants.UserEventStatus.Cancelled, ct);
@@ -171,10 +207,60 @@ namespace RS1_2024_25.API.Controllers
 
             // ── FULL VIEW: owner organizer or admin ──
 
-            // Get tasks with assignments
-            var tasks = await _db.MyTasks
+            // BATCH A: All tasks for this event (1 query)
+            var taskEntities = await _db.MyTasks
                 .Where(t => t.EventId == id)
-                .Select(t => new TaskDto
+                .ToListAsync(ct);
+
+            var taskIds = taskEntities.Select(t => t.ID).ToList();
+
+            // BATCH B: All assignments for all tasks in this event (1 query)
+            var allAssignments = await _db.EventTaskAssignments
+                .Where(a => taskIds.Contains(a.TaskId))
+                .ToListAsync(ct);
+
+            // BATCH C: All volunteer details for assigned volunteers (1 query)
+            var assignedVolunteerIds = allAssignments.Select(a => a.VolunteerId).Distinct().ToList();
+
+            var volunteerLookup = await _db.AppUsers.OfType<Volunteer>()
+                .Where(v => assignedVolunteerIds.Contains(v.Id))
+                .Select(v => new
+                {
+                    v.Id,
+                    FullName = v.FirstName + " " + v.LastName,
+                    v.Email,
+                    v.Gender
+                })
+                .ToDictionaryAsync(v => v.Id, ct);
+
+            // Group assignments by TaskId for O(1) lookup
+            var assignmentsByTask = allAssignments
+                .GroupBy(a => a.TaskId)
+                .ToDictionary(
+                    g => g.Key,
+                    g => g.Select(a =>
+                    {
+                        volunteerLookup.TryGetValue(a.VolunteerId, out var vol);
+                        return new TaskVolunteerDto
+                        {
+                            AssignmentId = a.ID,
+                            VolunteerId = a.VolunteerId,
+                            Name = vol?.FullName ?? "Unknown",
+                            Email = vol?.Email ?? "",
+                            Gender = vol?.Gender,
+                            AssignedAt = a.AssignedAt,
+                            Status = a.Status
+                        };
+                    }).ToList()
+                );
+
+            // In-memory assembly — zero additional queries
+            var tasks = taskEntities.Select(t =>
+            {
+                assignmentsByTask.TryGetValue(t.ID, out var assignedVols);
+                assignedVols ??= new List<TaskVolunteerDto>();
+
+                return new TaskDto
                 {
                     Id = t.ID,
                     Name = t.Name,
@@ -182,29 +268,12 @@ namespace RS1_2024_25.API.Controllers
                     RequiredVolunteers = t.RequiredVolunteers,
                     EventId = t.EventId,
                     EventName = ev.Name,
-                    AssignedVolunteersCount = _db.EventTaskAssignments.Count(a => a.TaskId == t.ID),
-                    AssignedVolunteers = _db.EventTaskAssignments
-                        .Where(a => a.TaskId == t.ID)
-                        .Select(a => new TaskVolunteerDto
-                        {
-                            AssignmentId = a.ID,
-                            VolunteerId = a.VolunteerId,
-                            Name = _db.AppUsers.OfType<Volunteer>()
-                                .Where(v => v.Id == a.VolunteerId)
-                                .Select(v => v.FirstName + " " + v.LastName)
-                                .FirstOrDefault() ?? "Unknown",
-                            Email = _db.AppUsers.Where(u => u.Id == a.VolunteerId)
-                                .Select(u => u.Email).FirstOrDefault() ?? "",
-                            Gender = _db.AppUsers.OfType<Volunteer>()
-                                .Where(v => v.Id == a.VolunteerId)
-                                .Select(v => v.Gender).FirstOrDefault(),
-                            AssignedAt = a.AssignedAt,
-                            Status = a.Status
-                        }).ToList()
-                })
-                .ToListAsync(ct);
+                    AssignedVolunteersCount = assignedVols.Count,
+                    AssignedVolunteers = assignedVols
+                };
+            }).ToList();
 
-            // Derive task status
+            // Derive task status in memory
             foreach (var t in tasks)
             {
                 if (t.AssignedVolunteersCount == 0)
@@ -369,24 +438,28 @@ namespace RS1_2024_25.API.Controllers
                 Image = imageBytes
             };
 
-            _db.Events.Add(newEvent);
-            await _db.SaveChangesAsync(ct);
-
             // ── Auto-create EventLocation if coordinates are provided ──
+            // Both entities are added before SaveChangesAsync so they are
+            // persisted in a single atomic database transaction.
+            // EF Core resolves the FK (EventLocation.EventId) automatically
+            // via the navigation property — no manual ID assignment needed.
             if (dto.Latitude.HasValue && dto.Longitude.HasValue)
             {
-                var eventLocation = new EventLocation
+                newEvent.EventLocations = new List<EventLocation>
                 {
-                    EventId = newEvent.ID,
-                    Name = dto.Name,
-                    Address = dto.Location,
-                    Latitude = dto.Latitude.Value,
-                    Longitude = dto.Longitude.Value,
-                    Description = null
+                    new EventLocation
+                    {
+                        Name = dto.Name,
+                        Address = dto.Location,
+                        Latitude = dto.Latitude.Value,
+                        Longitude = dto.Longitude.Value,
+                        Description = null
+                    }
                 };
-                _db.EventLocations.Add(eventLocation);
-                await _db.SaveChangesAsync(ct);
             }
+
+            _db.Events.Add(newEvent);
+            await _db.SaveChangesAsync(ct);
 
             // Return the created event
             var organizer = await _db.AppUsers.OfType<Organizer>().FirstOrDefaultAsync(o => o.Id == userId, ct);
@@ -742,10 +815,19 @@ namespace RS1_2024_25.API.Controllers
                 .Where(t => t.EventId == eventId)
                 .ToListAsync(ct);
 
-            var taskAssignmentCounts = new Dictionary<int, int>();
+            var taskIds = tasks2.Select(t => t.ID).ToList();
+
+            // Single batch: assignment counts per task (1 query instead of N)
+            var taskAssignmentCounts = await _db.EventTaskAssignments
+                .Where(a => taskIds.Contains(a.TaskId))
+                .GroupBy(a => a.TaskId)
+                .Select(g => new { TaskId = g.Key, Count = g.Count() })
+                .ToDictionaryAsync(x => x.TaskId, x => x.Count, ct);
+
+            // Ensure every task has an entry (0 for unassigned tasks)
             foreach (var t in tasks2)
             {
-                taskAssignmentCounts[t.ID] = await _db.EventTaskAssignments.CountAsync(a => a.TaskId == t.ID, ct);
+                taskAssignmentCounts.TryAdd(t.ID, 0);
             }
 
             // Get all volunteer IDs signed up for this event
@@ -755,7 +837,6 @@ namespace RS1_2024_25.API.Controllers
                 .ToListAsync(ct);
 
             // Get already assigned volunteer IDs for this event's tasks
-            var taskIds = tasks2.Select(t => t.ID).ToList();
             var alreadyAssignedIds = await _db.EventTaskAssignments
                 .Where(a => taskIds.Contains(a.TaskId))
                 .Select(a => a.VolunteerId)

@@ -164,7 +164,8 @@ namespace RS1_2024_25.API.Controllers
             if (volunteer == null)
                 return NotFound("Volonter nije pronađen");
 
-            dbContext.AppUsers.Remove(volunteer);
+            // Full recursive cleanup of all child records + volunteer itself
+            await VolunteerCleanupHelper.CleanupAndRemoveVolunteer(dbContext, userId, cancellationToken);
             await dbContext.SaveChangesAsync(cancellationToken);
 
             return NoContent();
@@ -363,35 +364,8 @@ namespace RS1_2024_25.API.Controllers
             if (volunteer == null)
                 return NotFound("Volonter nije pronađen");
 
-            // Brišemo sve vezane zapise kako bi izbjegli FK constraint greške
-            var taskAssignments = dbContext.EventTaskAssignments.Where(e => e.VolunteerId == id);
-            dbContext.EventTaskAssignments.RemoveRange(taskAssignments);
-
-            var userEvents = dbContext.UserEvents.Where(e => e.UserId == id);
-            dbContext.UserEvents.RemoveRange(userEvents);
-
-            var userRatings = dbContext.UserRatings.Where(e => e.VolunteerId == id);
-            dbContext.UserRatings.RemoveRange(userRatings);
-
-            var recommendations = dbContext.Recommendations.Where(e => e.VolunteerId == id);
-            dbContext.Recommendations.RemoveRange(recommendations);
-
-            var feedbacks = dbContext.Feedbacks.Where(e => e.UserId == id);
-            dbContext.Feedbacks.RemoveRange(feedbacks);
-
-            var notifications = dbContext.Notifications.Where(e => e.UserId == id);
-            dbContext.Notifications.RemoveRange(notifications);
-
-            var achievements = dbContext.Achievements.Where(e => e.UserId == id);
-            dbContext.Achievements.RemoveRange(achievements);
-
-            var interests = dbContext.VolunteerInterests.Where(e => e.UserId == id);
-            dbContext.VolunteerInterests.RemoveRange(interests);
-
-            var refreshTokens = dbContext.RefreshTokens.Where(e => e.UserId == id);
-            dbContext.RefreshTokens.RemoveRange(refreshTokens);
-
-            dbContext.AppUsers.Remove(volunteer);
+            // Full recursive cleanup of all child records + volunteer itself
+            await VolunteerCleanupHelper.CleanupAndRemoveVolunteer(dbContext, id, cancellationToken);
             await dbContext.SaveChangesAsync(cancellationToken);
 
             return NoContent();

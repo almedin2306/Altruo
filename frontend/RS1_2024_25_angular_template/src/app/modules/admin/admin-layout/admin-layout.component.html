@@ -20,7 +20,7 @@
           <span>{{ 'Volunteers'  }}</span>
         </div>
       </a>
-      <a class="nav-item" routerLink="/admin/events" routerLinkActive="active-link">
+      <a class="nav-item" (click)="notImplemented()" style="cursor: pointer;">
         <div class="nav-item-content">
           <mat-icon>event</mat-icon>
           <span>{{ 'Events'}}</span>
@@ -32,13 +32,13 @@
           <span>{{ 'Reports' }}</span>
         </div>
       </a>
-      <a class="nav-item" routerLink="/admin/admin" routerLinkActive="active-link">
+      <a class="nav-item" (click)="notImplemented()" style="cursor: pointer;">
         <div class="nav-item-content">
           <mat-icon>build</mat-icon>
           <span>{{ 'Administration' }}</span>
         </div>
       </a>
-      <a class="nav-item" routerLink="/admin/problems" routerLinkActive="active-link">
+      <a class="nav-item" (click)="notImplemented()" style="cursor: pointer;">
         <div class="nav-item-content">
           <mat-icon>report_problem</mat-icon>
           <span>{{ 'Problems' }}</span>
@@ -47,10 +47,16 @@
     </nav>
 
     <nav class="bottom-nav-list">
-      <a class="nav-item" routerLink="/admin/settings" routerLinkActive="active-link">
+      <a class="nav-item" (click)="notImplemented()" style="cursor: pointer;">
         <div class="nav-item-content">
           <mat-icon>settings</mat-icon>
           <span>{{ 'Settings' }}</span>
+        </div>
+      </a>
+      <a class="nav-item logout-item" (click)="logout()" style="cursor: pointer;">
+        <div class="nav-item-content">
+          <mat-icon>logout</mat-icon>
+          <span>{{ 'Logout' }}</span>
         </div>
       </a>
     </nav>

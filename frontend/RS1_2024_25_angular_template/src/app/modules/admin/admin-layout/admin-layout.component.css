@@ -108,6 +108,9 @@
   list-style: none;
   padding-left: 25px; /* Existing left padding */
   padding-right: 25px; /* ADD THIS: 15px space on the right side for the bottom list */
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 /* ... (rest of your CSS) ... */
@@ -322,7 +325,7 @@
     }
     &.active-link {
       background-color: #3a3d43; /* Ili neka tamna nijansa*/
-    color: #ffffff;
+      color: #ffffff;
     }
   }
   .topbar {
@@ -342,4 +345,9 @@
     color: #e0e0e0;
     border: 1px solid #444;
   }
+}
+
+/* Logout button hover — subtle red tint to signal destructive action */
+.logout-item:hover {
+  background-color: rgba(255, 80, 80, 0.25) !important;
 }

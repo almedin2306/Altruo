@@ -9,6 +9,27 @@ export type OrganizerStatusType = typeof OrganizerStatus[keyof typeof OrganizerS
 
 export const ALL_ORGANIZER_STATUSES: OrganizerStatusType[] = Object.values(OrganizerStatus);
 
+/**
+ * State machine: defines which status transitions are allowed.
+ * pending  → approved, rejected
+ * rejected → approved
+ * approved → (terminal — no transitions)
+ */
+export const ORGANIZER_STATUS_TRANSITIONS: Record<OrganizerStatusType, OrganizerStatusType[]> = {
+  [OrganizerStatus.Pending]:  [OrganizerStatus.Approved, OrganizerStatus.Rejected],
+  [OrganizerStatus.Rejected]: [OrganizerStatus.Approved],
+  [OrganizerStatus.Approved]: [],
+};
+
+/**
+ * Returns the list of statuses an organizer can transition to from their current status.
+ * Always includes the current status itself (so the dropdown shows it as selected).
+ */
+export function getAllowedStatusOptions(currentStatus: OrganizerStatusType): OrganizerStatusType[] {
+  const transitions = ORGANIZER_STATUS_TRANSITIONS[currentStatus] ?? [];
+  return [currentStatus, ...transitions];
+}
+
 // ────────────── Event Status ──────────────
 export const EventStatus = {
   Active:    'active',

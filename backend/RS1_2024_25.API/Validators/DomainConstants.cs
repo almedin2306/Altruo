@@ -15,6 +15,36 @@ public static class DomainConstants
         public const string Rejected = "rejected";
 
         public static readonly string[] All = { Pending, Approved, Rejected };
+
+        /// <summary>
+        /// State machine: defines which status transitions are allowed.
+        /// pending  → approved, rejected
+        /// rejected → approved
+        /// approved → (no transitions — terminal state)
+        /// </summary>
+        public static readonly Dictionary<string, string[]> AllowedTransitions = new()
+        {
+            { Pending,  new[] { Approved, Rejected } },
+            { Rejected, new[] { Approved } },
+            { Approved, Array.Empty<string>() }
+        };
+
+        /// <summary>
+        /// Returns true if transitioning from <paramref name="currentStatus"/>
+        /// to <paramref name="newStatus"/> is allowed by domain rules.
+        /// Same-status "transitions" are allowed (no-op).
+        /// </summary>
+        public static bool IsTransitionAllowed(string currentStatus, string newStatus)
+        {
+            // Same status → no actual change, always OK
+            if (string.Equals(currentStatus, newStatus, StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            if (AllowedTransitions.TryGetValue(currentStatus.ToLower(), out var allowed))
+                return allowed.Contains(newStatus.ToLower());
+
+            return false;
+        }
     }
 
     /// <summary>Event lifecycle statuses.</summary>

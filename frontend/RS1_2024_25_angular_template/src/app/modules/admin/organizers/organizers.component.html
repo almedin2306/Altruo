@@ -87,9 +87,9 @@
           <mat-form-field appearance="fill">
             <mat-label>Status</mat-label>
             <mat-select [(ngModel)]="element.status">
-              <mat-option [value]="OrganizerStatus.Pending">pending</mat-option>
-              <mat-option [value]="OrganizerStatus.Approved">approved</mat-option>
-              <mat-option [value]="OrganizerStatus.Rejected">rejected</mat-option>
+              <mat-option *ngFor="let s of getAvailableStatuses(element)" [value]="s">
+                {{ s }}
+              </mat-option>
             </mat-select>
           </mat-form-field>
         </ng-template>
